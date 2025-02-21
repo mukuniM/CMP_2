@@ -1,0 +1,257 @@
+﻿@page "{budgetRequestId:int?}"
+@model NewCooperativeModel
+@{
+    ViewData["Title"] = "Cooperatives Form";
+}
+
+<div class="main-content flex-grow-1">
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active">
+                <a href="@Url.Page("/Views/Cooperatives/Home")" class="ml-1 mr-1">Cooperatives</a> /
+                <span class="">@(Model.updateData ? "Update" : "Create") Cooperative</span>
+            </li>
+        </ol>
+
+        <div class="">
+            <h4 class="">@(Model.updateData ? "Update" : "Create") Cooperative</h4>
+        </div>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <input type="hidden" name="createdBy" value="" id="createdBy">
+        <input type="hidden" name="modifyBy" value="" id="modifyBy">
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                <select class="form-control " name="ProvinceCode" id="ProvinceCode" onchange="provinceChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="ProvinceName" id="ProvinceName" />
+                                <label for="ProvinceCode">Province</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                <select class="form-control" name="DistrictCode" id="DistrictCode" onchange="districtChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="DistrictName" id="DistrictName" />
+                                <label for="DistrictCode">Farmer Service Centre</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="SateliteSpinner"></span>
+                                <select class="form-control" name="ChiefdomCode" id="ChiefdomCode" required>
+                                </select>
+                                <input class="visually-hidden" name="ChiefdomName" id="ChiefdomName" />
+                                <label for="ChiefdomName">Chiefdom</label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Crop Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="RefNo" id="RefNo" placeholder="Reference Code" />
+                                <label for="RefNo">Reference Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="Description" id="Description" placeholder="Name" />
+                                <label for="Description">Name</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="MembershipFee" id="MembershipFee" placeholder="0" />
+                                <label for="MembershipFee">Membership Fee</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control " name="Status" id="Status">
+                                    <option value="1" selected>Activated</option>
+                                    <option value="0">Deactivated</option>
+                                </select>
+                                <label for="Status">Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
+            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
+        </button>
+    </form>
+</div>
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        @if (@Model.updateData)
+        {
+            @Html.Raw("await getProvinceData();");
+            @Html.Raw("await getUserDataForUpdate();");
+            @Html.Raw("$('#modifyBy').val(userName);");
+        }
+        else {
+            @Html.Raw("await getProvinceData();");
+            @Html.Raw("$('#createdBy').val(userName);");
+        }
+    });
+
+
+    async function getProvinceData() {
+        $('#ProvinceCode').empty();
+        $("#provinceSpinner").removeClass('d-none');
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#ProvinceCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                var provinceCode = document.getElementById('ProvinceCode').value;
+                $('#ProvinceName').empty();
+                var province = response.results.find(p => p.location === provinceCode);
+                document.getElementById('ProvinceName').value = province.name;
+                await provinceChangeListener();
+                $("#provinceSpinner").addClass('d-none');
+            }
+        });
+    }
+
+
+    // Function to handle district change event
+    async function districtChangeListener() {
+        $('#ChiefdomCode').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("DistrictCode").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#ChiefdomCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                var chiefdomCode = document.getElementById('ChiefdomCode').value;
+                $('#ChiefdomName').empty();
+                var chiefdom = response.results.find(d => d.location === chiefdomCode);
+                document.getElementById('ChiefdomName').value = chiefdom.name;
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    // Function to handle province change event
+    async function provinceChangeListener() {
+        $('#DistrictCode').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("ProvinceCode").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#DistrictCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                var districtCode = document.getElementById('DistrictCode').value;
+                $('#DistrictName').empty();
+                var district = response.results.find(d => d.location === districtCode);
+                document.getElementById('DistrictName').value = district.name;
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function createCooperative(formData) {
+        $("#btnIcon").removeClass('d-none');
+        const response = await makePostRequest(formData, baseUrl + "createCooperative");
+        if (response.error) {
+            console.log(response.errorMessage);
+        } else {
+            window.location.href = '/Views/Cooperatives/Home';
+        }
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function updateCooperative(formData) {
+
+        $("#btnSpinner").removeClass('d-none');
+        const response = await makePostRequest(formData, baseUrl + "updateCooperative");
+        if (response.error) {
+            console.log(response.errorMessage);
+        } else {
+            window.location.href = '/Views/Cooperatives/Home';
+        }
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function getCooperativeById() {
+        $("#pageSpinner").removeClass('d-none');
+        var id = "@Model.id";
+        const response = await makeGetRequest(baseUrl + "getCooperative/?id=" + id);
+        if (response != null) {
+            if (!response.error) {
+                var dataList = response.results;
+                $('input[name=RefNo]').val(dataList.refNo);
+                $('input[name=Description]').val(dataList.description);
+                $('input[name=MembershipFee]').val(dataList.membershipFee);
+                getSelectValue("Status", dataList.status);
+                getSelectValue("ProvinceCode", dataList.userData.gender);
+                getSelectValue("DistrictCode", dataList.province);
+                getSelectValue("ChiefdomCode", dataList.district);
+                //await provinceChangeListener(dataList.district);
+            }
+        }
+        $("#pageSpinner").addClass('d-none');
+    }
+
+
+    // Function to submit form data
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        $("#btnIcon").addClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        formData.verifies = false;
+
+        var formArray = [formData];
+        var formArrayObject = {
+            results: formArray
+        }
+
+        if (@Model.updateData.ToString().ToLower()) {
+            await updateCooperative(formArrayObject);
+        } else {
+            await createCooperative(formArrayObject);
+        }
+    }
+
+</script>

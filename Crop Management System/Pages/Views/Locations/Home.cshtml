@@ -1,0 +1,367 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Locations.HomeModel
+@{
+    ViewData["Title"] = "Cooperatives";
+}
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <ol class="list-unstyled">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Locations</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateProvincePage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE PROVINCE
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateFscPage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE FSC
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateChiefdomPage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE CHIEFDOM
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateBulkingPage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE BULKING POINT
+        </button>
+    </div>
+    <div class="col-12 mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Farmer Statistics</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Total</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="total"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Active Membership</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="active"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-cash-check mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Inactive Membership</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="deactivated"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-danger rounded shadow">
+                                    <i class="mdi mdi-cash-remove mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Activated</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="authorized"></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mb-2">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            <div class="table-responsive" style="width: 100%; overflow-x: auto;">
+                <table class="table" id="dataTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="white-space: nowrap;">Id</th>
+                            <th style="white-space: nowrap;">Code</th>
+                            <th style="text-align: center; white-space: nowrap;">Name</th>
+                            <th style="text-align: center; white-space: nowrap;">Type</th>
+                            <th style="text-align: center; white-space: nowrap;">Status</th>
+                            <th style="width: 120px; position: sticky; right: 0;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Budget Request Modal *@
+<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <input type="hidden" id="id" value="0" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Budget Request</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeBudgetModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" contenteditable="false">
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Request Code</div>
+                            <div class="modal-value" id="requestCode"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Request Description</div>
+                            <div class="modal-value" id="requestDescription"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Province Name</div>
+                            <div class="modal-value" id="provinceName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Status</div>
+                            <div class="modal-value" id="status"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">District Name</div>
+                            <div class="modal-value" id="districtName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Chiefdom</div>
+                            <div class="modal-value" id="chiefdomName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Transporter</div>
+                            <div class="modal-value" id="transporter"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Transportation Cost</div>
+                            <div class="modal-value" id="transportCost"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Code</div>
+                            <div class="modal-value" id="cropCode"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Name</div>
+                            <div class="modal-value" id="cropName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Price Type</div>
+                            <div class="modal-value" id="priceType"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Kilograms</div>
+                            <div class="modal-value" id="kilograms"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Unit Price</div>
+                            <div class="modal-value" id="unitPrice"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Cost</div>
+                            <div class="modal-value" id="cropCost"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Created By</div>
+                            <div class="modal-value" id="createdBy"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Date Created</div>
+                            <div class="modal-value" id="createdOn"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost1"></div>
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost2"></div>
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost3"></div>
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost4"></div>
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost5"></div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Approvers</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+                        <div class="col-12" id="approvers"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
+                <button id="btnEdit" type="button" class="btn btn-primary" onclick="edit()">
+                    Edit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(async function () {
+        $('.data-loader-spinner').removeClass('d-none');
+        await getData();
+        $('.data-loader-spinner').addClass('d-none');
+    });
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function getData(location) {
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var url = baseUrl + `getAllLocations`;
+        if (location != null) {
+            url = baseUrl + `getLocationsByLocation?location=${location}&page=1`;
+        }
+
+        console.log(url);
+
+        await makeGetRequest(url).then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true,
+                        "drawCallback": function (settings) {
+                            var api = this.api();
+                            // Output the data for the visible rows to the browser's console
+                            //console.log(api.rows({ page: 1 }).data());
+                        }
+                    }).row.add([
+                        dataList.id,
+                        dataList.location,
+                        dataList.name,
+                        dataList.type,
+                        '<i class="text-success">Activated</i>',
+                        `<div class="d-flex justify-content-around">
+                            <button class="btn bg-transparent text-info" onclick="edit('${dataList.id}', '${dataList.type}')">Edit</button>
+                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.location}')">Remove</button>
+                        </div>`,
+                    ]).draw();
+                }
+            }
+        });
+    }
+
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        $('#dataTable').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#dataTableSpinner").removeClass('d-none');
+        $('#dataTable').empty();
+        $("#dataTableSpinner").addClass('d-none');
+        await getData();
+    }
+
+    function edit(Id, type) {
+        if (type == "P") {
+            window.location.href = `/Views/Locations/UpdateProvince?Id=${Id}`;
+        }
+        if (type == "D") {
+            window.location.href = `/Views/Locations/UpdateDistrict?Id=${Id}`;
+        }
+        if (type == "S") {
+            window.location.href = `/Views/Locations/UpdateChiefdom?Id=${Id}`;
+        }
+        if (type == "B") {
+            window.location.href = `/Views/Locations/UpdateBulkingPoint?Id=${Id}`;
+        }
+    }
+
+    function redirectToCreateProvincePage() {
+        window.location.href = '/Views/Locations/NewProvinces';
+    }
+
+    function redirectToCreateFscPage() {
+        window.location.href = '/Views/Locations/NewDistrict';
+    }
+
+    function redirectToCreateChiefdomPage() {
+        window.location.href = '/Views/Locations/NewChiefdom';
+    }
+
+    function redirectToCreateBulkingPage() {
+        window.location.href = '/Views/Locations/NewBulkingPoint';
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
+    }
+
+</script>

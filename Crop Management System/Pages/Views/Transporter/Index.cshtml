@@ -1,0 +1,388 @@
+﻿@page
+@model Crop_Management_System.Pages.Devices.IndexModel
+@{ }
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <!--<h4 class="mt-4">Loading Orders</h4>-->
+        <ol class="list-unstyled">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Transporter List</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateTransporterPage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE TRANSPORTER
+        </button>
+    </div>
+    <!-- colored cards stats -->
+    <div class="col-12 mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Transporter Statistics</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Total</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="total"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Active</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="active"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-cash-check mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Inactive</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="deactivated"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-danger rounded shadow">
+                                    <i class="mdi mdi-cash-remove mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Allocated</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="authorized"></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Location Filter *@
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Filter</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="locationFilter" class="border border-info rounded p-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                            <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">
+                                <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                Farmer Service Center
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="card mb-2">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            <div class="table-responsive text-nowrap">
+                <table class="table" id="dataTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Vehicle</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var deviceIdValue = ["", "", "", ""];
+    var url;
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getProvinceData();
+    });
+
+    async function getStats() {
+        await makeGetRequest(baseUrl + `getDeviceStats`).then(response => {
+            if (response != null) {
+                var dataList = response.results;
+                $('#deviceCount').html(dataList.deviceCount);
+                $('#onlineDevices').html(dataList.activeDevices);
+                $('#deactiveDevices').html(dataList.deactiveDevices);
+                $('#devicesOnHold').html(dataList.devicesOnHold);
+            }
+        });
+    }
+
+    async function getData(sateliteValue) {
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#tableSpinner").removeClass('d-none');
+        var url = "getAllTransporters";
+        //url = "getDeviceByLocation?location=" + sateliteValue;
+        if (sateliteValue != null) {
+            url = "getTransporterLocation?location=" + sateliteValue;
+        }
+
+        console.log(url);
+
+        await makeGetRequest(baseUrl + url).then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true,
+                    }).row.add([
+                        dataList.transporterID,
+                        dataList.transporter,
+                        dataList.vehicleNumber,
+                        dataList.transporterType,
+                        dataList.fromLoc,
+                        `<div class="d-flex justify-content-around">
+                            <button class="btn bg-transparent text-info" onclick="edit('${dataList.id}')">Edit</button>
+                        </div>`,
+                    ]).draw();
+                }
+            }
+        });
+        $("#tableSpinner").addClass('d-none');
+    }
+
+    function edit(refNo) {
+        window.location.href = `/Views/Transporter/TransporterUpdate?Id=${refNo}`;
+    }
+
+    async function deleteFunction(id) {
+        var confirmText = "Are you sure you want to delete this transporter?";
+        if (confirm(confirmText)) {
+            await makeGetRequest(baseUrl + `deleteTransporter?id=${id}`).then(async response => {
+                if (response != null) {
+                    console.log(response);
+                    if (response.error) {
+                        alertify.error("Failed to Delete Transporter");
+                    } else {
+                        alertify.success("Transporter Successfuly Deleted");
+                        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                        await getData();
+                    }
+                }
+            });
+        }
+    }
+
+    async function editModel(index) {
+        var table = $('#dataTable').DataTable();
+
+        //get data
+        var Id = table.row(index).data()[0];
+        var DeviceId = table.row(index).data()[1];
+        var Title = table.row(index).data()[3];
+        var SerialNumber = table.row(index).data()[4];
+        var deviceBearer = table.row(index).data()[5];
+        var deviceSuper = table.row(index).data()[6];
+        var locationData = table.row(index).data()[7];
+        var status = table.row(index).data()[9];
+
+        //display model
+        await getNeededData(locationData);
+
+        ////add data
+        $('input[name=Id]').val(Id);
+        $('input[name=DeviceId]').val(DeviceId);
+        $('input[name=SerialNumber]').val(SerialNumber);
+        $('input[name=Title]').val(Title);
+
+        getSelectValue("deviceBearerId", deviceBearer.trim());
+        getSelectValue("DeviceSupervisorId", deviceBearer.trim());
+
+        $('#modal').modal('show');
+    }
+
+    async function getNeededData(locationData) {
+        $('#deviceStatusId').empty();
+
+        await makeGetRequest(baseUrl + `getAllDeviceStatus`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#deviceStatusId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title,
+                    }));
+                }
+            }
+        });
+
+        await getStaffData(locationData);
+
+        await getProvinceData(locationData);
+    }
+
+    async function getStaffData(locationData) {
+        $('#deviceBearerId').empty();
+        $('#DeviceSupervisorId').empty();
+
+        await makeGetRequest(baseUrl + `getStaffByLocation?Location=` + locationData).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#deviceBearerId').append($('<option>', {
+                        value: dataList.staffId,
+                        text: `${dataList.staffData.email} - [${dataList.staffData.firstName} ${dataList.staffData.lastName}]`
+                    }));
+                    $('#DeviceSupervisorId').append($('<option>', {
+                        value: dataList.staffId,
+                        text: `${dataList.staffData.email} - [${dataList.staffData.firstName} ${dataList.staffData.lastName}]`
+                    }));
+                }
+            }
+        });
+    }
+
+    async function getProvinceData(locationData) {
+        $('#provinceId').empty();
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+            }
+        });
+
+        await provinceChangeListener();
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+
+        $('#sateliteId').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+
+        await getData(districtValue);
+    }
+
+    async function sateliteChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+
+        var sateliteValue = document.getElementById("sateliteId").value;
+
+        $("#deviceSpinner").addClass('d-none');
+        await getData(sateliteValue);
+    }
+
+    async function editForm() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        formData.SateliteId = formData.SateliteId.split(",")[0];
+        formData.districtId = formData.districtId.split(",")[0];
+        formData.provinceId = formData.provinceId.split(",")[0];
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + "updateDevices").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Device Updated");
+                $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                await sateliteChangeListener();
+                await getStats();
+                await getData();
+            }
+        });
+
+        $("#btnSpinner").addClass('d-none');
+        $('#modal').modal('hide');
+    }
+
+    function redirectToCreateTransporterPage() {
+        window.location.href = '/Views/Transporter/Create';
+    }
+
+</script>
+
+
+

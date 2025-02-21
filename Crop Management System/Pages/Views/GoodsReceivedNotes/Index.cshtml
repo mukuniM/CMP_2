@@ -1,0 +1,798 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.GoodsReceivedNotes.IndexModel
+@{  }
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <ol class="list-unstyled mb-2">
+            <li class="breadcrumb-item active"><a href="@Url.Page("/Index")" class="ml-1 mr-1">Dashboard</a> / Goods Received Notes</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE GOODS RECEIVED NOTE
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
+            <span class=""></span>MASTER REPORT
+        </button>
+    </div>
+    @* Location Filter *@
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Filter</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="locationFilter" class="border border-info rounded p-3">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                            <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">
+                                <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                District
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                            </select>
+                        </div>
+                        <!--<div class="col-md-4">
+                            <label class="font-weight-bold">
+                                <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                Satellite
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control" name="sateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                            </select>
+                        </div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Statistics Summary</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-weight mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Received Weight</div>
+                                <h5 class="mb-0" id="receivedValue">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-weight mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Total Variance</div>
+                                <h5 class="mb-0" id="varianceValue">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-clock-alert mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Pending Transactions</div>
+                                <h5 class="mb-0" id="pendingCount">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-info rounded shadow">
+                                    <i class="mdi mdi-currency-usd mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Cost</div>
+                                <h5 class="mb-0" id="valueCount">K0</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Goods Received Note List</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table" id="dataTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Document</th>
+                                    <th>Complete</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+                <form id="formData" target="dFrame" enctype="multipart/form-data">
+                    <input readonly type="hidden" name="id" value="0" />
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Goods Received Note Modal</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <!-- Item Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Item Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="itemNo">Item Number</label>
+                                        <input readonly type="text" class="form-control" name="itemNo" id="itemNo">
+                                        <label class="font-weight-bold mt-3" for="itemDesc">Item Description</label>
+                                        <input readonly type="text" class="form-control" name="itemDesc" id="itemDesc">
+                                        <label class="font-weight-bold mt-3" for="itemUnit">Item Unit</label>
+                                        <input readonly type="text" class="form-control" name="itemUnit" id="itemUnit">
+                                        <label class="font-weight-bold mt-3" for="itemUnitWeight">Item Unit Weight</label>
+                                        <input readonly type="number" class="form-control" name="itemUnitWeight" id="itemUnitWeight">
+                                    </div>
+                                </div>
+                                <!-- Quantity Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Quantity Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="qtyReceived">Quantity Received</label>
+                                        <input readonly type="number" class="form-control" name="qtyReceived" id="qtyReceived">
+                                        <label class="font-weight-bold mt-3" for="bagsReceived">Bags Received</label>
+                                        <input readonly type="number" class="form-control" name="bagsReceived" id="bagsReceived">
+                                        <label class="font-weight-bold" for="qtyVariance">Quantity Variance</label>
+                                        <input readonly type="number" class="form-control" name="qtyVariance" id="qtyVariance">
+                                        <label class="font-weight-bold mt-3" for="bagsVariance">Bags Variance</label>
+                                        <input readonly type="number" class="form-control" name="bagsVariance" id="bagsVariance">
+                                        <label class="font-weight-bold mt-3" for="unitPrice">Unit Price</label>
+                                        <input readonly type="number" class="form-control" name="unitPrice" id="unitPrice">
+                                    </div>
+                                </div>
+                                <!-- Transporter Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Transporter Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="transporterCode">Transporter Code</label>
+                                        <input readonly type="text" class="form-control" name="transporterCode" id="transporterCode">
+                                        <label class="font-weight-bold mt-3" for="transporterName">Transporter Name</label>
+                                        <input readonly type="text" class="form-control" name="transporterName" id="transporterName">
+                                        <label class="font-weight-bold mt-3" for="driver">Driver</label>
+                                        <input readonly type="text" class="form-control" name="driver" id="driver">
+                                        <label class="font-weight-bold mt-3" for="vehicle">Vehicle</label>
+                                        <input readonly type="text" class="form-control" name="vehicle" id="vehicle">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Document Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Document Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="docNo">Document Number</label>
+                                        <input readonly type="text" class="form-control" name="docNo" id="docNo">
+                                        <label class="font-weight-bold mt-3" for="entryDate">Entry Date</label>
+                                        <input readonly type="text" class="form-control" name="entryDate" id="entryDate">
+                                    </div>
+                                </div>
+                                <!-- Warehouse Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Warehouse Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="warehouseCode">Warehouse Code</label>
+                                        <input readonly type="text" class="form-control" name="warehouseCode" id="warehouseCode">
+                                        <label class="font-weight-bold mt-3" for="warehouseName">Warehouse Name</label>
+                                        <input readonly type="text" class="form-control" name="warehouseName" id="warehouseName">
+                                    </div>
+                                </div>
+                                <!-- Location Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Location Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="fromLoc">From Location</label>
+                                        <input readonly type="text" class="form-control" name="fromLoc" id="fromLoc">
+                                        <label class="font-weight-bold mt-3" for="fromLocName">From Location Name</label>
+                                        <input readonly type="text" class="form-control" name="fromLocName" id="fromLocName">
+                                        <label class="font-weight-bold mt-3" for="toLoc">To Location</label>
+                                        <input readonly type="text" class="form-control" name="toLoc" id="toLoc">
+                                        <label class="font-weight-bold mt-3" for="toLocName">To Location Name</label>
+                                        <input readonly type="text" class="form-control" name="toLocName" id="toLocName">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <!-- Additional Information -->
+                                <div class="section">
+                                    <h6 class="section-heading">Additional Information</h6>
+                                    <hr class="section-divider">
+                                    <div class="form-group" contenteditable="false">
+                                        <label class="font-weight-bold" for="notes">Notes</label>
+                                        <input readonly type="text" class="form-control" name="notes" id="notes">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="transporterCost">Transporter Cost</label>
+                                                    <input readonly type="number" class="form-control" name="transporterCost" id="transporterCost">
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost1">DSA Cost 1</label>
+                                                    <input readonly type="number" class="form-control" name="dsaCost1" id="dsaCost1">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost1Description">DSA Cost 1 Description</label>
+                                                    <input readonly type="text" class="form-control" name="dsaCost1Description" id="dsaCost1Description">
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost2">DSA Cost 2</label>
+                                                    <input readonly type="number" class="form-control" name="dsaCost2" id="dsaCost2">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost2Description">DSA Cost 2 Description</label>
+                                                    <input readonly type="text" class="form-control" name="dsaCost2Description" id="dsaCost2Description">
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost3">DSA Cost 3</label>
+                                                    <input readonly type="number" class="form-control" name="dsaCost3" id="dsaCost3">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost3Description">DSA Cost 3 Description</label>
+                                                    <input readonly type="text" class="form-control" name="dsaCost3Description" id="dsaCost3Description">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost4">DSA Cost 4</label>
+                                                    <input readonly type="number" class="form-control" name="dsaCost4" id="dsaCost4">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost4Description">DSA Cost 4 Description</label>
+                                                    <input readonly type="text" class="form-control" name="dsaCost4Description" id="dsaCost4Description">
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost5">DSA Cost 5</label>
+                                                    <input readonly type="number" class="form-control" name="dsaCost5" id="dsaCost5">
+                                                    <label class="font-weight-bold mt-3" for="dsaCost5Description">DSA Cost 5 Description</label>
+                                                    <input readonly type="text" class="form-control" name="dsaCost5Description" id="dsaCost5Description">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="createdBy">Created By</label>
+                                                    <input readonly type="text" class="form-control" name="createdBy" id="createdBy">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="createdOn">Created On</label>
+                                                    <input readonly type="text" class="form-control" name="createdOn" id="createdOn">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="modifiedBy">Modified By</label>
+                                                    <input readonly type="text" class="form-control" name="modifiedBy" id="modifiedBy">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group" contenteditable="false">
+                                                    <label class="font-weight-bold mt-3" for="modifiedOn">Modified On</label>
+                                                    <input readonly type="text" class="form-control" name="modifiedOn" id="modifiedOn">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <label class="font-weight-bold mt-3" for="status">Status</label>
+                                        <input readonly type="text" class="form-control" name="status" id="status">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button id="btnCreateCrop" type="button" class="btn btn-primary" onclick="categoriesHandler(false)">
+                            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                            Save changes
+                        </button>
+                        <button id="btnUpdateCrop" type="button" class="btn btn-warning d-none" onclick="categoriesHandler(true)">
+                            <span id="btnSpinnerUpdate" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                            Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="reportModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="0" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Report Modal</h5>
+                    <button type="button" class="close" data-dismiss="reportModal" onclick="closeReportModal()" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" contenteditable="true">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="FilterBy">Filter By</label>
+                                <select class="form-control" name="FilterBy" id="FilterBy" onchange="filterByChangeListener()" required>
+                                    <option value="P" selected>Province</option>
+                                    <option value="D">FSC</option>
+                                    <option value="S">Chiefdom</option>
+                                </select>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col-md-4" id="provinceContainer">
+                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <select class="form-control " name="reportProvinceId" id="reportProvinceId" onchange="provinceChangeListenerReport()" required>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="districtContainer">
+                                <label class="font-weight-bold">
+                                    <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                    FSC
+                                    <i class="icofont-dotted-down"></i>
+                                </label>
+                                <select class="form-control" name="reportDistrictId" id="reportDistrictId" onchange="districtChangeListenerReport()" required>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="chiefdomContainer">
+                                <label class="font-weight-bold">
+                                    <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                    Chiefdom
+                                    <i class="icofont-dotted-down"></i>
+                                </label>
+                                <select class="form-control" name="reportSateliteId" id="reportSateliteId" onchange="sateliteChangeListenerReport()" required>
+                                </select>
+                            </div>
+                        </div>
+                        <hr />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeReportModal()" data-dismiss="reportModal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="redirectToDownloadExcel()">
+                        <span id="btnSpinnerDownloadExcel" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        Download Excel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(async function () {
+        document.addEventListener("DOMContentLoaded", function () {
+            filterByChangeListener();
+        });
+        await getProvinceData();
+        filterByChangeListener();
+        //displayMainBody();
+    });
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        //$('#sateliteId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#deviceSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+
+        await makeGetRequest(baseUrl + `GRNGetByLocation?location=${districtValue}`).then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        dataList.entryDate,
+                        `<label class="small"><b>${dataList.docNo}</b></label> <br />
+                         `,
+                        `<label class="small"><b>${highlightStatus(dataList.complete)}</b></label>`,
+                        `${highlightGrnStatus(dataList.status, i)}`,
+                        `<div class="d-flex justify-content-between">
+                            <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>`
+                    ]).draw();
+                }
+            }
+        });
+
+        await makeGetRequest(baseUrl + `getGoodsReceivedStatsByChiefdom?chiefdomCode=${districtValue}`).then(response => {
+            if (response != null) {
+                console.log(response.results);
+                var dataList = response.results;
+                $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
+                $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
+                $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
+                $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
+            }
+        });
+
+        $("#deviceSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var balance = 0;
+
+        var sateliteValue = document.getElementById("sateliteId").value;
+        await makeGetRequest(baseUrl + `GRNGetByLocation?location=${sateliteValue}`).then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    balance += dataList.sQtyGRNBG;
+
+                    console.log(baseUrl + `GRNGetByLocation?location=${sateliteValue}`);
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        dataList.entryDate,
+                        `<label class="small"><b>${dataList.docNo}</b></label> <br />
+                         `,
+                        `<label class="small"><b>${highlightStatus(dataList.complete)}</b></label>`,
+                        `${highlightGrnStatus(dataList.status, i)}`,
+                        `<div class="d-flex justify-content-between">
+                            <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>`
+                    ]).draw();
+                }
+            }
+        });
+
+        await makeGetRequest(baseUrl + `getGoodsReceivedStatsByChiefdom?chiefdomCode=${sateliteValue}`).then(response => {
+            if (response != null) {
+                console.log(response.results);
+                var dataList = response.results;
+                $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
+                $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
+                $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
+                $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
+            }
+        });
+
+        $("#deviceSpinner").addClass('d-none');
+    }
+
+    async function editModel(docNo, status) {
+
+        await makeGetRequest(baseUrl + `getGrnByDocNo?docNo=${docNo}`).then(async response => {
+            if (response != null) {
+                var dataList = response.results;
+                console.log(dataList);
+                //add data
+                document.getElementById('docNo').value = dataList.docNo;
+                document.getElementById('entryDate').value = dataList.entryDate;
+                //document.getElementById('budgetReq').value = dataList.budgetReq;
+                document.getElementById('warehouseCode').value = dataList.warehouseCode;
+                document.getElementById('warehouseName').value = dataList.warehouseName;
+                document.getElementById('fromLoc').value = dataList.fromLoc;
+                document.getElementById('fromLocName').value = dataList.fromLocName;
+                document.getElementById('toLoc').value = dataList.toLoc;
+                document.getElementById('toLocName').value = dataList.toLocName;
+                document.getElementById('itemNo').value = dataList.itemNo;
+                document.getElementById('itemDesc').value = dataList.itemDesc;
+                document.getElementById('itemUnit').value = dataList.itemUnit;
+                document.getElementById('itemUnitWeight').value = dataList.itemUnitWeight;
+                document.getElementById('qtyReceived').value = dataList.qtyReceived;
+                document.getElementById('bagsReceived').value = dataList.bagsReceived;
+                document.getElementById('qtyVariance').value = dataList.qtyVariance;
+                document.getElementById('bagsVariance').value = dataList.bagsVariance;
+                document.getElementById('unitPrice').value = dataList.unitPrice;
+                document.getElementById('transporterCode').value = dataList.transporterCode;
+                document.getElementById('transporterName').value = dataList.transporterName;
+                document.getElementById('driver').value = dataList.driver;
+                //document.getElementById('id').value = dataList.id;
+                document.getElementById('vehicle').value = dataList.vehicle;
+                document.getElementById('notes').value = dataList.notes;
+                document.getElementById('transporterCost').value = dataList.transporterCost;
+                document.getElementById('dsaCost1').value = dataList.dsaCost1;
+                document.getElementById('dsaCost1Description').value = dataList.dsaCost1Description;
+                document.getElementById('dsaCost2').value = dataList.dsaCost2;
+                document.getElementById('dsaCost2Description').value = dataList.dsaCost2Description;
+                document.getElementById('dsaCost3').value = dataList.dsaCost3;
+                document.getElementById('dsaCost3Description').value = dataList.dsaCost3Description;
+                document.getElementById('dsaCost4').value = dataList.dsaCost4;
+                document.getElementById('dsaCost4Description').value = dataList.dsaCost4Description;
+                document.getElementById('dsaCost5').value = dataList.dsaCost5;
+                document.getElementById('dsaCost5Description').value = dataList.dsaCost5Description;
+                //document.getElementById('grnNo').value = dataList.grnNo;
+                //document.getElementById('synced').value = dataList.synced;
+                //document.getElementById('source').value = dataList.source;
+                //document.getElementById('paidBy').value = dataList.paidBy;
+                document.getElementById('createdBy').value = dataList.createdBy;
+                document.getElementById('createdOn').value = dataList.createdOn;
+                document.getElementById('modifiedBy').value = dataList.modifiedBy;
+                document.getElementById('modifiedOn').value = dataList.modifiedOn;
+                document.getElementById('status').value = dataList.status;
+
+            }
+        });
+
+        //display model
+        $('#modal').modal('show');
+    }
+
+    function highlightStatus(val) {
+        if (val == 'Y') {
+            return '<i class="text-success">Complete</i>'
+        } else {
+            return '<i class="text-danger">Active</i>'
+        }
+    }
+
+    function highlightGrnStatus(val, index) {
+        if (val == 'Pending') {
+            return `<i class="text-danger" id='status_${index}'>${val}</i>`
+        } else if (val == 'Complete') {
+            return `<i class="text-success" id='status_${index}'>${val}</i>`
+        } else if (val == 'Received') {
+            return `<i class="text-warning" id='status_${index}'>${val}</i>`
+        } else {
+            return `<i class="text-warning" id='status_${index}'>${val}</i>`
+        }
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/GoodsReceivedNotes/Create';
+    }
+
+    async function redirectToDownloadExcel() {
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        var districtValue = document.getElementById("reportDistrictId").value;
+        var sateliteValue = document.getElementById("reportSateliteId").value;
+        var FilterBy = document.getElementById("FilterBy").value;
+
+        var requestUrl = `getGoodsReceivedExcel?location=${provinceValue}&filterBy=${FilterBy}`;
+
+        if (FilterBy == "P") {
+            requestUrl = `getGoodsReceivedExcel?location=${provinceValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "D") {
+            requestUrl = `getGoodsReceivedExcel?location=${districtValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "S") {
+            requestUrl = `getGoodsReceivedExcel?location=${sateliteValue}&filterBy=${FilterBy}`
+        }
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'GoodsReceived.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    function closeReportModal() {
+        $("#reportModal").modal("hide");
+    }
+
+    async function showReportModal() {
+        await getProvinceDataReport();
+        $("#reportModal").modal("show");
+    }
+
+    async function getProvinceDataReport() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportProvinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListenerReport();
+            }
+        });
+    }
+
+    async function provinceChangeListenerReport() {
+        $('#reportDistrictId').empty();
+        $("#districtSpinnerReport").removeClass('d-none');
+
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportDistrictId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListenerReport();
+            }
+        });
+        $("#districtSpinnerReport").addClass('d-none');
+    }
+
+    async function districtChangeListenerReport() {
+        $('#reportSateliteId').empty();
+        $("#sateliteSpinnerReport").removeClass('d-none');
+
+        var districtValue = document.getElementById("reportDistrictId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportSateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListenerReport();
+            }
+        });
+        $("#sateliteSpinnerReport").addClass('d-none');
+    }
+
+    async function sateliteChangeListenerReport() {
+        var sateliteElement = document.getElementById("reportSateliteId");
+    }
+
+    function filterByChangeListener() {
+        var filterBy = document.getElementById("FilterBy").value;
+        var provinceContainer = document.getElementById("provinceContainer");
+        var districtContainer = document.getElementById("districtContainer");
+        var chiefdomContainer = document.getElementById("chiefdomContainer");
+
+        provinceContainer.style.display = "none";
+        districtContainer.style.display = "none";
+        chiefdomContainer.style.display = "none";
+
+        if (filterBy === "P") {
+            provinceContainer.style.display = "block";
+        } else if (filterBy === "D") {
+            provinceContainer.style.display = "block";
+            districtContainer.style.display = "block";
+        } else if (filterBy === "S") {
+            provinceContainer.style.display = "block";
+            districtContainer.style.display = "block";
+            chiefdomContainer.style.display = "block";
+        }
+    }
+</script>

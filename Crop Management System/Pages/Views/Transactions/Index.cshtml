@@ -1,0 +1,1165 @@
+﻿@page
+@model Crop_Management_System.Pages.Transactions.IndexModel
+@{
+}
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <ol class="list-unstyled">
+            <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / Bulking Receipt Notes</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
+            <span class=""></span>MASTER REPORT
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadProcurementExcel()">
+            <span class=""></span>PROCUREMENT REPORT
+        </button>
+    </div>
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Statistics Summary</h5>
+                    @*<div class="dropdown">
+                            <button class="btn p-0"
+                                    type="button"
+                                    id="transactionID"
+                                    data-bs-toggle="dropdown"
+                                    aria-haspopup="true"
+                                    aria-expanded="false">
+                                <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="transactionID">
+                                <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                <a class="dropdown-item" href="javascript:void(0);">Share</a>
+                                <a class="dropdown-item" href="javascript:void(0);">Update</a>
+                            </div>
+                        </div>*@
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-trending-up mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Transactions</div>
+                                <h5 class="mb-0" id="transactionsCount">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-sack mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Loaded</div>
+                                <h5 class="mb-0" id="approvedTransactions">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-weight mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Pending</div>
+                                <h5 class="mb-0" id="pendingTransactions">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-info rounded shadow">
+                                    <i class="mdi mdi-weight mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Tonnage</div>
+                                <h5 class="mb-0" id="revenue">0</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Location Filter *@
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Filter</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="locationFilter" class="border border-info rounded p-3">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                            <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">
+                                <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                District
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="font-weight-bold">
+                                <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                Satellite
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control" name="sateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Date Filter *@
+    <div class="mb-2">
+        <div id="dateFilter" class="collapse border border-info rounded p-3">
+            <div class="row  ">
+                <div class="col-md-6">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-md-6">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-md-12 mt-4">
+                    <button onclick="dateFilter()" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Bulking Receipt List</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="p-2">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table" id="dataTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Document</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" enctype="multipart/form-data">
+                <input readonly type="hidden" name="id" value="0" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Bulking Receipt Modal</h5>
+                    <button type="button" class="close" onclick="dismissModal()" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- Item Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Item Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <label class="font-weight-bold" for="itemNo">Item Number</label>
+                                    <input readonly type="text" class="form-control" name="itemNo" id="itemNo">
+                                    <label class="font-weight-bold mt-3" for="itemDescription">Item Description</label>
+                                    <input readonly type="text" class="form-control" name="itemDescription" id="itemDescription">
+                                    <label class="font-weight-bold mt-3" for="itemUnit">Item Unit</label>
+                                    <input readonly type="text" class="form-control" name="itemUnit" id="itemUnit">
+                                </div>
+                            </div>
+                            <!-- Quantity Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Purchase Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <label class="font-weight-bold" for="quantityBags">Bags</label>
+                                    <input readonly type="number" class="form-control" name="quantityBags" id="quantityBags">
+                                    <label class="font-weight-bold" for="quantityWeight">Weight</label>
+                                    <input readonly type="number" class="form-control" name="quantityWeight" id="quantityWeight">
+                                    <label class="font-weight-bold mt-3" for="itemUnitCost">Unit Cost</label>
+                                    <input readonly type="number" class="form-control" name="itemUnitCost" id="itemUnitCost">
+                                    <label class="font-weight-bold" for="total">Total</label>
+                                    <input readonly type="number" class="form-control" name="total" id="total">
+                                </div>
+                            </div>
+                            <!-- Transporter Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Farmer Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <label class="font-weight-bold" for="farmerName">Name</label>
+                                    <input readonly type="text" class="form-control" name="farmerName" id="farmerName">
+                                    <label class="font-weight-bold mt-3" for="farmerId">ID</label>
+                                    <input readonly type="text" class="form-control" name="farmerId" id="farmerId">
+                                    <label class="font-weight-bold mt-3" for="farmerPhone">Phone</label>
+                                    <input readonly type="text" class="form-control" name="farmerPhone" id="farmerPhone">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Document Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Document Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <label class="font-weight-bold" for="docNo">Document Number</label>
+                                    <input readonly type="text" class="form-control" name="docNo" id="docNo">
+                                    <label class="font-weight-bold mt-3" for="entryDate">Entry Date</label>
+                                    <input readonly type="text" class="form-control" name="entryDate" id="entryDate">
+                                    <label class="font-weight-bold mt-3" for="budgetReq">Budget Code</label>
+                                    <input readonly type="text" class="form-control" name="budgetReq" id="budgetReq">
+                                </div>
+                            </div>
+                            <!-- Location Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Location Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <label class="font-weight-bold" for="province">Province</label>
+                                    <input readonly type="text" class="form-control" name="province" id="province">
+                                    <label class="font-weight-bold mt-3" for="district">Farmer Service Center</label>
+                                    <input readonly type="text" class="form-control" name="district" id="district">
+                                    <label class="font-weight-bold mt-3" for="chiefdom">Chiefdom</label>
+                                    <input readonly type="text" class="form-control" name="chiefdom" id="chiefdom">
+                                    <label class="font-weight-bold mt-3" for="bulkingPoint">Bulking Point</label>
+                                    <input readonly type="text" class="form-control" name="bulkingPoint" id="bulkingPoint">
+                                    <label class="font-weight-bold mt-3" for="coordinates">Coordinates</label>
+                                    <input readonly type="text" class="form-control" name="coordinates" id="coordinates">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <!-- Additional Information -->
+                            <div class="section">
+                                <h6 class="section-heading">Additional Information</h6>
+                                <hr class="section-divider">
+                                <div class="form-group" contenteditable="false">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="dsaCost1">DSA Cost 1</label>
+                                                <input readonly type="number" class="form-control" name="dsaCost1" id="dsaCost1">
+                                                <label class="font-weight-bold mt-3" for="dsaCost1Description">DSA Cost 1 Description</label>
+                                                <input readonly type="text" class="form-control" name="dsaCost1Description" id="dsaCost1Description">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="dsaCost2">DSA Cost 2</label>
+                                                <input readonly type="number" class="form-control" name="dsaCost2" id="dsaCost2">
+                                                <label class="font-weight-bold mt-3" for="dsaCost2Description">DSA Cost 2 Description</label>
+                                                <input readonly type="text" class="form-control" name="dsaCost2Description" id="dsaCost2Description">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="dsaCost3">DSA Cost 3</label>
+                                                <input readonly type="number" class="form-control" name="dsaCost3" id="dsaCost3">
+                                                <label class="font-weight-bold mt-3" for="dsaCost3Description">DSA Cost 3 Description</label>
+                                                <input readonly type="text" class="form-control" name="dsaCost3Description" id="dsaCost3Description">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="dsaCost4">DSA Cost 4</label>
+                                                <input readonly type="number" class="form-control" name="dsaCost4" id="dsaCost4">
+                                                <label class="font-weight-bold mt-3" for="dsaCost4Description">DSA Cost 4 Description</label>
+                                                <input readonly type="text" class="form-control" name="dsaCost4Description" id="dsaCost4Description">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="dsaCost5">DSA Cost 5</label>
+                                                <input readonly type="number" class="form-control" name="dsaCost5" id="dsaCost5">
+                                                <label class="font-weight-bold mt-3" for="dsaCost5Description">DSA Cost 5 Description</label>
+                                                <input readonly type="text" class="form-control" name="dsaCost5Description" id="dsaCost5Description">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="createdBy">Created By</label>
+                                                <input readonly type="text" class="form-control" name="createdBy" id="createdBy">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="createdOn">Created On</label>
+                                                <input readonly type="text" class="form-control" name="createdOn" id="createdOn">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="modifiedBy">Modified By</label>
+                                                <input readonly type="text" class="form-control" name="modifiedBy" id="modifiedBy">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="modifiedOn">Modified On</label>
+                                                <input readonly type="text" class="form-control" name="modifiedOn" id="modifiedOn">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="validatedBy">Loading Order</label>
+                                                <input readonly type="text" class="form-control" name="validatedBy" id="validatedBy">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" contenteditable="false">
+                                                <label class="font-weight-bold mt-3" for="validatedOn">Loaded Date</label>
+                                                <input readonly type="text" class="form-control" name="validatedOn" id="validatedOn">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <label class="font-weight-bold mt-3" for="status">Status</label>
+                                    <input readonly type="text" class="form-control" name="status" id="status">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="dismissModal()" data-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="reportModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="0" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Report Modal</h5>
+                    <button type="button" class="close" data-dismiss="reportModal" onclick="closeReportModal()" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" contenteditable="true">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="FilterBy">Filter By</label>
+                                <select class="form-control" name="FilterBy" id="FilterBy" onchange="filterByChangeListener()" required>
+                                    <option value="P" selected>Province</option>
+                                    <option value="D">FSC</option>
+                                    <option value="S">Chiefdom</option>
+                                </select>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col-md-4" id="provinceContainer">
+                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <select class="form-control " name="reportProvinceId" id="reportProvinceId" onchange="provinceChangeListenerReport()" required>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="districtContainer">
+                                <label class="font-weight-bold">
+                                    <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                    FSC
+                                    <i class="icofont-dotted-down"></i>
+                                </label>
+                                <select class="form-control" name="reportDistrictId" id="reportDistrictId" onchange="districtChangeListenerReport()" required>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="chiefdomContainer">
+                                <label class="font-weight-bold">
+                                    <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                    Chiefdom
+                                    <i class="icofont-dotted-down"></i>
+                                </label>
+                                <select class="form-control" name="reportSateliteId" id="reportSateliteId" onchange="sateliteChangeListenerReport()" required>
+                                </select>
+                            </div>
+                        </div>
+                        <hr />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeReportModal()" data-dismiss="reportModal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="redirectToDownloadExcel()">
+                        <span id="btnSpinnerDownloadExcel" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        Download Excel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    var url;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
+
+    $(document).ready(async function () {
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
+        //initializeDatatable();
+        $('.data-loader-spinner').removeClass('d-none');
+        document.addEventListener("DOMContentLoaded", function () {
+            filterByChangeListener();
+        });
+        await getProvinceData();
+        filterByChangeListener();
+        //await getData(false, false, false, getDateValue(today), getDateValue(today), null);
+        
+        //displayMainBody();
+        //await getDashboardStatistics();
+        await getStats();
+    });
+
+    async function getDashboardStatistics() {
+
+        await makePostRequest(null, baseUrl + "getFarmerGenderTransactionStats").then(response => {
+            let gender = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                gender.push(item.gender);
+                count.push(item.count);
+            });
+
+            const colors = {
+                'Female': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'Female': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('GenderDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: gender,
+                    datasets: [{
+                        label: 'Gender Distribution',
+                        data: count,
+                        backgroundColor: gender.map(gender => colors[gender]),  // Assign colors based on gender label
+                        borderColor: gender.map(gender => colors[gender]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerAgeTransactionStats")  // Replace with your server endpoint
+            .then(response => {
+                let ageRange = [];
+                let ageRangeCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    ageRange.push(item.ageRange);
+                    ageRangeCount.push(item.ageRangeCount);
+                });
+
+                const colors = {
+                    'Male': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                    'Female': 'rgba(255, 99, 132, 0.6)'   // Red with transparency
+                    // Add more colors as needed
+                };
+
+                let ctx2 = document.getElementById('AgeRangeDistribution').getContext('2d');
+
+                let chart2 = new Chart(ctx2, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ageRange,
+                        datasets: [{
+                            label: 'Age Distribution',
+                            data: ageRangeCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Age Range'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        await makePostRequest(null, baseUrl + "getRegionTransactionStats")  // Replace with your server endpoint
+            .then(response => {
+                let province = [];
+                let provinceCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    province.push(item.province);
+                    provinceCount.push(item.provinceCount);
+                });
+
+
+                let ctx3 = document.getElementById('RegionDistribution').getContext('2d');
+
+                let chart3 = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: province,
+                        datasets: [{
+                            label: 'Region Distribution',
+                            data: provinceCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Region'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+    }
+
+    async function getStats() {
+        var district = getCookie("district");
+        console.log(district);
+        /*if (district == "null") {
+            
+        } else {
+            await makeGetRequest(baseUrl + `getTransactionStatsByDistrict?districtCode=${district}`).then(response => {
+                if (response != null) {
+                    var dataList = response.results;
+                    $('#transNum').html(dataList.transactionsCount == "null" ? 0 : dataList.transactionsCount);
+                    $('#pendingTrans').html(dataList.pendingTransactrions == "null" ? 0 : dataList.pendingTransactrions);
+                    $('#approvedTrans').html(dataList.approvedTransactrions == "null" ? 0 : dataList.approvedTransactrions);
+                    $('#revenuNum').html(converToMoneyFormat(dataList.revenue == "null" ? 0 : dataList.revenue));
+                }
+            });
+        }*/
+
+        await makeGetRequest(baseUrl + `getTransactionStats`).then(response => {
+            if (response != null) {
+                var dataList = response.results;
+                $('#transactionsCount').html(dataList.transactionsCount == "null" ? 0 : dataList.transactionsCount);
+                $('#pendingTransactions').html(dataList.pendingTransactions == "null" ? 0 : dataList.pendingTransactions);
+                $('#approvedTransactions').html(dataList.approvedTransactions == "null" ? 0 : dataList.approvedTransactions);
+                $('#revenue').html(dataList.revenue == "null" ? 0 : dataList.revenue);
+            }
+        });
+
+    }
+
+    async function getData(shouldFilter, dateFilter, locationFilter, startDate, endDate, location) {
+        $("#tableSpinner").removeClass('d-none');
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "location": location,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+
+        console.log(formData);
+        await makePostRequest(formData, baseUrl + "getAllBRN").then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    responseList.push(dataList);
+                    $('#dataTable').DataTable({
+                        "order": [[1, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        `<label class="small"><b>${dataList.entryDate}</b></label>`,
+                        `<label class="small"><b>${dataList.docNo}</b></label>`,
+                        `<label class="small"><b>${dataList.budgetReq}</b></label>`,
+                        highlightStatus(dataList.status, i),
+                        `<div class="d-flex justify-content-between">
+                            <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>`
+                    ]).draw();
+                }
+                //dataTable.draw(false);
+                startIndex += batchSize;
+                const checkboxes = document.querySelectorAll('#dataTable input[type="checkbox"]');
+                checkboxes.forEach((checkbox) => {
+                    checkbox.addEventListener('change', handleCheckboxChange);
+                });
+            }
+        });
+        $("#tableSpinner").addClass('d-none');
+    }
+
+    // Function to handle checkbox change event (same as before)
+    function handleCheckboxChange(event) {
+        const row = event.target.parentNode.parentNode;
+        // Do something with the checkbox state and the associated data
+        if (event.target.checked) {
+            console.log(`Checkbox in row ${row.rowIndex} is checked.`);
+            console.log(row.cells[1].innerText);
+        } else {
+            console.log(`Checkbox in row ${row.rowIndex} is unchecked.`);
+        }
+    }
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            // Bottom of the page is reached
+            console.log('Bottom of the page is reached');
+            // Your code here to handle the event when the bottom of the page is reached
+            // For example, you can load more data, trigger lazy loading, or perform any other action.
+            var sateliteValue = document.getElementById("sateliteId").value;
+            console.log(sateliteValue);
+            if (sateliteValue != null && sateliteValue != "") {
+                await getData(true, false, true, getDateValue(today), getDateValue(today), sateliteValue);
+            } else {
+                await getData(false, false, false, getDateValue(today), getDateValue(today), null);
+            }
+            console.log(startIndex.toString());
+        }
+    });
+
+    async function editModel(docNo, status) {
+        await makeGetRequest(baseUrl + `getBrn?id=${docNo}`).then(async response => {
+            if (response != null) {
+                var dataList = response.results;
+                console.log(dataList);
+                //add data
+                document.getElementById('docNo').value = dataList.docNo;
+                // Item Information
+                document.getElementById('itemNo').value = dataList.itemNo;
+                document.getElementById('itemDescription').value = dataList.itemDescription;
+                document.getElementById('itemUnit').value = dataList.itemUnit;
+
+                // Purchase Information
+                document.getElementById('quantityBags').value = dataList.quantityBags;
+                document.getElementById('quantityWeight').value = dataList.quantityWeight;
+                document.getElementById('itemUnitCost').value = dataList.itemUnitCost;
+                document.getElementById('total').value = dataList.total;
+
+                // Farmer Information
+                document.getElementById('farmerName').value = dataList.farmerName;
+                document.getElementById('farmerId').value = dataList.farmerId;
+                document.getElementById('farmerPhone').value = dataList.farmerPhone;
+
+                // Document Information
+                document.getElementById('docNo').value = dataList.docNo;
+                document.getElementById('entryDate').value = dataList.entryDate;
+                document.getElementById('budgetReq').value = dataList.budgetReq;
+
+                // Location Information
+                document.getElementById('province').value = dataList.province;
+                document.getElementById('district').value = dataList.district;
+                document.getElementById('chiefdom').value = dataList.chiefdom;
+                document.getElementById('bulkingPoint').value = dataList.bulkingPoint;
+                document.getElementById('coordinates').value = dataList.coordinates;
+
+                // Additional Information
+                document.getElementById('dsaCost1').value = dataList.dsaCost1;
+                document.getElementById('dsaCost1Description').value = dataList.dsaCost1Description;
+                document.getElementById('dsaCost2').value = dataList.dsaCost2;
+                document.getElementById('dsaCost2Description').value = dataList.dsaCost2Description;
+                document.getElementById('dsaCost3').value = dataList.dsaCost3;
+                document.getElementById('dsaCost3Description').value = dataList.dsaCost3Description;
+                document.getElementById('dsaCost4').value = dataList.dsaCost4;
+                document.getElementById('dsaCost4Description').value = dataList.dsaCost4Description;
+                document.getElementById('dsaCost5').value = dataList.dsaCost5;
+                document.getElementById('dsaCost5Description').value = dataList.dsaCost5Description;
+                document.getElementById('createdBy').value = dataList.createdBy;
+                document.getElementById('createdOn').value = dataList.createdOn;
+                document.getElementById('modifiedBy').value = dataList.modifiedBy;
+                document.getElementById('modifiedOn').value = dataList.modifiedOn;
+                document.getElementById('validatedBy').value = dataList.validatedBy;
+                document.getElementById('validatedOn').value = dataList.validatedOn;
+
+                // Status
+                document.getElementById('status').value = dataList.status;
+
+            }
+        });
+
+        $('#modal').modal('show');
+    }
+
+    function dismissModal() {
+
+        $('#modal').modal('hide');
+    }
+
+    async function editForm() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + "updatePRCN").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+                //await getData();
+                //await getStats();
+                alertify.success("Record Updated");
+            }
+        });
+
+        $("#btnSpinner").addClass('d-none');
+        $('#modal').modal('hide');
+
+    }
+
+    //date Filter
+    async function dateFilter() {
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+        startIndex = 0;
+        responseList = [];
+        dataTable.clear().draw();
+        await getData(true, true, false, startDate, endDate, null);
+    }
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                    console.log(dataList.location);
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+
+        var sateliteValue = document.getElementById("sateliteId").value;
+        startIndex = 0;
+        //dataTable.clear().draw();
+        //initializeDatatable();
+        await getData(true, false, true, getDateValue(today), getDateValue(today), sateliteValue);
+        await makeGetRequest(baseUrl + `getTransactionStatsByChiefdom?chiefdomCode=${sateliteValue}`).then(response => {
+            if (response != null) {
+                console.log(response.results);
+                var dataList = response.results;
+                $('#transactionsCount').html(dataList.transactionsCount == "null" ? 0 : dataList.transactionsCount);
+                $('#bagsCount').html(dataList.bagsCount == "null" ? 0 : dataList.bagsCount);
+                $('#weightCount').html(dataList.weightCount == "null" ? 0 : dataList.weightCount);
+                $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
+            }
+        });
+        $("#deviceSpinner").addClass('d-none');
+    }
+    //end of date filter
+
+    function highlightStatus(val, index) {
+        if (val == 'Pending') {
+            return `<i class="text-warning" id='status_${index}'>${val}</i>`
+        } else if (val == 'Approved') {
+            return `<i class="text-success" id='status_${index}'>${val}</i>`
+        } else if (val == 'Retract') {
+            return `<i class="text-danger" id='status_${index}'>${val}</i>`
+        } else {
+            return `<i class="text-danger" id='status_${index}'>${val}</i>`
+        }
+    }
+
+    function checkIfValid(val, retractedAmount, status) {
+        status = status.toLowerCase();
+        if (status == "retract") {
+            return `<p class="text-danger"><del>${converToMoneyFormat(retractedAmount)}</del></p>
+                    <p class="text-danger">${converToMoneyFormat(0)}</p>`;
+        } else {
+            return ` <p class="text-success">${converToMoneyFormat(val)}</p>`;
+        }
+    }
+
+    function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+            dom: 'Bfrti',
+            buttons: [
+                'copy', {
+                    text: 'CSV', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                        const headers = ['sTranNo', 'rcpno', 'dtDateTime', 'verifyDate', 'sVendorID', 'sVendorName', 'Province', 'District', 'Satelite', 'sItemNo', 'sItemDescr', 'sUnit', 'NoOfBags', 'sUnitCost', 'dDocTotal', 'bclpost', 'bcllisting', 'RetractedAmount', 'Status', 'verifyUser', 'RetractedNumberOfBags', 'DateModifyBy', 'DateModify'];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'CropManagementSystem_PRCN.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, {
+                    text: 'EXCEL', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                        const headers = ['sTranNo', 'rcpno', 'dtDateTime', 'verifyDate', 'sVendorID', 'sVendorName', 'Province', 'District', 'Satelite', 'sItemNo', 'sItemDescr', 'sUnit', 'NoOfBags', 'sUnitCost', 'dDocTotal', 'bclpost', 'bcllisting', 'RetractedAmount', 'Status', 'verifyUser', 'RetractedNumberOfBags', 'DateModifyBy', 'DateModify'];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'CropManagementSystem_PRCN.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, 'pdf', 'print'
+            ],
+            "pageLength": 20000,
+            "columnDefs": [{ "width": "15%", "targets": 5 }],
+            "order": [[7, "desc"]],
+            "bDestroy": true,
+        });
+    }
+
+    async function redirectToDownloadExcel() {
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        var districtValue = document.getElementById("reportDistrictId").value;
+        var sateliteValue = document.getElementById("reportSateliteId").value;
+        var FilterBy = document.getElementById("FilterBy").value;
+
+        var requestUrl = `getBulkingReceiptsExcel?location=${provinceValue}&filterBy=${FilterBy}`;
+
+        if (FilterBy == "P") {
+            requestUrl = `getBulkingReceiptsExcel?location=${provinceValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "D") {
+            requestUrl = `getBulkingReceiptsExcel?location=${districtValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "S") {
+            requestUrl = `getBulkingReceiptsExcel?location=${sateliteValue}&filterBy=${FilterBy}`
+        }
+
+        try {
+            const response = await fetch(baseUrl + `getBulkingReceiptsExcel?disctrictCode=${districtValue}&provinceCode=${provinceValue}&sateliteCode=${sateliteValue}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'BulkingReceipts.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    function closeReportModal() {
+        $("#reportModal").modal("hide");
+    }
+
+    async function showReportModal() {
+        await getProvinceDataReport();
+        $("#reportModal").modal("show");
+    }
+
+    async function getProvinceDataReport() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportProvinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListenerReport();
+            }
+        });
+    }
+
+    async function provinceChangeListenerReport() {
+        $('#reportDistrictId').empty();
+        $("#districtSpinnerReport").removeClass('d-none');
+
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportDistrictId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListenerReport();
+            }
+        });
+        $("#districtSpinnerReport").addClass('d-none');
+    }
+
+    async function districtChangeListenerReport() {
+        $('#reportSateliteId').empty();
+        $("#sateliteSpinnerReport").removeClass('d-none');
+
+        var districtValue = document.getElementById("reportDistrictId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportSateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListenerReport();
+            }
+        });
+        $("#sateliteSpinnerReport").addClass('d-none');
+    }
+
+    async function sateliteChangeListenerReport() {
+        var sateliteElement = document.getElementById("reportSateliteId");
+    }
+
+    function filterByChangeListener() {
+        var filterBy = document.getElementById("FilterBy").value;
+        var provinceContainer = document.getElementById("provinceContainer");
+        var districtContainer = document.getElementById("districtContainer");
+        var chiefdomContainer = document.getElementById("chiefdomContainer");
+
+        provinceContainer.style.display = "none";
+        districtContainer.style.display = "none";
+        chiefdomContainer.style.display = "none";
+
+        if (filterBy === "P") {
+            provinceContainer.style.display = "block";
+        } else if (filterBy === "D") {
+            provinceContainer.style.display = "block";
+            districtContainer.style.display = "block";
+        } else if (filterBy === "S") {
+            provinceContainer.style.display = "block";
+            districtContainer.style.display = "block";
+            chiefdomContainer.style.display = "block";
+        }
+    }
+
+    async function redirectToDownloadProcurementExcel() {
+        var requestUrl = `getProcurementExcel`;
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'ProcurementIndicators.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+</script>
+
+

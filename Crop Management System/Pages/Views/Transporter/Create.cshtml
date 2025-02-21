@@ -1,0 +1,336 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Transporters.CreateModel
+@{
+    ViewData["Title"] = "Transporter Form";
+}
+
+<div class="main-content flex-grow-1">
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active">
+                <a href="@Url.Action("Index", "Transporter")" class="ml-1 mr-1">Transporters</a> /
+                <span class="">Create Transporter</span>
+            </li>
+        </ol>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <input type="hidden" name="createdBy" value="" id="createdBy">
+        <input type="hidden" name="modifyBy" value="" id="modifyBy">
+        <input type="hidden" name="id" value=0 id="id">
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="Transporter" id="Transporter" placeholder="Transporter" required />
+                                <label for="Transporter">Transporter</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="VehicleNumber" id="VehicleNumber" placeholder="Vehicle Number" required />
+                                <label for="VehicleNumber">Vehicle Number</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="PhoneNumber" id="PhoneNumber" placeholder="Phone Number" required />
+                                <label for="PhoneNumber">Phone Number</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="email" class="form-control" name="Email" id="Email" placeholder="Email" />
+                                <label for="Email">Email</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control" name="TransporterType" id="TransporterType" required>
+                                    <option value="COMACO" selected>Comaco</option>
+                                    <option value="HIRED">Hired</option>
+                                </select>
+                                <label for="TransporterType">Transporter Type</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control" name="Status" id="Status" required>
+                                    <option value="Activated" selected>Activated</option>
+                                    <option value="Deactivated">Deactivated</option>
+                                </select>
+                                <label for="Status">Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Cost Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="Consumption" id="Consumption" placeholder="Consumption" required />
+                                <label for="Consumption">Consumption</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="Distance" id="Distance" placeholder="Distance" required />
+                                <label for="Distance">Distance</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="Rate" id="Rate" placeholder="Rate" required />
+                                <label for="Rate">Rate</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="TaxValue" id="TaxValue" placeholder="Tax Value" required />
+                                <label for="TaxValue">Tax Value</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                <select class="form-control" name="ProvinceCode" id="ProvinceCode" onchange="provinceChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="ProvinceName" id="ProvinceName" />
+                                <label for="ProvinceCode">Province</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                <select class="form-control" name="DistrictCode" id="DistrictCode" onchange="districtChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="DistrictName" id="DistrictName" />
+                                <label for="DistrictCode">Farmer Service Centre</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Additional Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <textarea style="min-height: 110px;" class="form-control" name="Notes" id="Notes"></textarea>
+                                <label for="Notes">Notes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
+            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
+        </button>
+    </form>
+</div>
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getProvinceData();
+        $('#createdBy').val(userName);
+    });
+
+    async function getProvinceData() {
+        $('#ProvinceCode').empty();
+        $("#provinceSpinner").removeClass('d-none');
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#ProvinceCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                var provinceCode = document.getElementById('ProvinceCode').value;
+                $('#ProvinceName').empty();
+                var province = response.results.find(p => p.location === provinceCode);
+                document.getElementById('ProvinceName').value = province.name;
+                await provinceChangeListener();
+                $("#provinceSpinner").addClass('d-none');
+            }
+        });
+    }
+
+    // Function to handle district change event
+    async function districtChangeListener() {
+        $('#ChiefdomCode').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("DistrictCode").value;
+        await makeGetRequest(baseUrl + `getSatelites?districtCode=${districtValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#ChiefdomCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    // Function to handle province change event
+    async function provinceChangeListener() {
+        $('#DistrictCode').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("ProvinceCode").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#DistrictCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                var districtCode = document.getElementById('DistrictCode').value;
+                $('#DistrictName').empty();
+                var district = response.results.find(d => d.location === districtCode);
+                document.getElementById('DistrictName').value = district.name;
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    // Function to submit form data
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        $("#btnIcon").addClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        formData.verifies = false;
+
+        var formArray = [formData];
+        var formArrayObject = {
+            results: formArray
+        }
+
+        if (validateForm()){
+            // Example of making a POST request
+            await makePostRequest(formArrayObject, baseUrl + "CreateTransporter").then(response => {
+                if (!response.error) {
+                    alert("Transporter has been Created Successfully!");
+                    window.location.href = '/Views/Transporter/Index';
+                    // Redirect or other actions on success
+                } else {
+                    alert("Failed in Creating Transporter: " + response.errorMessage);
+                    // Handle error
+                }
+            });
+        }  else {
+            alert("Validation check failed! Please correct the errors displayed in form!");
+        }
+        $("#btnSpinner").addClass('d-none');
+        $("#btnIcon").removeClass('d-none');
+    }
+
+    function validateForm() {
+        let formValid = true;
+
+        // Get form elements
+        const transporter = document.getElementById('Transporter');
+        const vehicleNumber = document.getElementById('VehicleNumber');
+        const phoneNumber = document.getElementById('PhoneNumber');
+        const email = document.getElementById('Email');
+        const transporterType = document.getElementById('TransporterType');
+        const status = document.getElementById('Status');
+        const consumption = document.getElementById('Consumption');
+        const distance = document.getElementById('Distance');
+        const rate = document.getElementById('Rate');
+        const taxValue = document.getElementById('TaxValue');
+        const provinceCode = document.getElementById('ProvinceCode');
+        const districtCode = document.getElementById('DistrictCode');
+            
+        // Clear previous error messages
+        document.querySelectorAll('.error-message').forEach(el => el.remove());
+
+        // Check required fields
+        if (!transporter.value) {
+            showError(transporter, 'Transporter is required');
+            formValid = false;
+        }
+        if (!vehicleNumber.value) {
+            showError(vehicleNumber, 'Vehicle Number is required');
+            formValid = false;
+        }
+        if (!transporterType.value) {
+            showError(transporterType, 'Transporter Type is required');
+            formValid = false;
+        }
+        if (!status.value) {
+            showError(status, 'Status is required');
+            formValid = false;
+        }
+        if (!consumption.value) {
+            showError(consumption, 'Consumption is required');
+            formValid = false;
+        }
+        if (!distance.value) {
+            showError(distance, 'Distance is required');
+            formValid = false;
+        }
+        if (!rate.value) {
+            showError(rate, 'Rate is required');
+            formValid = false;
+        }
+        if (!taxValue.value) {
+            showError(taxValue, 'Tax Value is required');
+            formValid = false;
+        }
+        if (!provinceCode.value) {
+            showError(provinceCode, 'Province is required');
+            formValid = false;
+        }
+        if (!districtCode.value) {
+            showError(districtCode, 'District is required');
+            formValid = false;
+        }
+        if (!phoneNumber.value) {
+            showError(phoneNumber, 'Phone Number is required');
+            formValid = false;
+        }
+        // Validate phone number
+        if (phoneNumber.value && !/^\d+$/.test(phoneNumber.value)) {
+            showError(phoneNumber, 'Phone Number should contain only digits');
+            formValid = false;
+        }
+        return formValid;
+    }
+
+    function showError(element, message) {
+        const error = document.createElement('div');
+        error.className = 'error-message';
+        error.style.color = 'red';
+        error.textContent = message;
+        element.parentElement.appendChild(error);
+    }
+
+</script>

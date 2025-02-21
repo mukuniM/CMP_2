@@ -1,0 +1,22 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+<<<<<<< HEAD
+    "SqlDb": "Data Source=NEO_PRO14\\MSSQLSERVER01;Initial Catalog=CMS;User ID=PASUser;Password=P@S2023;Connect Timeout=30000;Encrypt=False;TrustServerCertificate=False;"
+    //"SqlDb": "Data Source=MICHAELNAWA\\SQLEXPRESS;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False"
+  },
+  "Jwt": {
+    "Key": "Thisismysecretkeys",
+    "Issuer": "https://localhost:44363"
+=======
+    "SqlDb": "Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False"
+>>>>>>> 651f13d9da225f4e7fdc84908eebc0fe80bdfa63
+  }
+}

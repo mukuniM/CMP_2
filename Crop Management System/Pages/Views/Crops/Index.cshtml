@@ -1,0 +1,151 @@
+﻿@page
+@model Crop_Management_System.Pages.Crops.IndexModel
+@{  }
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <!--<h4 class="mt-4">Loading Orders</h4>-->
+        <ol class="list-unstyled">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Crops</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()" data-toggle="modal" data-target="#modal">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>ADD CROP
+        </button>
+    </div>
+    @*<div class="mt-4">
+            <button class="btn btn-primary w-100" data-toggle="modal" data-target="#modal">Add Crops</button>
+        </div>*@
+
+    <!-- database table -->
+
+    <div class="mt-4 card mb-4">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            <div class="table-responsive text-nowrap">
+                <table class="table" id="dataTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>FMTITEMNO</th>
+                            <th>ItemNo</th>
+                            <th>Title</th>
+                            <th>StockUnit</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var url;
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getData();
+        //displayMainBody();
+    });
+
+    async function getData() {
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $('#dataTable2').DataTable({ "bDestroy": true }).clear();
+
+        await makeGetRequest(baseUrl + "getAllCrops").then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        dataList.id,
+                        dataList.fmtitemno,
+                        dataList.itemNo,
+                        dataList.title,
+                        dataList.stockUnit,
+                        `<div class="d-flex justify-content-around">
+                            <a href='/Views/Crops/UpdateCrop?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
+                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
+                        </div>`,
+                    ]).draw();
+                }
+            }
+        });
+    }
+
+    function editModel(index, src) {
+        $(`#btnUpdate${src}`).removeClass('d-none');
+        $(`#btnCreate${src}`).addClass('d-none');
+
+        switch (src) {
+            case "Crop":
+                var table = $('#dataTable').DataTable();
+
+                //get data
+                var id = table.row(index).data()[0];
+                var fmtitemno = table.row(index).data()[1];
+                var itemNo = table.row(index).data()[2];
+                var title = table.row(index).data()[3];
+                var stockUnit = table.row(index).data()[4];
+                var Category = table.row(index).data()[5];
+                var Cost = table.row(index).data()[6];
+
+                //add data
+                $('input[name=fmtitemno]').val(fmtitemno);
+                $('input[name=itemNo]').val(itemNo);
+                $('input[name=stockUnit]').val(stockUnit);
+                $('input[name=id]').val(id);
+                $('input[name=title]').val(title);
+                //$('#description').val(Description);
+                $('#cost').val(Cost);
+                getSelectValue("cropCategoryId", Category);
+
+                //display model
+                $('#modal').modal('show');
+        }
+    }
+
+    async function deleteFunction(id) {
+        var confirmText = "Are you sure you want to delete this device?";
+        if (confirm(confirmText)) {
+            await makeGetRequest(baseUrl + `deleteCrops?id=${id}`).then(async response => {
+                if (response != null) {
+                    console.log(response);
+                    if (response.error) {
+                        //alertify.error("Failed to Delete Crops");
+                    } else {
+                        //alertify.success("Crops Successfuly Deleted");
+                        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                        await getData();
+                    }
+
+                }
+            });
+        }
+    }
+
+    function resetButtons(src) {
+        var elements = document.getElementsByTagName("input");
+        for (var ii = 0; ii < elements.length; ii++) {
+            if (elements[ii].type == "text") {
+                elements[ii].value = "";
+            }
+        }
+        $(`#btnCreate${src}`).removeClass('d-none');
+        $(`#btnUpdate${src}`).addClass('d-none');
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Crops/NewCrop';
+    }
+</script>
+
+

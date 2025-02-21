@@ -1,0 +1,1802 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="main-content">
+    <div class="row gy-2">
+        <!-- User card -->
+        @*<div class="col-sm-12">
+        <div class="card">
+        <div class="card-body">
+        <h6 class="card-title mb-1" id="welcome"></h6>
+        <p class="pb-0" id="title" style="max-width: 150px"></p>
+        </div>
+        <img src="../assets/img/icons/misc/triangle-light.png"
+        class="scaleX-n1-rtl position-absolute bottom-0 end-0"
+        width="166"
+        alt="triangle background"
+        data-app-light-img="icons/misc/triangle-light.png" />
+        <img src="../assets/img/avatars/loading.gif"
+        id="profilePictureWelcome"
+        class="scaleX-n1-rtl position-absolute end-0 rounded-circle"
+        width="83"
+        alt="avatar" />
+        </div>
+        </div>*@
+        <!--/ User card -->
+        <!-- Transactions -->
+        <div class="row g-2">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-primary rounded shadow">
+                                            <i class="mdi mdi-trending-up mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Transactions</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="transNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-success rounded shadow">
+                                            <i class="mdi mdi-account-outline mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Premium Farmers</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="farmNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-warning rounded shadow">
+                                            <i class="mdi mdi-cellphone-link mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Crop Weight(Tons)</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="deviceNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-info rounded shadow">
+                                            <i class="mdi mdi-currency-usd mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Crop Value</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="revenueNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--<div class="row g-2">
+                            <div id="chartDiv" style="max-width: 600px;height: 300px;margin: 0px auto"></div>
+                        </div>-->
+                        <div class="row g-2" style="display:none">
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-primary rounded shadow">
+                                            <i class="mdi mdi-trending-up mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Cooperatives</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="cooperativeNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-success rounded shadow">
+                                            <i class="mdi mdi-account-outline mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Chiefdoms</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="chiefdomNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-warning rounded shadow">
+                                            <i class="mdi mdi-cellphone-link mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Subscribed Farmers</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="subscribedNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6 col-lg-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <div class="avatar-initial bg-info rounded shadow">
+                                            <i class="mdi mdi-currency-usd mdi-24px"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <div class="small mb-1">Fees Collected</div>
+                                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                        <h5 class="mb-0" id="membershipNum"></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            <!--/ Transactions -->
+            
+        </div>
+
+        <div class="card-grid" id="availableCrops">
+        </div>
+
+        <!-- Weekly Overview Chart -->
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">
+                                Total Farmers Involved in Crop
+                                Sales
+                            </p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="FarmerSalesCropDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="FarmerSalesCropDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="FarmerSalesCropDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Crop Weight Analysis: Budget, Actual, and Variance</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="varianceKGVsItemButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="varianceKGVsItem">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="VarianceKGVsItemChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--/ Weekly Overview Chart -->
+            
+        </div>
+        
+        <div class="row g-2">
+            <!--<div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Crop Budget Allocation Overview</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="weeklyOverviewDropdown"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="weeklyOverviewDropdown">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <canvas id="weeklyOverviewChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+            <!--/ Available Crops -->
+            <!--<div class="col-sm-12 col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between">
+                                        <p class="mb-1">Crop Budget Allocation Overview</p>
+                                        <div class="dropdown">
+                                            <button class="btn p-0"
+                                                    type="button"
+                                                    id="weeklyOverviewDropdown"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false">
+                                                <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="weeklyOverviewDropdown">
+                                                <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+
+                        <div>
+                            <canvas id="weeklyOverviewChart2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>-->
+            <!--<div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Crop Cost Analysis: Budget, Actual, and Variance</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="varianceZMWVsItemButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="varianceZMWVsItem">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+            <div>
+                <canvas id="VarianceZMWVsItemChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>-->
+            
+        </div>
+        
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Transactions by Farmer Age</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="AgeRangeDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="AgeRangeDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="AgeRangeDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Transactions by Farmer Gender</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="genderDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="GenderDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="GenderDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Transactions by Region</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="RegionDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="RegionDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="RegionDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Regional Transaction Statistics</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="farmerGroupDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="FarmerGroupDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="FarmerGroupDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--<div class="col-sm-12 col-md-6">
+                <div class="card" style="height:300px; overflow: scroll">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <p class="card-title m-0 me-2">Available Crops</p>
+                        <div class="dropdown">
+                            <button class="btn p-0"
+                                    type="button"
+                                    id="cropsStatus"
+                                    data-bs-toggle="dropdown"
+                                    aria-haspopup="true"
+                                    aria-expanded="false">
+                                <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="cropsStatus">
+                                <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                        <div id="availableCrops"></div>
+                    </div>
+                </div>
+            </div>-->
+        </div>
+        
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Farmer Age Distribution</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="AgeDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="AgeDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="AgeDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between">
+                            <p class="mb-1">Farmer Gender Distribution</p>
+                            <div class="dropdown">
+                                <button class="btn p-0"
+                                        type="button"
+                                        id="farmerGenderDistributionButton"
+                                        data-bs-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical mdi-24px"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="FarmerGenderDistribution">
+                                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div>
+                            <canvas id="FarmerGenderDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    $(document).ready(async function () {
+        $(".data-loader-spinner").removeClass('d-none');
+        //NProgress.start();
+        var userName = getCookie("userName");
+        var userRole = getCookie("userRole");
+        userGender = getCookie("userGender");
+        userProfilePicture = userGender === "Male" ? "../assets/img/avatars/1.png" : "../assets/img/avatars/2.png";
+
+        $("#welcome").html(`Welcome ${userName}`);
+        $("#title").html(userRole);
+        //document.getElementById("profilePictureWelcome").src = userProfilePicture;
+        //await getAllCrops();
+        await getStats(provinceId = null, districtId = null, satelliteId = null,
+            startDateFilter = new Date(2023, 6, 15).toISOString(), endDateFilter = new Date().toISOString(), shouldFilter = false);
+        await getWeeklyOverview();
+        //displayMainBody();
+        $(".data-loader-spinner").addClass('d-none');
+    });
+
+    async function getStats(provinceId, districtId, satelliteId, startDateFilter, endDateFilter, shouldFilter, cropId) {
+        var formData = {
+            "provinceId": provinceId,
+            "districtId": districtId,
+            "satelliteId": satelliteId,
+            "endDateFilter": endDateFilter,
+            "startDateFilter": startDateFilter,
+            "shouldFilter": shouldFilter,
+            "cropId": cropId
+        }
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + "getDashboardStats").then(response => {
+            if (response != null) {
+                var dataList = response.results;
+                console.log(dataList);
+                $('#transNum').html(dataList.transactionsCount);
+                $('#farmNum').html(dataList.farmerCount);
+                $('#deviceNum').html(converToNumberFormat(dataList.totalBags));
+                $('#revenueNum').html(converToMoneyFormat(dataList.revenue));
+                $('#cooperativeNum').html(dataList.cooperativeCount);
+                $('#chiefdomNum').html(dataList.chiefdomCount);
+                $('#subscribedNum').html(dataList.subscribedCount);
+                $('membershipNum').html(dataList.membershipFees);
+            }
+        });
+
+        /*var chart = JSC.chart('chartDiv', {
+            debug: false,
+            legend_visible: true,
+            defaultTooltip_enabled: false,
+            xAxis_spacingPercentage: 0.4,
+            yAxis: [
+                {
+                    id: 'ax1',
+                    title_label_text: 'Y Axis Title 1',
+                    defaultTick: {
+                        padding: 10,
+                        enabled: false
+                    },
+                    line: {
+                        width: 10,
+
+                        breaks: {},
+
+                        color: 'smartPalette:pal1'
+                    }
+                },
+                {
+                    id: 'ax2',
+                    title_label_text: 'Y Axis Title 2',
+                    defaultTick: {
+                        padding: 10,
+                        enabled: false
+                    },
+                    line: {
+                        width: 10,
+                        color: 'smartPalette:pal2'
+                    }
+                }
+            ],
+            defaultSeries: {
+                type: 'gauge column roundcaps',
+                shape: {
+                    label: {
+                        text: '%max',
+                        align: 'center',
+                        verticalAlign: 'middle',
+                        style_fontSize: 28
+                    }
+                }
+            },
+            series: [
+                {
+                    type: 'column roundcaps',
+                    name: 'Temperatures',
+                    yAxis: 'ax1',
+                    palette: {
+                        id: 'pal1',
+                        pointValue: '{%yValue/5000}',
+                        colors: [
+                            '#ffffd9',
+                            '#edf8b0', 
+                            '#c7e9b4',
+                            '#7fcdbb',
+                            '#41b6c3',
+                            '#1d91c0',
+                            '#225ea8',
+                            '#253494',
+                            '#081d58'
+                        ]
+                    },
+                    points: [['x', 3000]]
+                },
+                {
+                    yAxis: 'ax2',
+                    name: 'Temperatures',
+                    palette: {
+                        id: 'pal2',
+                        pointValue: '{%yValue/5000}',
+                        colors: [
+                            '#ffffd9',
+                            '#edf8b0',
+                            '#c7e9b4',
+                            '#7fcdbb',
+                            '#41b6c3',
+                            '#1d91c0',
+                            '#225ea8',
+                            '#253494',
+                            '#081d58'
+                        ]
+                    },
+                    points: [['x', 5000]]
+                }
+            ]
+        });*/
+    }
+
+    async function getWeeklyOverview() {
+        
+        await makePostRequest(null, baseUrl + "getFarmerSalesCrop")  // Replace with your server endpoint
+            .then(response => {
+                let crop = [];
+                let total = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    crop.push(item.crop);
+                    total.push(item.total);
+                });
+
+
+                // Call function to draw chart with extracted data
+                let ctx = document.getElementById('FarmerSalesCropDistribution').getContext('2d');
+
+                let chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: crop,
+                        datasets: [{
+                            label: 'Total Farmers Involved in Crop Sales',
+                            data: total,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)', // Blue color with transparency
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    fontSize: 8 // Adjust font size for legend
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Crop'
+                                },
+                                ticks: {
+                                    fontSize: 8 // Adjust font size for x axis ticks
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Farmers'
+                                },
+                                ticks: {
+                                    fontSize: 8 // Adjust font size for x axis ticks
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            }); 
+
+        /*await makePostRequest(null, baseUrl + "getDashboardStatsTonnage")  // Replace with your server endpoint
+            .then(response => {
+                let crop = [];
+                let totalCosts1 = [];
+                let totalCosts2 = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    crop.push(item.crop);
+                    totalCosts1.push(item.valuePlanned);
+                    //dates2.push(formattedDate1);
+                    totalCosts2.push(item.valuePurchased);
+                });
+
+
+                // Call function to draw chart with extracted data
+                let ctx = document.getElementById('weeklyOverviewChart2').getContext('2d');
+
+                let chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: crop,
+                        datasets: [{
+                            label: 'Budgeted',
+                            data: totalCosts1,
+                            backgroundColor: 'rgba(0, 123, 255, 0.6)', // Bootstrap primary color with transparency
+                            borderColor: 'rgba(0, 123, 255, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'Purchased',
+                            data: totalCosts2,
+                            backgroundColor: 'rgba(40, 167, 69, 0.6)', // Bootstrap success color with transparency
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Date'
+                                }VarianceZMWVsItemChart
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Total Cost'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            }); */ 
+
+        await makePostRequest(null, baseUrl + "getVarianceVsItem")  // Replace with your server endpoint
+            .then(response => {
+                let items = [];
+                let varianceZMW = [];
+                let varianceKG = [];
+                let budgetZMW = [];
+                let budgetKG = [];
+                let actualZMW = [];
+                let actualKG = [];
+
+                                var html = ''; // Initialize an empty string to hold the HTML blocks
+                var i = 0;
+                const colorArray = [
+                    "dashcard-primary",
+                    "dashcard-success",
+                    "dashcard-warning",
+                    "dashcard-info",
+                ];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    items.push(item.item);
+                    varianceZMW.push(item.varianceZMW);
+                    varianceKG.push(item.varianceKG);
+                    budgetZMW.push(item.budgetZMW);
+                    budgetKG.push(item.budgetKG);
+                    actualZMW.push(item.actualZMW);
+                    actualKG.push(item.actualKG);
+
+                    var color = colorArray[i];
+                    // Create the HTML block dynamically
+                    var block = `<div class="dashcard ${color}">
+                                    <div class="dashcard-title">${item.item}</div>
+                                    <div class="dashcard-details">
+                                        <span>Weight Purchased:</span>
+                                            <span>${converToNumberFormat(item.actualKG)} tons</span>
+                                    </div>
+                                    <div class="dashcard-details">
+                                        <span>Budgeted Weight:</span>
+                                            <span>${converToNumberFormat(item.budgetKG)} tons</span>
+                                    </div>
+                                    <div class="dashcard-details">
+                                        <span>Variance:</span>
+                                            <span class="variance ${item.varianceKG < 0 ? 'negative' : ''}">${converToNumberFormat(item.varianceKG)} tons</span>
+                                    </div>
+                                </div>
+                            `;
+                    html += block;
+                    if (i == 3) {
+                        i = 0;
+                    } else {
+                        i = i + 1;
+                    }
+                });
+
+
+                document.getElementById('availableCrops').innerHTML = html;
+
+                // Call function to draw chart with extracted data
+                /*let ctx = document.getElementById('VarianceZMWVsItemChart').getContext('2d');
+
+                let chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: items,
+                        datasets: [{
+                            label: 'Budget',
+                            data: budgetZMW,
+                            backgroundColor: 'rgba(255, 99, 132, 0.6)', // Red with transparency
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Actual',
+                            data: actualZMW,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)', // Blue with transparency
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Variance',
+                            data: varianceZMW,
+                            backgroundColor: 'rgba(255, 206, 86, 0.6)', // Yellow with transparency
+                            borderColor: 'rgba(255, 206, 86, 1)',
+                            borderWidth: 1
+                        }
+                        ]
+
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Crop Item'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Amount (ZMW)'
+                                }
+                            }
+                        }
+                    }
+                }); */ 
+
+                let ctx1 = document.getElementById('VarianceKGVsItemChart').getContext('2d');
+
+                let chart1 = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: items,
+                        datasets: [{
+                            label: 'Budget',
+                            data: budgetKG,
+                            backgroundColor: 'rgba(255, 99, 132, 0.6)', // Red with transparency
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Actual',
+                            data: actualKG,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)', // Blue with transparency
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Variance',
+                            data: varianceKG,
+                            backgroundColor: 'rgba(255, 206, 86, 0.6)', // Yellow with transparency
+                            borderColor: 'rgba(255, 206, 86, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Crop Item'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Weight (KG)'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        await makePostRequest(null, baseUrl + "getFarmerGenderTransactionStats").then(response => {
+            let gender = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                gender.push(item.gender);
+                count.push(item.count);
+            });
+
+            const colors = {
+                'Female': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'Female': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('GenderDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: gender,
+                    datasets: [{
+                        label: 'Gender Distribution',
+                        data: count,
+                        backgroundColor: gender.map(gender => colors[gender]),  // Assign colors based on gender label
+                        borderColor: gender.map(gender => colors[gender]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerAgeTransactionStats")  // Replace with your server endpoint
+            .then(response => {
+                let ageRange = [];
+                let ageRangeCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    ageRange.push(item.ageRange);
+                    ageRangeCount.push(item.ageRangeCount);
+                });
+
+                const colors = {
+                    'Male': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                    'Female': 'rgba(255, 99, 132, 0.6)'   // Red with transparency
+                    // Add more colors as needed
+                };
+
+                let ctx2 = document.getElementById('AgeRangeDistribution').getContext('2d');
+
+                let chart2 = new Chart(ctx2, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ageRange,
+                        datasets: [{
+                            label: 'Age Distribution',
+                            data: ageRangeCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Age Range'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        await makePostRequest(null, baseUrl + "getRegionTransactionStats")  // Replace with your server endpoint
+            .then(response => {
+                let province = [];
+                let provinceCount = [];
+                let uniqueUserCount = [];
+                let totalTransactionAmount = [];
+                let averageTransactionValue = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    province.push(item.province);
+                    provinceCount.push(item.provinceCount);
+                    uniqueUserCount.push(item.uniqueUserCount);
+                    totalTransactionAmount.push(item.totalTransactionAmount);
+                    averageTransactionValue.push(item.averageTransactionValue);
+                });
+
+                console.log(response.results);
+
+
+                let ctx3 = document.getElementById('RegionDistribution').getContext('2d');
+
+                let chart3 = new Chart(ctx3, {
+                    type: 'bar', // Overall chart type
+                    data: {
+                        labels: province,
+                        datasets: [
+                            {
+                                type: 'bar', // Specify this dataset as a bar graph
+                                label: 'Location',
+                                data: provinceCount,
+                                backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                                borderColor: 'rgba(255, 76, 81, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                type: 'bar', // Specify this dataset as a bar graph
+                                label: 'Unique Users',
+                                data: uniqueUserCount,
+                                backgroundColor: 'rgba(54, 162, 235, 0.6)', // Blue with transparency
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                type: 'line', // Specify this dataset as a line graph
+                                label: 'Average Transaction Value',
+                                data: uniqueUserCount,
+                                backgroundColor: 'rgba(255, 206, 86, 0.6)', // Yellow with transparency
+                                borderColor: 'rgba(255, 206, 86, 1)',
+                                fill: false, // Do not fill under the line
+                                tension: 0.1 // Add some smoothness to the line
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Region'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+
+
+                /*let ctx4 = document.getElementById('FarmerRegionDistribution').getContext('2d');
+
+                let chart4 = new Chart(ctx4, {
+                    type: 'line', // Change to 'line' for an area/line graph
+                    data: {
+                        labels: province, // Provinces as labels
+                        datasets: [
+                            {
+                                label: 'Total Transaction Amount',
+                                data: totalTransactionAmount, // Data for TotalTransactionAmount
+                                backgroundColor: 'rgba(75, 192, 192, 0.4)', // Teal color with transparency for area fill
+                                borderColor: 'rgba(75, 192, 192, 1)', // Teal color for line
+                                borderWidth: 2,
+                                fill: true, // Fill the area under the line
+                                tension: 0.4 // Curved line
+                            },
+                            {
+                                label: 'Average Transaction Value',
+                                data: averageTransactionValue, // Data for AverageTransactionValue
+                                backgroundColor: 'rgba(153, 102, 255, 0.4)', // Purple color with transparency for area fill
+                                borderColor: 'rgba(153, 102, 255, 1)', // Purple color for line
+                                borderWidth: 2,
+                                fill: true, // Fill the area under the line
+                                tension: 0.4 // Curved line
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Province'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Amount (ZMW)'
+                                }
+                            }
+                        }
+                    }
+                }); */
+
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            }); 
+
+        await makePostRequest(null, baseUrl + "getFarmerGenderStats").then(response => {
+            let gender = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                gender.push(item.gender);
+                count.push(item.count);
+            });
+
+            const colors = {
+                'Female': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'Female': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('FarmerGenderDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: gender,
+                    datasets: [{
+                        label: 'Gender Distribution',
+                        data: count,
+                        backgroundColor: gender.map(gender => colors[gender]),  // Assign colors based on gender label
+                        borderColor: gender.map(gender => colors[gender]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerGroupStats").then(response => {
+            let group = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                group.push(item.group.toUpperCase());
+                count.push(item.count);
+            });
+
+            const colors = {
+                'COMACO': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'NON-COMACO': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'COMACO': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'NON-COMACO': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('FarmerGroupDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: group,
+                    datasets: [{
+                        label: 'Farmer Group Distribution',
+                        data: count,
+                        backgroundColor: group.map(group => colors[group]),  // Assign colors based on gender label
+                        borderColor: group.map(group => colors[group]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerAgeStats")  // Replace with your server endpoint
+            .then(response => {
+                let ageRange = [];
+                let ageRangeCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    ageRange.push(item.ageRange);
+                    ageRangeCount.push(item.ageRangeCount);
+                });
+
+                const colors = {
+                    'Male': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                    'Female': 'rgba(255, 99, 132, 0.6)'   // Red with transparency
+                    // Add more colors as needed
+                };
+
+                let ctx2 = document.getElementById('AgeDistribution').getContext('2d');
+
+                let chart2 = new Chart(ctx2, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ageRange,
+                        datasets: [{
+                            label: 'Age Distribution',
+                            data: ageRangeCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Age Range'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        /*await makePostRequest(null, baseUrl + "getFarmerRegionStats")  // Replace with your server endpoint
+            .then(response => {
+                let province = [];
+                let provinceCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    province.push(item.province);
+                    provinceCount.push(item.provinceCount);
+                });
+
+
+                let ctx3 = document.getElementById('FarmerRegionDistribution').getContext('2d');
+
+                let chart3 = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: province,
+                        datasets: [{
+                            label: 'Farmer Region Distribution',
+                            data: provinceCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Region'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });*/
+    }
+
+    async function getAllCrops() {
+        await makeGetRequest(baseUrl + `getAllCrops`).then(response => {
+            if (response != null) {
+                var html = ''; // Initialize an empty string to hold the HTML blocks
+                var i = 0;
+                const colorArray = [
+                    "dashcard-primary",
+                    "dashcard-success",
+                    "dashcard-warning",
+                    "dashcard-info"
+                ];
+                
+                for (const result of response.results) {
+                    var color = colorArray[i];
+                    // Create the HTML block dynamically
+                    var block = `<div class="col-sm-12 col-md-6 col-lg-3 dashcard ${color}">
+                            <div class="dashcard-title">${crop.CropName}</div>
+                            <div class="dashcard-details">
+                                <span>Weight Purchased:</span>
+                                <span>${crop.WeightPurchased}kg</span>
+                            </div>
+                            <div class="dashcard-details">
+                                <span>Budgeted Weight:</span>
+                                <span>${crop.BudgetedWeight}kg</span>
+                            </div>
+                            <div class="dashcard-details">
+                                <span>Variance:</span>
+                                <span class="variance ${crop.Variance < 0 ? 'negative' : ''}">${crop.Variance}kg</span>
+                            </div>
+                            <div class="dashcard-region">Region with Highest Sales: ${crop.RegionWithHighestSales}</div>
+                        </div>
+                    `;
+                    html += block;
+                    if(i == 3){
+                        i = 0;
+                    } else {
+                        i = i + 1;
+                    }
+                }
+                document.getElementById('availableCrops').innerHTML = html;
+            }
+        });
+
+
+    }
+
+    async function generateCharts(provinceId, districtId, satelliteId, startDateFilter, endDateFilter, shouldFilter, cropId) {
+        var formData = {
+            "provinceId": provinceId,
+            "districtId": districtId,
+            "satelliteId": satelliteId,
+            "endDateFilter": endDateFilter,
+            "startDateFilter": startDateFilter,
+            "shouldFilter": shouldFilter,
+            "cropId": cropId
+        }
+
+        await makePostRequest(formData, baseUrl + `getTransactionStatsByYear`).then(response => {
+            if (response != null) {
+                var data = [];
+                var label = [];
+                for (i in response.results) {
+                    var colors = getRandomColor();
+                    var dataList = response.results[i];
+
+                    data.push(dataList.total);
+                    label.push(getMonth(dataList.month));
+
+                    var ctx = document.getElementById('monthRecords').getContext('2d');
+                    var myChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: label,
+                            datasets: [{
+                                label: `${dataList.year} Transactions`,
+                                data: data,
+                                borderColor: colors,
+
+                            }]
+                        }
+                    });
+                }
+            }
+        });
+
+        await makePostRequest(formData, baseUrl + `getTransactionStatsByWeek`).then(response => {
+            if (response != null) {
+                var data = [];
+                var label = [];
+                for (i in response.results) {
+                    var colors = getRandomColor();
+                    var dataList = response.results[i];
+
+                    data.push(dataList.total);
+                    label.push(getDay(dataList.week));
+
+                    var ctx = document.getElementById('weekRecords').getContext('2d');
+                    var myChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: label,
+                            datasets: [{
+                                label: `${getMonth(dataList.month)} Transactions`,
+                                data: data,
+                                borderColor: colors,
+                            }]
+                        }
+                    });
+                }
+            }
+        });
+
+        await makePostRequest(formData, baseUrl + `getTransactionStatsBySatelietSales`).then(response => {
+            if (response != null) {
+                var data = [];
+                var label = [];
+                for (i in response.results) {
+                    var colors = generateColor();
+                    var dataList = response.results[i];
+
+                    data.push(dataList.total);
+                    label.push(dataList.name.split(' - ')[0]);
+
+                    var ctx = document.getElementById('stationRecords').getContext('2d');
+                    var myChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: label,
+                            datasets: [{
+                                label: `Satelite Transactions`,
+                                data: data,
+                                borderColor: colors,
+                                backgroundColor: colors
+                            }]
+                        }
+                    });
+                }
+            }
+        });
+
+        await makePostRequest(formData, baseUrl + `getTransactionStatsByCropsSold`).then(response => {
+            if (response != null) {
+                var data = [];
+                var label = [];
+                for (i in response.results) {
+                    var colors = generateColor();
+                    var dataList = response.results[i];
+
+                    data.push(dataList.total);
+                    label.push(dataList.title);
+
+                    var ctx = document.getElementById('cropRecords').getContext('2d');
+                    var myChart = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: label,
+                            datasets: [{
+                                label: `Satelite Transactions`,
+                                data: data,
+                                borderColor: colors,
+                                backgroundColor: colors
+                            }]
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    /*async function getDevicesData() {
+        await makeGetRequest(baseUrl + `getAllDevices`).then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    var bearerEmail;
+                    var deviceStatus;
+                    var location;
+
+                    if (dataList.deviceBearerData != null) {
+                        bearerEmail = dataList.deviceBearerData.email;
+                    } else {
+                        bearerEmail = `<p class="text-danger">UNSET</p>`;
+                    }
+
+                    if (dataList.deviceStatusData != null) {
+                        var statusColor = getStatusColor(dataList.deviceStatusData.title);
+                        deviceStatus = `<p class="${statusColor}">${dataList.deviceStatusData.title}</p>`
+                    } else {
+                        deviceStatus = `<p class="text-danger">UNSET</p>`
+                    }
+
+                    if (dataList.netPurLocationModel != null) {
+                        location = `
+                         <label class="small">Code: <b>${dataList.location}</b></label>
+                         <label class="small">location: <b>${dataList.netPurLocationModel.name}</b></label>`
+                    } else {
+                        location = `<p class="text-danger">UNSET</p>`
+                    }
+
+                    $('#dataTable').DataTable({
+                        "order": [[6, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        dataList.id,
+                        dataList.deviceId,
+                        dataList.title,
+                        dataList.serialNumber,
+                        bearerEmail,
+                        location,
+                        convertTimeStampToDate(dataList.dateCreated),
+                        deviceStatus,
+                    ]).draw();
+                }
+            }
+        });
+    }*/
+
+    function getMonth(num) {
+        var month;
+        switch (num) {
+            case 1:
+                month = "January"
+                break;
+            case 2:
+                month = "February"
+                break;
+            case 3:
+                month = "March"
+                break;
+            case 4:
+                month = "April"
+                break;
+            case 5:
+                month = "May"
+                break;
+            case 6:
+                month = "June"
+                break;
+            case 7:
+                month = "July"
+                break;
+            case 8:
+                month = "August"
+                break;
+            case 9:
+                month = "September"
+                break;
+            case 10:
+                month = "October"
+                break;
+            case 11:
+                month = "November"
+                break;
+            case 12:
+                month = "December"
+                break;
+        }
+        return month;
+    }
+
+    function getDay(num) {
+        var month;
+        console.log(num);
+        switch (num) {
+            case "1":
+                month = "Sun"
+                break;
+            case "2":
+                month = "Mon"
+                break;
+            case "3":
+                month = "Tue"
+                break;
+            case "4":
+                month = "Wed"
+                break;
+            case "5":
+                month = "Thur"
+                break;
+            case "6":
+                month = "Fri"
+                break;
+            case "7":
+                month = "Sat"
+        }
+        return month;
+    }
+
+    //date Filter
+    async function dateFilter() {
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        //$('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var provinceValue = document.getElementById("provinceId").value;
+        var districtValue = document.getElementById("districtId").value;
+        var sateliteValue = document.getElementById("sateliteId").value;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var cropId = document.getElementById("cropId").value;
+
+        if (startDate == "") {
+            startDate = new Date(2021, 0, 1).toISOString();
+            endDate = new Date(9999, 0, 1).toISOString()
+        }
+
+        await getStats(provinceId = provinceValue, districtId = districtValue, satelliteId = sateliteValue,
+            startDateFilter = startDate, endDateFilter = endDate, shouldFilter = true, cropId);
+        await generateCharts(provinceId = provinceValue, districtId = districtValue, satelliteId = sateliteValue,
+            startDateFilter = startDate, endDateFilter = endDate, shouldFilter = true, cropId);
+    }
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + `getAllCrops`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cropId').append($('<option>', {
+                        value: dataList.fmtitemno,
+                        text: dataList.title,
+                    }));
+                }
+            }
+        });
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                $('#districtId').append($('<option>', {
+                    value: null,
+                    text: null,
+                }));
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                $('#sateliteId').append($('<option>', {
+                    value: null,
+                    text: null,
+                }));
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+
+        var provinceValue = document.getElementById("provinceId").value;
+        var districtValue = document.getElementById("districtId").value;
+        var sateliteValue = document.getElementById("sateliteId").value;
+        var cropId = document.getElementById("cropId").value;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+
+        if (startDate == "") {
+            startDate = new Date(2021, 0, 1).toISOString();
+            endDate = new Date(9999, 0, 1).toISOString()
+        }
+
+        await getStats(provinceId = provinceValue, districtId = districtValue, satelliteId = sateliteValue,
+            startDateFilter = startDate, endDateFilter = endDate, shouldFilter = true, cropId);
+        await generateCharts(provinceId = provinceValue, districtId = districtValue, satelliteId = sateliteValue,
+            startDateFilter = startDate, endDateFilter = endDate, shouldFilter = true, cropId);
+        $("#deviceSpinner").addClass('d-none');
+    }
+    //end of date filter
+</script>
+
+

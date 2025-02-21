@@ -1,0 +1,686 @@
+﻿@page
+@model Crop_Management_System.Pages.Farmers.IndexModel
+@{  }
+
+<div class="main-content">
+    <div class="my-2 text-end">
+        <ol class="list-unstyled">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Farmers</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE FARMER
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadExcel()">
+            <span class=""></span>MASTER REPORT
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadFarmerIndicatorsExcel()">
+            <span class=""></span>FARMER REPORT
+        </button>
+    </div>
+    <div class="col-12 mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Farmer Statistics</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Farmers Selling</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="farmersSelling"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-account mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Average Crop Quantity</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="avgCropQuantity"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-cash-check mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Cooperative Members</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="membershipStatus"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-danger rounded shadow">
+                                    <i class="mdi mdi-cash-remove mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Active Members</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="activeMembershipStatus"></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Filters *@
+    <div class="mb-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Filter</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div id="locationFilter" class="col-md-6 p-3">
+                        <div class="">
+                            <div class="">
+                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                                </select>
+                            </div>
+                            <div class="">
+                                <label class="font-weight-bold">
+                                    <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                    Farmer Service Centre
+                                    <i class="icofont-dotted-down"></i>
+                                </label>
+                                <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="globalSearch" class="col-md-6 p-3 mt-4">
+                        <div class="row  ">
+                            <div class="col-md-15">
+                                <label class="font-weight-bold">Farmer NRC/Phone</label>
+                                <input id="farmerNRC" type="text" class="form-control" value="" placeholder="000000/00/0" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="card mb-2">
+        <div class="card-header">
+            <i class="fas fa-table mr-1"></i>
+            Current Farmers
+            <span id="tableSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Personal Information</th>
+                            <th>Contact Information</th>
+                            <th>Location</th>
+                            <th>Account Details</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class=""></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var url;
+    var startIndex = 0;
+    var batchSize = 10;
+    var dataTable;
+    var responseList = [];
+    var nrcFilter = true;
+    var locationFilter = true;
+
+    $(document).ready(async function () {
+
+        initializeDatatable();
+        window.addEventListener("scroll", async function () {
+            var windowHeight = window.innerHeight;
+            var documentHeight = document.documentElement.scrollHeight;
+            var scrollPosition = window.scrollY || document.documentElement.scrollTop;
+
+            if (scrollPosition + windowHeight >= documentHeight - 10) {  // Add small offset for reliability
+                console.log('Bottom of the page is reached');
+
+                var districtElement = document.getElementById("districtId");
+                if (districtElement) {
+                    var districtValue = districtElement.value;
+                    console.log("District ID:", districtValue);
+                } else {
+                    console.warn("Element with ID 'districtId' not found.");
+                }
+
+                try {
+                    await getData(); // Ensure getData() is an async function
+                    console.log(startIndex.toString());
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                }
+            }
+        });
+        console.log("Here2");
+        await getData();
+        await getProvinceData();
+        //await getDashboardStatistics();
+        
+        await getStats();
+        //await getDashboardStatistics1();
+        //displayMainBody();
+    });
+
+    farmerNRCInput.addEventListener('change', async function (event) {
+        //await gloablSearch();
+        await getData();
+    });
+
+    async function getStats() {
+        var district = getCookie("district");
+        console.log(district);
+
+        await makeGetRequest(baseUrl + `getFarmerStats`).then(response => {
+            if (response != null) {
+                var dataList = response.results;
+                $('#farmersSelling').html(dataList.farmersSelling == "null" ? 0 : dataList.farmersSelling);
+                $('#avgCropQuantity').html(dataList.avgCropQuantity == "null" ? 0 : dataList.avgCropQuantity);
+                $('#membershipStatus').html(dataList.membershipStatus == "null" ? 0 : dataList.membershipStatus);
+                $('#activeMembershipStatus').html(dataList.activeMembershipStatus == "null" ? 0 : dataList.activeMembershipStatus);
+            }
+        });
+
+    }
+
+    async function getDashboardStatistics() {
+
+        await makePostRequest(null, baseUrl + "getFarmerGenderStats").then(response => {
+            let gender = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                gender.push(item.gender);
+                count.push(item.count);
+            });
+
+            const colors = {
+                'Female': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'Female': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'Male': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('GenderDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: gender,
+                    datasets: [{
+                        label: 'Gender Distribution',
+                        data: count,
+                        backgroundColor: gender.map(gender => colors[gender]),  // Assign colors based on gender label
+                        borderColor: gender.map(gender => colors[gender]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerGroupStats").then(response => {
+            let group = [];
+            let count = [];
+
+            // Extract data from JSON response
+            response.results.forEach(item => {
+                group.push(item.group.toUpperCase());
+                count.push(item.count);
+            });
+
+            const colors = {
+                'COMACO': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                'NON-COMACO': 'rgba(255, 76, 81, 0.6)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            const borderColors = {
+                'COMACO': 'rgba(54, 162, 235, 1)',    // Blue with transparency
+                'NON-COMACO': 'rgba(255, 76, 81, 1)'   // Red with transparency
+                // Add more colors as needed
+            };
+
+            // Call function to draw chart with extracted data
+            let ctx = document.getElementById('GroupDistribution').getContext('2d');
+
+            let chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: group,
+                    datasets: [{
+                        label: 'Farmer Group Distribution',
+                        data: count,
+                        backgroundColor: group.map(group => colors[group]),  // Assign colors based on gender label
+                        borderColor: group.map(group => colors[group]),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (tooltipItem) {
+                                    return `${labels[tooltipItem.index]}: ${data[tooltipItem.index]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        await makePostRequest(null, baseUrl + "getFarmerAgeStats")  // Replace with your server endpoint
+            .then(response => {
+                let ageRange = [];
+                let ageRangeCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    ageRange.push(item.ageRange);
+                    ageRangeCount.push(item.ageRangeCount);
+                });
+
+                const colors = {
+                    'Male': 'rgba(54, 162, 235, 0.6)',    // Blue with transparency
+                    'Female': 'rgba(255, 99, 132, 0.6)'   // Red with transparency
+                    // Add more colors as needed
+                };
+
+                let ctx2 = document.getElementById('AgeRangeDistribution').getContext('2d');
+
+                let chart2 = new Chart(ctx2, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ageRange,
+                        datasets: [{
+                            label: 'Age Distribution',
+                            data: ageRangeCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Age Range'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        await makePostRequest(null, baseUrl + "getFarmerRegionStats")  // Replace with your server endpoint
+            .then(response => {
+                let province = [];
+                let provinceCount = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    province.push(item.province);
+                    provinceCount.push(item.provinceCount);
+                });
+
+                
+                let ctx3 = document.getElementById('RegionDistribution').getContext('2d');
+
+                let chart3 = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: province,
+                        datasets: [{
+                            label: 'Region Distribution',
+                            data: provinceCount,
+                            backgroundColor: 'rgba(255, 76, 81, 0.6)',  // Assign colors based on gender label
+                            borderColor: 'rgba(255, 76, 81, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Region'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+    }
+
+    async function redirectToDownloadExcel() {
+        
+        var requestUrl = `getFarmersExcel`;
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'FarmersExcel.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').empty();
+        $("#districtSpinner").removeClass('d-none');
+        dataTable.clear().draw();
+        responseList = [];
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        //$('#dataTable').empty();
+        responseList = [];
+        startIndex = 0;
+        dataTable.clear().draw();
+        initializeDatatable();
+        var districtValue = document.getElementById("districtId").value;
+        await getData();
+    }
+
+    
+
+    async function getData() {
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        var nrc = $('#farmerNRC').val();
+        var districtValue = document.getElementById("districtId").value;
+        nrcFilter = true;
+        locationFilter = true;
+
+        if(nrc == null || nrc == ""){
+            nrcFilter = false;
+        }
+
+        if (districtValue == null || districtValue == "") {
+            locationFilter = false;
+        }
+
+        var formData = {
+            "shouldFilter": true,
+            "nrcFilter": nrcFilter,
+            "locationFilter": locationFilter,
+            "nrc": nrc,
+            "location": districtValue,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+        
+        /*var url = baseUrl + `getAllFarmer`;
+        if (location != null) {
+            url = baseUrl + `getFarmerByLocation?location=${location}&page=1`;
+        } */
+
+        console.log(url);
+
+        await makePostRequest(formData, baseUrl + "getAllFarmer").then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    responseList.push(dataList);
+                    dataTable.row.add([
+                        dataList.id,
+                        `<label class="small">Name: <b>${dataList.names}</b></label> <br />
+                         <label class="small">Gender: <b>${dataList.gender}</b></label> <br />`,
+                        `<label class="small">Phone Number: <b>${dataList.phoneNumber}</b></label> <br />
+                         <label class="small">NRC-Number: <b>${dataList.nrcNumber}</b></label> <br />`,
+                        `<label class="small">Province: <b>${dataList.province.trim()}</b></label> <br />
+                         <label class="small">District: <b>${dataList.district.trim()}</b></label> <br />`,
+                        `<label class="small">Verified: <b>${highlightStatus(dataList.verified)}</b></label> <br />
+                         <label class="small">Created By: <b>${dataList.createdBy}</b></label> <br />`,
+                        `<div class="d-flex justify-content-between">
+                            <a href='/Views/Farmers/FarmerUpdate?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
+                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
+                        </div>`
+                    ]);
+                }
+
+                dataTable.draw(false);
+                startIndex += batchSize;
+            }
+        });
+    }
+
+    async function gloablSearch() {
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+
+        $("#tableSpinner").removeClass('d-none');
+        var nrc = $('#farmerNRC').val();
+        await makeGetRequest(baseUrl + `getFarmerByNrc?nrc=${nrc.trim()}`).then(response => {
+            if (response != null) {
+                if (!response.error) {
+                    var dataList = response.results;
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true,
+                    }).row.add([
+                        dataList.id,
+                        `<label class="small">Name: <b>${dataList.names}</b></label> <br />
+                         <label class="small">Gender: <b>${dataList.gender}</b></label> <br />`,
+                        `<label class="small">Phone Number: <b>${dataList.phoneNumber}</b></label> <br />
+                         <label class="small">NRC-Number: <b>${dataList.nrcNumber}</b></label> <br />`,
+                        `<label class="small">Province: <b>${dataList.province}</b></label> <br />
+                         <label class="small">District: <b>${dataList.district}</b></label> <br />`,
+                        `<label class="small">Verified: <b>${highlightStatus(dataList.verified)}</b></label> <br />
+                         <label class="small">Created By: <b>${dataList.createdBy}</b></label> <br />`,
+                        `<div class="d-flex justify-content-between">
+                            <a href='/Views/Farmers/FarmerUpdate?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
+                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
+                        </div>`
+                    ]).draw();
+                }
+            }
+        });
+
+        $("#tableSpinner").addClass('d-none');
+    }
+
+    async function deleteFunction(id) {
+        var confirmText = "Are you sure you want to delete this Farmer?";
+        if (confirm(confirmText)) {
+            await makeGetRequest(baseUrl + `deleteFarmer?id=${id}`).then(async response => {
+                if (response != null) {
+                    console.log(response);
+                    if (response.error) {
+                        //alertify.error("Failed to Delete Farmer");
+                    } else {
+                        //alertify.success("Farmer Deleted");
+                        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                        await getData();
+                    }
+                }
+            });
+        }
+    }
+
+    function highlightStatus(val) {
+        if (val == true) {
+            return '<i class="text-success">TRUE</i>'
+        } else {
+            return '<i class="text-danger">FALSE</i>'
+        }
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Farmers/FarmerCreation';
+    }
+
+    async function redirectToDownloadFarmerIndicatorsExcel() {
+        var requestUrl = `getFarmerIndicatorsExcel`;
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'FarmerIndicators.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    function initializeDatatable() {
+        console.log("Here1");
+        dataTable = $('#dataTable').DataTable({
+            dom: 'Bfrti',
+            pageLength: 20000,
+            order: [[0, "desc"]],
+            bDestroy: true,
+            drawCallback: function (settings) {
+                var api = this.api();
+                // Output the data for the visible rows to the browser's console
+                //console.log(api.rows({ page: 1 }).data());
+            }
+        });
+    }
+</script>
+

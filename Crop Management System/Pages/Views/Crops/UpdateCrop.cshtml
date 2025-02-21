@@ -1,0 +1,126 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Crops.UpdateCropModel
+@{
+    ViewData["Title"] = "Crop Form";
+}
+
+<div>
+    <div class="">
+        <div class="main-content flex-grow-1">
+            <div class="my-2">
+                <ol class="list-unstyled">
+                    <li class="active">
+                        <a href="@Url.Page("/Views/Crops/Index")" class="ml-1 mr-1">Crops</a> /
+                        <span class="">Update Crop</span>
+                    </li>
+                </ol>
+
+                <div class="">
+                    <h4 class="">Update Crop</h4>
+                </div>
+            </div>
+            <!-- Basic Layout -->
+            <form id="formData" enctype="multipart/form-data">
+                <input type="hidden" name="createdBy" value="" id="createdBy">
+                <input type="hidden" name="id" value="" id="id">
+                <input type="hidden" name="modifyBy" value="" id="modifyBy">
+                <div class="row g-2">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Crop Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <input type="text" class="form-control" name="itemNo" id="itemNo" required autocomplete="off">
+                                        <label class="font-weight-bold" for="itemNo">Item No</label>
+                                    </div>
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <select class="form-control " name="stockUnit" id="stockUnit" required>
+                                            <option value="KG" selected>Kilograms (KG)</option>
+                                        </select>
+                                        <label class="font-weight-bold" for="stockUnit">Stock Unit</label>
+                                    </div>
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <input type="text" class="form-control" name="title" id="title" required autocomplete="off">
+                                        <label class="font-weight-bold" for="title">Title</label>
+                                    </div>
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <textarea class="form-control" rows="4" name="description" id="description" required></textarea>
+                                        <label class="font-weight-bold" for="description">Description</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" onclick="submitForm()" id="submitButton">
+                        <span id="btnSpinnerUpdate" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>UPDATE
+                    </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getDataForUpdate();
+        $('#modifyBy').val(userName);
+    });
+
+    async function getDataForUpdate() {
+        var ID = '@Model.Id';
+        $('input[name=id]').val(ID);
+        console.log(ID);
+        await makeGetRequest(baseUrl + `getCrops?id=${ID}`).then(async response => {
+            if (response != null) {
+                if (!response.error) {
+                    var data = response.results;
+                    console.log(data);
+                    //add data
+                    $('input[name=fmtitemno]').val(data.fmtitemno);
+                    $('input[name=itemNo]').val(data.itemNo);
+                    $('input[name=id]').val(data.id);
+                    $('input[name=title]').val(data.title);
+                    $('#description').val(data.description);
+                    getSelectValue("stockUnit", data.stockUnit);
+
+                }
+            }
+        });
+    }
+
+
+    async function submitForm() {
+        var url = "updateCrops";
+        var spinnerClass = "#btnSpinnerUpdate";
+
+        $(spinnerClass).removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        await makePostRequest(formData, baseUrl + url).then(async response => {
+            console.log(response);
+            if (response.error) {
+                console.log(response.errorMessage);
+            } else {
+                window.location.href = '/Views/Crops/Index';
+            }
+        });
+
+        //update record in table
+        $(spinnerClass).addClass('d-none');
+    }
+
+</script>

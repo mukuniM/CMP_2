@@ -1,0 +1,737 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.GoodsReceivedNotes.CreateModel
+@{ ViewData["Title"] = "New Goods Received Note"; }
+
+<div class="main-content flex-grow-1">
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active"><a href="@Url.Page("/Views/GoodsReceivedNotes/Index")" class="ml-1 mr-1">Goods Received Notes</a> / New Goods Received Note</li>
+        </ol>
+        <div class="">
+            @if (@Model.updateData)
+            {
+                <h4 class="">Update Goods Received Note</h4>
+            }
+            else
+            {
+                <h4 class="">New Goods Received Note</h4>
+            }
+        </div>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <div class="row g-2">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">New Goods Received Note</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control loNo" name="loNo" id="loNo" placeholder="0" onchange="getData()" />
+                                <label for="loNo">Loading Order Number <span id="loNoError" class="error"></span></label>
+                                <input type="hidden" class="form-control" name="createdBy" id="createdBy" placeholder="Enter Loading Order Number" />
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control poNo" name="poNo" id="poNo" placeholder="Enter Purchase Order Number" />
+                                <label for="poNo">Purchase Order Number <span id="poNoError" class="error"></span></label>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control budgetReq" name="budgetReq" id="budgetReq" placeholder="Budget Request Number" />
+                                <label for="budgetReq">Budget Request Number</label>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control warehouseCode" name="warehouseCode" id="warehouseCode" placeholder="Warehouse Code" />
+                                <label for="warehouseCode">Warehouse Code</label>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control warehouseName" name="warehouseName" id="warehouseName" placeholder="Warehouse Name" />
+                                <label for="warehouseName">Warehouse Name</label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">From Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="fromLoc" id="fromLoc" placeholder="From Location Code" />
+                                <label for="fromLoc">Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="fromLocName" id="fromLocName" placeholder="From Location Name" />
+                                <label for="fromLocName">Name</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Merged -->
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">To Location Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="toLoc" id="toLoc" placeholder="To Location Code" />
+                                <label for="toLoc">Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="toLocName" id="toLocName" placeholder="To Location Name" />
+                                <label for="toLocName">Name</label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-12">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Crop Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="itemDesc" id="itemDesc" placeholder="Crop Name" />
+                                <label for="itemDesc">Crop</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="itemNo" id="itemNo" placeholder="Crop Code" />
+                                <label for="itemNo">Crop Code</label>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="itemUnit" id="itemUnit" placeholder="Unit" />
+                                <label for="itemUnit">Unit</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="itemUnitWeight" id="itemUnitWeight" placeholder="0" />
+                                <label for="itemUnitWeight">Unit Weight</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="unitPrice" id="unitPrice" placeholder="0" />
+                                <label for="unitPrice">Unit Price</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Loading Order Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="bagsLoaded" id="bagsLoaded" placeholder="0" />
+                                <label for="bagsLoaded">Bags</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="qtyLoaded" id="qtyLoaded" placeholder="0" />
+                                <label for="qtyLoaded">Quantity</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Merged -->
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Goods Received Note Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="bagsReceived" id="bagsReceived" placeholder="0" onchange="getBagsVariance()" />
+                                <label for="bagsReceived">Bags <span id="bagsReceivedError" class="error"></span></label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input step="0.01" type="number" class="form-control" name="qtyReceived" id="qtyReceived" placeholder="0" onchange="getQtyVariance()" />
+                                <label for="qtyReceived">Quantity <span id="quantityReceivedError" class="error"></span></label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="bagsVariance" id="bagsVariance" placeholder="0" />
+                                <label for="bagsVariance">Bags Variance</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="qtyVariance" id="qtyVariance" placeholder="0" />
+                                <label for="qtyVariance">Qty Variance</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <!-- Merged -->
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Transporter Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="transporterName" id="transporterName" placeholder="Transporter" />
+                                <label for="transporterName">Transporter</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="transporterCode" id="transporterCode" placeholder="Transporter Code" />
+                                <label for="transporterCode">Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="driver" id="driver" placeholder="Driver Name" />
+                                <label for="driver">Driver Name</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="id" id="id" placeholder="Driver Id" />
+                                <label for="id">Driver ID</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="vehicle" id="vehicle" placeholder="Vehicle Number" />
+                                <label for="vehicle">Vehicle No</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Other Information</h5>
+                        <!--<small class="text-muted float-end">Default label</small>-->
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <textarea style="min-height: 300px;" class="form-control" name="notes" id="notes"></textarea>
+                                <label for="notes">Notes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary float-end mt-4" onclick="submitForm()" id="btnSubmit">
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1"></span>CREATE
+        </button>
+    </form>
+</div>
+
+<script>
+    var accountId;
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+        document.getElementById('createdBy').value = userName;
+        var warehouseCode = getCookie("warehouseCode");
+        document.getElementById('warehouseCode').value = warehouseCode;
+        var warehouseName = getCookie("warehouseName");
+        document.getElementById('warehouseName').value = warehouseName;
+
+        if (userRole !== "Admin" && userRole !== "Warehouse Supervisor") {
+            window.location.href = "/Unauthorized";
+        }
+        //await getData();
+        //displayMainBody();
+    });
+
+    async function getData() {
+        var docNo = document.getElementById('loNo').value;
+        await makeGetRequest(baseUrl + `searchLoadingOrderByDocNo?docNo=${docNo}`).then(async response => {
+            console.log(response);
+            if (response != null) {
+                if (response.results !== null) {
+                    var dataList = response.results;
+                    document.getElementById('fromLoc').value = dataList.fromLoc;
+                    document.getElementById('fromLocName').value = dataList.fromLocName;
+                    document.getElementById('toLoc').value = dataList.toLoc;
+                    document.getElementById('toLocName').value = dataList.toLocName;
+                    document.getElementById('itemDesc').value = dataList.itemDesc;
+                    document.getElementById('itemNo').value = dataList.itemNo;
+                    document.getElementById('bagsLoaded').value = dataList.bagsLoaded;
+                    document.getElementById('qtyLoaded').value = dataList.qtyLoaded;
+                    document.getElementById('transporterName').value = dataList.transporterName;
+                    document.getElementById('transporterCode').value = dataList.transporterCode;
+                    document.getElementById('driver').value = dataList.driver;
+                    document.getElementById('id').value = dataList.id;
+                    document.getElementById('vehicle').value = dataList.vehicle;
+                    document.getElementById('budgetReq').value = dataList.budgetReq;
+                    document.getElementById('unitPrice').value = dataList.unitPrice;
+                    document.getElementById('itemUnit').value = dataList.itemUnit;
+                    document.getElementById('itemUnitWeight').value = dataList.itemUnitWeight;
+
+                } else {
+                    document.getElementById('fromLoc').value = '';
+                    document.getElementById('fromLocName').value = '';
+                    document.getElementById('toLoc').value = '';
+                    document.getElementById('toLocName').value = '';
+                    document.getElementById('itemDesc').value = '';
+                    document.getElementById('itemNo').value = '';
+                    document.getElementById('bagsLoaded').value = '';
+                    document.getElementById('qtyLoaded').value = '';
+                    document.getElementById('transporterName').value = '';
+                    document.getElementById('transporterCode').value = '';
+                    document.getElementById('driver').value = '';
+                    document.getElementById('id').value = '';
+                    document.getElementById('vehicle').value = '';
+                    document.getElementById('budgetReq').value = '';
+                    document.getElementById('unitPrice').value = '';
+                    document.getElementById('itemUnit').value = '';
+                    document.getElementById('itemUnitWeight').value = '';
+
+                }
+
+            }
+        });
+    }
+
+    async function getUserDataForUpdate() {
+        var userID = "@Model.userId";
+        await makeGetRequest(baseUrl + `getAdmins?id=${userID}`).then(async response => {
+            if (response != null) {
+                if (!response.error) {
+                    var dataList = response.results;
+                    console.log(dataList);
+                    accountId = dataList.userData.id;
+                    $('input[name=password]').prop("disabled", "disabled");
+                    $('input[name=firstName]').val(dataList.userData.firstName);
+                    $('input[name=lastName]').val(dataList.userData.lastName);
+                    $('input[name=email]').val(dataList.userData.email);
+                    $('input[name=nrcNumber]').val(dataList.nrcNumber);
+                    $('input[name=phoneNumber]').val(dataList.userData.phoneNumber);
+                    $('input[name=dob]').val(getDateValue(dataList.userData.dob));
+                    $('input[name=province]').val(dataList.province);
+                    $('input[name=district]').val(dataList.district);
+                    getSelectValue("roleId", dataList.userData.rolesModel.title);
+                    getSelectValue("gender", dataList.userData.gender);
+                    getSelectValue("provinceId", dataList.provinceName);
+                    getSelectValue("districtId", dataList.districtName);
+                    await provinceChangeListener(dataList.district);
+                }
+            }
+        });
+    }
+
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        document.getElementById('btnSubmit').disabled = true;
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        console.log(formData);
+
+        var formArray = [formData];
+        /*var formArrayObject = {
+            results: formArray
+        }*/
+
+        if(validateForm){
+            await createGoodsReceivedNote(formData);
+        } else {
+            document.getElementById('btnSubmit').disabled = false;
+            alert("Validation check failed! Please correct the errors displayed in form!");
+        }
+    }
+
+
+    async function createGoodsReceivedNote(formData) {
+        await makePostRequest(formData, baseUrl + "createGoodsReceivedNote").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alert("Failed in Creating Goods Received Note: " + response.errorMessage);
+                console.log(response.errorMessage);
+                $("#btnSpinner").addClass('d-none');
+            } else {
+                var id = response.results;
+                alert("Good Received Note has been Created Successfully!");
+                window.location.href = '/Views/GoodsReceivedNotes/Index';
+            }
+        });
+    }
+
+    async function createStaff(id, formData) {
+        formData.adminId = id;
+        await makePostRequest(formData, baseUrl + "createAdmins").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Admin Created");
+            }
+            $("#userResponse").fadeIn().removeClass('d-none');
+        });
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function updateStaff(formData) {
+        var userID = "@Model.userId";
+
+        formData.id = accountId;
+        await makePostRequest(formData, baseUrl + "updateUsers").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Account Updated");
+            }
+        });
+
+        formData.id = userID;
+        await makePostRequest(formData, baseUrl + "updateAdmins").then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Admin Details Updated");
+            }
+        });
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function getCrops() {
+        await makeGetRequest(baseUrl + "getAllCrops").then(response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sItemNo').append($('<option>', {
+                        value: dataList.itemNo.trim(),
+                        text: dataList.title.trim(),
+                    }));
+                    document.getElementById('sDesc').value = dataList.title.trim();
+                }
+            }
+        });
+    }
+
+    async function getFromProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#fromProvinceCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                    document.getElementById('fromProvinceName').value = dataList.name.trim();
+                }
+                await fromProvinceChangeListener();
+            }
+        });
+    }
+
+    async function fromProvinceChangeListener() {
+        $('#fromDistrictCode').empty();
+        $("#fromDistrictSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("fromProvinceCode").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#fromDistrictCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await fromDistrictChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function fromDistrictChangeListener() {
+        $('#fromLoc').empty();
+        $("#fromLocSpinner").removeClass('d-none');
+
+
+        var districtValue = document.getElementById("fromDistrictCode").value;
+        console.log(districtValue);
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#fromLoc').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                //await sateliteChangeListener();
+            }
+        });
+        $("#fromLocSpinner").addClass('d-none');
+    }
+
+    async function getToProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#toProvinceCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                    document.getElementById('toProvinceName').value = dataList.name.trim();
+                }
+                await toProvinceChangeListener();
+            }
+        });
+    }
+
+    async function toProvinceChangeListener() {
+        $('#toDistrictCode').empty();
+        $("#toDistrictSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("toProvinceCode").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#toDistrictCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await toDistrictChangeListener();
+            }
+        });
+        $("#toDistrictSpinner").addClass('d-none');
+    }
+
+    async function toDistrictChangeListener() {
+        $('#toLoc').empty();
+        $("#toLocSpinner").removeClass('d-none');
+
+
+        var districtValue = document.getElementById("toDistrictCode").value;
+        console.log(districtValue);
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#toLoc').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                //await sateliteChangeListener();
+            }
+        });
+        $("#toLocSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $('#locationCode').empty();
+        $('#transporter').empty();
+        $('#distance').empty();
+        $('#consumption').empty();
+        $('#rate').empty();
+        $('#transportCost').empty();
+        $("#locationSpinner").removeClass('d-none');
+
+        var sateliteValue = document.getElementById("sateliteCode").value;
+        console.log(sateliteValue);
+        await makeGetRequest(baseUrl + `getLocationSites?sateliteCode=${sateliteValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#locationCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                    $('#distance').val(dataList.distance);
+                }
+                await locationChangeListener();
+            }
+        });
+        $("#locationSpinner").addClass('d-none');
+    }
+
+    async function locationChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+        $('#transporter').empty();
+        $('#distance').empty();
+        $('#consumptionRate').empty();
+        $('#transportCost').empty();
+
+        var locationValue = document.getElementById("locationCode").value;
+        var sateliteValue = document.getElementById("sateliteCode").value;
+        await makeGetRequest(baseUrl + `getTransporterByLocation?satelite=${sateliteValue}&location=${locationValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#transporter').append($('<option>', {
+                        value: dataList.transporter.trim(),
+                        text: dataList.transporter.trim(),
+                    }));
+                    $('#consumptionRate').val(dataList.consumption);
+
+                }
+                //await transporterChangeListener();
+                var total = document.getElementById("consumptionRate").value * document.getElementById("distance").value * document.getElementById("fuel").value
+                $('#transportCost').val(total);
+            }
+        });
+
+        $("#deviceSpinner").addClass('d-none');
+    }
+
+    function getBagsVariance() {
+        var bagsLoaded = parseInt(document.getElementById('bagsLoaded').value);
+        var bagsReceived = parseInt(document.getElementById('bagsReceived').value);
+
+        if (isNaN(bagsLoaded) || isNaN(bagsReceived)) {
+            document.getElementById('bagsVariance').value = 0;
+        }
+
+        document.getElementById('bagsVariance').value = bagsReceived - bagsLoaded;
+    }
+
+    function getQtyVariance() {
+        var qtyLoaded = parseFloat(document.getElementById('qtyLoaded').value);
+        var qtyReceived = parseFloat(document.getElementById('qtyReceived').value);
+
+        if (isNaN(qtyLoaded) || isNaN(qtyReceived)) {
+            document.getElementById('qtyVariance').value = 0;
+        }
+
+        document.getElementById('qtyVariance').value = (qtyReceived - qtyLoaded).toFixed(2);
+
+    }
+
+    function validateForm() {
+        let formValid = true;
+
+        // Clear previous error messages
+        document.querySelectorAll('.error').forEach(el => el.innerHTML = '');
+
+        // Get form elements
+        const loNo = document.getElementById('loNo');
+        const warehouseCode = document.getElementById('warehouseCode');
+        const warehouseName = document.getElementById('warehouseName');
+        const fromLoc = document.getElementById('fromLoc');
+        const fromLocName = document.getElementById('fromLocName');
+        const toLoc = document.getElementById('toLoc');
+        const toLocName = document.getElementById('toLocName');
+        const itemDesc = document.getElementById('itemDesc');
+        const itemNo = document.getElementById('itemNo');
+        const itemUnit = document.getElementById('itemUnit');
+        const itemUnitWeight = document.getElementById('itemUnitWeight');
+        const unitPrice = document.getElementById('unitPrice');
+        const bagsLoaded = document.getElementById('bagsLoaded');
+        const qtyLoaded = document.getElementById('qtyLoaded');
+        const bagsReceived = document.getElementById('bagsReceived');
+        const qtyReceived = document.getElementById('qtyReceived');
+        const bagsVariance = document.getElementById('bagsVariance');
+        const qtyVariance = document.getElementById('qtyVariance');
+        const transporterName = document.getElementById('transporterName');
+        const transporterCode = document.getElementById('transporterCode');
+        const driver = document.getElementById('driver');
+        const id = document.getElementById('id');
+        const vehicle = document.getElementById('vehicle');
+
+        // Check required fields
+        const requiredFields = [
+            { field: loNo, name: 'Loading Order Number' },
+            { field: warehouseCode, name: 'Warehouse Code' },
+            { field: warehouseName, name: 'Warehouse Name' },
+            { field: fromLoc, name: 'From Location Code' },
+            { field: fromLocName, name: 'From Location Name' },
+            { field: toLoc, name: 'To Location Code' },
+            { field: toLocName, name: 'To Location Name' },
+            { field: itemDesc, name: 'Crop' },
+            { field: itemNo, name: 'Crop Code' },
+            { field: itemUnit, name: 'Unit' },
+            { field: itemUnitWeight, name: 'Unit Weight' },
+            { field: unitPrice, name: 'Unit Price' },
+            { field: bagsLoaded, name: 'Bags Loaded' },
+            { field: qtyLoaded, name: 'Quantity Loaded' },
+            { field: bagsReceived, name: 'Bags Received' },
+            { field: qtyReceived, name: 'Quantity Received' },
+            { field: transporterName, name: 'Transporter Name' },
+            { field: transporterCode, name: 'Transporter Code' },
+            { field: driver, name: 'Driver Name' },
+            { field: id, name: 'Driver ID' },
+            { field: vehicle, name: 'Vehicle Number' }
+        ];
+
+        requiredFields.forEach(item => {
+            if (!item.field.value.trim()) {
+                showError(item.field, `${item.name} is required`);
+                formValid = false;
+            }
+        });
+
+        // Validate numeric fields
+        const numericFields = [
+            { field: itemUnitWeight, name: 'Unit Weight' },
+            { field: unitPrice, name: 'Unit Price' },
+            { field: bagsLoaded, name: 'Bags Loaded' },
+            { field: qtyLoaded, name: 'Quantity Loaded' },
+            { field: bagsReceived, name: 'Bags Received' },
+            { field: qtyReceived, name: 'Quantity Received' },
+            { field: bagsVariance, name: 'Bags Variance' },
+            { field: qtyVariance, name: 'Qty Variance' }
+        ];
+
+        numericFields.forEach(item => {
+            if (item.field.value && isNaN(item.field.value)) {
+                showError(item.field, `${item.name} must be a number`);
+                formValid = false;
+            }
+        });
+
+        return formValid;
+    }
+
+    function showError(element, message) {
+        const error = element.parentElement.querySelector('.error');
+        if (error) {
+            error.innerHTML = message;
+        } else {
+            const errorElement = document.createElement('span');
+            errorElement.className = 'error';
+            errorElement.style.color = 'red';
+            errorElement.innerHTML = message;
+            element.parentElement.appendChild(errorElement);
+        }
+    }
+
+
+</script>

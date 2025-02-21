@@ -1,0 +1,200 @@
+﻿@page
+@model UpdateBulkingPointModel
+@{
+    ViewData["Title"] = "Bulking Point Form";
+}
+
+<div class="main-content flex-grow-1">
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active">
+                <a href="@Url.Page("/Views/Locations/Home")" class="ml-1 mr-1">Bulking Point</a> /
+                <span class="">Update Bulking Point</span>
+            </li>
+        </ol>
+
+        <div class="">
+            <h4 class="">Update Bulking Point</h4>
+        </div>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <input type="hidden" name="createdBy" value="" id="createdBy">
+        <input type="hidden" name="modifyBy" value="" id="modifyBy">
+        <input type="hidden" name="id" value="" id="id">
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                <select class="form-control " name="province" id="province" onchange="provinceChangeListener()" required>
+                                </select>
+                                <label for="province">Province</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                <select class="form-control " name="district" id="district" onchange="districtChangeListener()" required>
+                                </select>
+                                <label for="district">District</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="sateliteSpinner"></span>
+                                <select class="form-control " name="chiefdom" id="chiefdom" required>
+                                </select>
+                                <label for="chiefdom">Chiefdom</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="coordinates" id="coordinates" placeholder="Longitude, Latitude" required />
+                                <label for="location">Coordinates</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Bulking Point Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="location" id="location" placeholder="Bulking Point Code" required />
+                                <label for="location">Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="text" class="form-control" name="name" id="name" placeholder="Bulking Point Name" required />
+                                <label for="name">Name</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select disabled class="form-control " name="type" id="type">
+                                    <option value="B" selected>Bulking Point</option>
+                                </select>
+                                <label for="type">Type</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary w-100 mt-4" onclick="updateBulkingPoint()" id="submitButton">
+            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>UPDATE
+        </button>
+    </form>
+</div>
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getProvinceData();
+        await getDataForUpdate();
+        $('#modifyBy').val(userName);
+    });
+
+    async function getProvinceData() {
+        $('#province').empty();
+        $("#provinceSpinner").removeClass('d-none');
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#province').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+                await provinceChangeListener();
+                $("#provinceSpinner").addClass('d-none');
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#district').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("province").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#district').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#chiefdom').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("district").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#chiefdom').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function updateBulkingPoint() {
+        $("#btnSpinner").removeClass('d-none');
+        $("#btnIcon").addClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        formData.verifies = false;
+
+        const response = await makePostRequest(formData, baseUrl + "updateBulkingPointWeb");
+        if (response.error) {
+            //console.log(response.errorMessage);
+        } else {
+            window.location.href = '/Views/Locations/Home';
+        }
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function getDataForUpdate() {
+        $("#pageSpinner").removeClass('d-none');
+        var id = "@Model.Id";
+        $('input[name=id]').val(id);
+        const response = await makeGetRequest(baseUrl + "getBulkingPointByCode/?bulkingCode=" + id);
+        if (response != null) {
+            if (!response.error) {
+                var dataList = response.results[0];
+                $('input[name=location]').val(dataList.location);
+                $('input[name=name]').val(dataList.name);
+                $('input[name=coordinates]').val(dataList.coordinates);
+                getSelectValue("province", dataList.province);
+                await provinceChangeListener();
+                getSelectValue("district", dataList.district);
+                await districtChangeListener();
+                getSelectValue("chiefdom", dataList.chiefdom);
+            }
+        }
+        $("#pageSpinner").addClass('d-none');
+    }
+
+</script>

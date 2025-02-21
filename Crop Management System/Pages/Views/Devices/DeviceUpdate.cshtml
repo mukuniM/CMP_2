@@ -1,0 +1,285 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Devices.DeviceUpdateModel
+@{
+
+}
+
+<div class="main-content">
+    <div>
+        <h4 class="mt-2">New Device</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active"><a href="@Url.Page("/Views/Devices/Index")" class="ml-1 mr-1">Device List</a> / Update Device</li>
+        </ol>
+    </div>
+
+    <div class="mt-2">
+        <div class="">
+            <div class="flex-grow-1">
+                <!-- Basic Layout -->
+                <form id="formData" enctype="multipart/form-data">
+                    <input type="hidden" name="createdBy" value="" id="createdBy">
+                    <input type="hidden" name="modifyBy" value="" id="modifyBy">
+                    <input type="hidden" name="id" value="" id="id">
+                    <div class="row g-2">
+                        <div class="row g-2">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="card mb-0">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Location Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-floating form-floating-outline mb-4">
+                                            <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                                            </select>
+                                            <label for="provinceId" class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                                            </select>
+                                            <label for="districtId" class="font-weight-bold">
+                                                <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                                District
+                                                <i class="icofont-dotted-down"></i>
+                                            </label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <select class="form-control" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                                            </select>
+                                            <label for="sateliteId" class="font-weight-bold">
+                                                <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                                Satellite
+                                                <i class="icofont-dotted-down"></i>
+                                            </label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <input readonly type="text" class="form-control" name="Location" id="Location" required>
+                                            <label for="Location" class="font-weight-bold">Device Location</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="card mb-2">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Device Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <input type="text" class="form-control" name="DeviceId" id="deviceID" required>
+                                            <label for="deviceId" class="font-weight-bold">ID</label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <input type="text" class="form-control" name="SerialNumber" required>
+                                            <label for="SerialNumber" class="font-weight-bold">Serial Number</label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <input type="text" class="form-control" name="Title" required>
+                                            <label for="Title" class="font-weight-bold">Name</label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <input type="text" class="form-control" name="Prefix" required>
+                                            <label for="Prefix" class="font-weight-bold">Prefix</label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <select class="form-control" name="DeviceBearerId" id="DeviceBearerId">
+                                            </select>
+                                            <label for="deviceBearerId" class="font-weight-bold">Cashier</label>
+                                        </div>
+                                        <div class="form-floating form-floating-outline mb-4">
+
+                                            <select class="form-control" name="DeviceStatusId" id="deviceStatusId">
+                                            </select>
+                                            <label for="deviceStatusId" class="font-weight-bold">Device Status <i class="icofont-dotted-down"></i></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
+                        <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>UPDATE
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var deviceIdValue = ["", "", ""];
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getProvinceData();
+        await getNeededData();
+        await getDataForUpdate();
+        //displayMainBody();
+    });
+
+    async function getNeededData() {
+        await makeGetRequest(baseUrl + `getAllDeviceStatus`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#deviceStatusId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title,
+                    }));
+                }
+            }
+        });
+
+        await makeGetRequest(baseUrl + `getAllStaff`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#DeviceBearerId').append($('<option>', {
+                        value: dataList.staffId,
+                        text: `${dataList.staffData.firstName} ${dataList.staffData.lastName}`,
+                    }));
+                }
+            }
+        });
+    }
+
+    async function getProvinceData() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        deviceIdValue.splice(0, 1, provinceValue);
+
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        deviceIdValue.splice(1, 1, districtValue);
+
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#deviceSpinner").removeClass('d-none');
+        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+
+        var sateliteValue = document.getElementById("sateliteId").value;
+
+        $("#deviceSpinner").addClass('d-none');
+        $('#Location').val(sateliteValue);
+    }
+
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        formData.SateliteId = formData.SateliteId.split(",")[0];
+        formData.districtId = formData.districtId.split(",")[0];
+        formData.provinceId = formData.provinceId.split(",")[0];
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + "updateDevices").then(async response => {
+            console.log(response);
+            if (response.error) {
+                //alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                //alertify.success("Device Registered");
+                window.location.href = '/Views/Devices/Index';
+            }
+            $("#userResponse").fadeIn().removeClass('d-none');
+        });
+
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function getDataForUpdate() {
+        $("#pageSpinner").removeClass('d-none');
+        var id = "@Model.Id";
+        $('input[name=id]').val(id);
+        const response = await makeGetRequest(baseUrl + "getDevices/?id=" + id);
+        if (response != null) {
+            if (!response.error) {
+                var dataList = response.results;
+                $('input[name=DeviceId]').val(dataList.deviceId);
+                $('input[name=SerialNumber]').val(dataList.serialNumber);
+                $('input[name=Title]').val(dataList.title);
+                $('input[name=Prefix]').val(dataList.prefix);
+                $('input[name=Location]').val(dataList.location);
+                getSelectValue("DeviceBearerId", dataList.deviceBearerId);
+                getSelectValue("Status", dataList.status);
+                getSelectValue("provinceId", dataList.province);
+                await provinceChangeListener();
+                getSelectValue("districtId", dataList.district);
+                await districtChangeListener();
+                getSelectValue("sateliteId", dataList.location);
+                //await provinceChangeListener(dataList.district);
+            }
+        }
+        $("#pageSpinner").addClass('d-none');
+    }
+</script>
+
+

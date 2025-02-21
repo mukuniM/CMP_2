@@ -1,0 +1,717 @@
+﻿<!DOCTYPE html>
+
+<html lang="en"
+      class="light-style layout-menu-fixed layout-compact"
+      dir="ltr"
+      data-theme="theme-default"
+      data-assets-path="~/assets/"
+      data-template="vertical-menu-template-free">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+
+    <title>@ViewData["Title"]</title>
+
+    <meta name="description" content="" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/assets/img/favicon/favicon.ico" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&ampdisplay=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/assets/vendor/fonts/materialdesignicons.css" />
+
+    <!-- Menu waves for no-customizer fix -->
+    <link rel="stylesheet" href="~/assets/vendor/libs/node-waves/node-waves.css" />
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/assets/vendor/css/core.css" class="template-customizer-core-css" />
+    <link rel="stylesheet" href="~/assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/assets/css/demo.css" />
+
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/assets/css/fontawesome-free/css/all.min.css" rel="stylesheet" />
+
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="~/assets/vendor/js/helpers.js"></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src="~/assets/js/config.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    @* page loaders *@
+    <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+    <style>
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .row {
+            display: flex;
+            margin-top: 1px;
+        }
+
+        .col-xl {
+            flex: 1;
+        }
+
+        .card {
+            height: 100%;
+        }
+    </style>
+
+    <style>
+        /* Custom CSS for the sidebar and overlay */
+        body {
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -250px;
+            width: 250px;
+            height: 100%;
+            background: #fff;
+            transition: left 0.3s ease;
+            z-index: 1000;
+        }
+
+        .content-wrapper {
+            transition: margin-left 0.3s ease;
+        }
+
+        .content-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+    </style>
+
+    <style>
+        /* Custom CSS for navbar */
+        .navbar-nav .nav-item {
+            margin-right: 12px; /* Adjust spacing between nav items */
+            font-size: 12px; /* Adjust font size */
+        }
+
+        .navbar-nav .dropdown-menu {
+            font-size: 12px; /* Adjust font size for dropdown items */
+        }
+        
+        .main-content {
+            padding:7px;
+        }
+
+        .row {
+            padding-left: 7px;
+        }
+    </style>
+
+    <style>
+        /* Custom Navbar */
+        
+        .navbar-nav .nav-link .nav-item {
+            color: #000; /* Text color for links */
+        }
+
+        .navbar-toggler {
+            color: #000; /* Color for the navbar toggler */
+            border-color: #fff; /* Border color for the toggler */
+        }
+
+        /* Custom Content Below Navbar */
+        .content-wrapper {
+            margin-top: 40px; /* Height of the navbar + margin */
+        }
+
+        .footer {
+            margin-top: 20px; /* Margin from content */
+            background-color: #f8f9fa; /* Footer background color */
+            color: #343a40; /* Footer text color */
+            padding: 10px 0;
+            text-align: center;
+        }
+
+    </style>
+
+    <style>
+
+        .dashcard-container {
+            display: flex;
+            flex-wrap: wrap;
+            
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Adjust column size and number */
+            gap: 8px; /* Space between cards */
+        }
+
+        .dashcard {
+            position: relative; /* Required for the pseudo-element positioning */
+            padding: 16px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Ensure content does not overflow */
+            position: relative; /* Required for the pseudo-element positioning */
+        }
+
+            .dashcard::before {
+                content: "";
+                display: block;
+                height: 4px;
+                width: 100%;
+                border-radius: 8px 8px 0 0;
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 1; /* Ensure the bar is above other content */
+            }
+
+        .dashcard-primary::before {
+            background-color: #007bff;
+        }
+
+        .dashcard-success::before {
+            background-color: #28a745;
+        }
+
+        .dashcard-warning::before {
+            background-color: #ffc107;
+        }
+
+        .dashcard-info::before {
+            background-color: #17a2b8;
+        }
+
+        /* Card content styles */
+        .dashcard-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2; /* Ensure text is above the pseudo-element */
+        }
+
+        .dashcard-details {
+            font-size: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+            .dashcard-details span {
+                display: block;
+                margin-bottom: 4px;
+            }
+
+            .dashcard-details .variance {
+                color: #28a745; /* Positive */
+            }
+
+                .dashcard-details .variance.negative {
+                    color: #dc3545; /* Negative */
+                }
+
+        .dashcard-region {
+            font-size: 10px;
+            font-style: italic;
+            text-align: left;
+        }
+
+        /* Custom styles for the modal */
+        .report-modal-dialog {
+            max-width: 90%;
+            width: 90%;
+            max-height: 90%;
+            height: 90%;
+        }
+
+        .report-modal-content {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .modal-body {
+            height: calc(100% - 60px); /* Adjust height based on header and footer size */
+            overflow-y: auto;
+        }
+
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+
+</head>
+
+<body>
+    <div class="navbar">
+        <!-- Top Navbar -->
+        <nav style="background-color: #F8F9FA; padding-left: 40px; padding-right: 40px; padding-top:20px; padding-bottom:20px" class="navbar fixed-top navbar-expand-lg navbar-light">
+            <a href="index.html" class="app-brand-link">
+                <span class="app-brand-logo demo me-1">
+                    <span style="color: var(--bs-primary)">
+                        <img src="~/assets/img/logo/favicon.png" alt="Logo Image" class="w-px-40 h-auto rounded-circle" />
+                    </span>
+                </span>
+                <span class="app-brand-text demo nav-link fw-semibold ms-2">COMACO</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div style="padding-left:40px;padding-right:40px" class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav mr-auto">
+                    <!-- Dashboards -->
+                    <li class="nav-item">
+                        <a href="/" class="nav-link">
+                            <div data-i18n="Dashboards">Dashboard</div>
+                        </a>
+                    </li>
+
+                    <!-- Budget Requests Dropdown -->
+                    <li id="budget-request-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
+                        <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
+                            Budget Requests
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                            <li id="create-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequest" class="nav-link">
+                                    <div data-i18n="New Request">Create New Request</div>
+                                </a>
+                            </li>
+                            
+                            <li id="view-pending-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/PendingBudgetRequests" class="nav-link">
+                                    <div data-i18n="View Pending Requests">View Pending Requests</div>
+                                </a>
+                            </li>
+
+                            <li id="view-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequests" class="nav-link">
+                                    <div data-i18n="View Requests">View All Requests</div>
+                                </a>
+                            </li>
+                            <li id="retire-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/RetireRequest" class="nav-link">
+                                    <div data-i18n="Retire Request">Retire Budget Request</div>
+                                </a>
+                            </li>
+                            <li id="reconcile-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestsReconciliation" class="nav-link">
+                                    <div data-i18n="Reconcile Request">Reconcile Budget Request</div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- System Administration Dropdown -->
+                    <li id="systems-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
+                        <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
+                            System
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                            <li id ="crops-division" class="nav-item">
+                                <a href="/Views/Crops/Index" class="nav-link">
+                                    <div data-i18n="Crops">Crops</div>
+                                </a>
+                            </li>
+                            <li id="transporters-division" class="nav-item">
+                                <a href="/Views/Transporter/Index" class="nav-link">
+                                    <div data-i18n="Devices">Transporters</div>
+                                </a>
+                            </li>
+                            <li id="devices-division" class="nav-item">
+                                <a href="/Views/Devices/Index" class="nav-link">
+                                    <div data-i18n="Devices">Devices</div>
+                                </a>
+                            </li>
+                            <li id="locations-division" class="nav-item">
+                                <a href="/Views/Locations/Home" class="nav-link">
+                                    <div data-i18n="Locations">Locations</div>
+                                </a>
+                            </li>
+                            <li id="cooperatives-division" class="nav-item">
+                                <a href="/Views/Cooperatives/Home" class="nav-link">
+                                    <div data-i18n="Cooperatives">Cooperatives</div>
+                                </a>
+                            </li>
+                            <li id="farmers-division" class="nav-item">
+                                <a href="/Views/Farmers/Index" class="nav-link">
+                                    <div data-i18n="Farmers">Farmers</div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Transactions -->
+                    <li id="bulking-receipt-notes-division" class="nav-item" style="display:none">
+                        <a href="/Views/Transactions/Index" class="nav-link">
+                            <div data-i18n="BRN">Bulking Receipts</div>
+                        </a>
+                    </li>
+
+                    <!-- Loading Orders -->
+                    <li id="loading-orders-division" class="nav-item" style="display:none">
+                        <a href="/Views/LoadingOrders/Index" class="nav-link">
+                            <div data-i18n="Truck Loads">Truck Loads</div>
+                        </a>
+                    </li>
+
+                    <!-- Goods Received Notes -->
+                    <li id="goods-received-notes-division" class="nav-item" style="display:none">
+                        <a href="/Views/GoodsReceivedNotes/Index" class="nav-link">
+                            <div data-i18n="GRN">Goods Received</div>
+                        </a>
+                    </li>
+
+                    <!-- Goods Received Notes -->
+                    <li id="memberships-division" class="nav-item" style="display:none">
+                        <a href="/Views/Cooperatives/Membership/Index" class="nav-link">
+                            <div data-i18n="Membership">Membership</div>
+                        </a>
+                    </li>
+
+                    <!-- Users Dropdown -->
+                    <li id="users-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
+                        <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
+                            Users
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                            <li id="admin-division" class="nav-item">
+                                <a href="/Views/Admins/Index" class="nav-link">
+                                    <div data-i18n="Admins">Admins</div>
+                                </a>
+                            </li>
+                            <li id="user-division" class="nav-item">
+                                <a href="/Views/Staff/Index" class="nav-link">
+                                    <div data-i18n="Users">Users</div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="navbar-nav flex-row align-items-center ms-auto">
+                    <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                        <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
+                            <div class="avatar avatar-online">
+                                <img src="/assets/img/avatars/loading.gif" id="profilePictureHeader" alt="profile-picture" class="w-px-40 h-auto rounded-circle" />
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                            <li>
+                                <a class="dropdown-item pb-2 mb-1" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-2 pe-1">
+                                            <div class="avatar avatar-online">
+                                                <img src="/assets/img/avatars/loading.gif" id="profilePicture" alt="profile-picture" class="w-px-40 h-auto rounded-circle" />
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0" id="userName"></h6>
+                                            <small class="text-muted" id="userRole"></small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li>
+                                <div class="dropdown-divider my-1" style="border-color: #ccc;"></div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="mdi mdi-account-outline me-1 mdi-20px"></i>
+                                    <span class="align-middle">My Profile</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="mdi mdi-cog-outline me-1 mdi-20px"></i>
+                                    <span class="align-middle">Settings</span>
+                                </a>
+                            </li>
+                            <li>
+                                <div class="dropdown-divider my-1" style="border-color: #ccc;"></div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="logOut()">
+                                    <i class="mdi mdi-power me-1 mdi-20px"></i>
+                                    <span class="align-middle">Log Out</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                
+            </div>
+            
+        </nav>
+        @*<div style="margin-top: 40px;padding-left: 40px; padding-right: 40px; display: flex; justify-content: flex-end;margin-top:40px">
+        <form class="form-inline my-2 my-lg-0">
+        <div style="display: flex;">
+        <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
+        <button style="margin-left:10px" class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
+        </div>
+        </form>
+        </div>*@
+        <!-- /Top Navbar -->
+    </div>
+    
+    <!-- Main Content -->
+    <div class="content-wrapper" style="margin-top:72px" id="main-content">
+        <!-- Content -->
+        <div class="content">
+            <!-- Replace this with your content -->
+            @RenderBody()
+        </div>
+        <!-- /Content -->
+        <!-- Footer -->
+        <footer class="content-footer footer bg-footer-theme">
+            <div class="container-xxl">
+                <div class="footer-container d-flex align-items-center justify-content-between py-3 flex-md-row flex-column">
+                    <div class="text-body mb-2 mb-md-0">
+                        &copy; <span id="currentYear"></span> COMACO. All rights reserved.
+                    </div>
+                    <div class="d-none d-lg-inline-block">
+                        <a href="https://itswild.org/" target="_blank" class="footer-link">Comaco</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </div>
+    <!-- /Main Content -->
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.10.2/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#sidebarToggle').click(function () {
+                $('#sidebar').css('left', '0'); // Show sidebar
+                $('#sidebarOverlay').show(); // Show overlay
+            });
+
+            $('#sidebarOverlay').click(function () {
+                $('#sidebar').css('left', '-250px'); // Hide sidebar
+                $(this).hide(); // Hide overlay
+            });
+
+            // Update current year in the footer
+            $('#currentYear').text(new Date().getFullYear());
+        });
+    </script>
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/core.js -->
+    <script src="~/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="~/assets/vendor/libs/popper/popper.js"></script>
+    <script src="~/assets/vendor/js/bootstrap.js"></script>
+    <script src="~/assets/vendor/libs/node-waves/node-waves.js"></script>
+    <script src="~/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="~/assets/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/assets/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/assets/js/main.js"></script>
+
+    <!-- Page JS -->
+    <script src="~/assets/js/dashboards-analytics.js"></script>
+
+    <!-- Place this tag in your head or just before your close body tag. -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* Data Table *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+    <script src="https://code.jscharting.com/latest/jscharting.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+    <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+
+    <script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js" crossorigin="anonymous"></script>
+
+</body>
+</html>
+
+<script>
+
+    //log out
+    function logOut() {
+        var confirmText = "Are you sure you want to log out?";
+        if (confirm(confirmText)) {
+            deleteAllCookies();
+            localStorage.clear();
+            location.href = "/Login";
+        }
+    }
+
+    function hasPermissions(permission) {
+        // Retrieve the cookie value
+        var permissions = localStorage.getItem("permissions");
+
+        console.log(permissions); // Log the retrieved cookie string
+
+        if (permissions) {
+            // Parse the string back into an array of objects
+            const permissionsArray = JSON.parse(permissions);
+
+            // Check if any object in the array has the name matching the provided permission
+            const check = permissionsArray.some(perm => perm.name === permission);
+            console.log(check);
+            return check;
+        }
+
+        return false;
+    }
+
+
+    $(document).ready(async function () {
+        var userId = getCookie("userId");
+
+        if (userId == "" || !userId) {
+            deleteAllCookies();
+            location.href = "/login";
+        } else {
+            userName = getCookie("userName");
+            userRole = getCookie("userRole");
+            userGender = getCookie("userGender");
+            userProfilePicture = userGender === "Male" ? "/assets/img/avatars/1.png" : "/assets/img/avatars/2.png"
+            document.getElementById("profilePictureHeader").src = userProfilePicture;
+            document.getElementById("profilePicture").src = userProfilePicture;
+            document.getElementById("userName").innerHTML = userName;
+            document.getElementById("userRole").innerHTML = userRole;
+
+            // BUDGET REQUEST PERMISSIONS
+            
+            if (hasPermissions("CAN_CREATE_BUDGET_REQUESTS")) {
+                document.getElementById('create-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_VIEW_BUDGET_REQUESTS")) {
+                document.getElementById('view-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS")) {
+                document.getElementById('retire-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS")) {
+                document.getElementById('reconcile-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS") || hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS") || hasPermissions("CAN_VIEW_BUDGET_REQUESTS") || hasPermissions("CAN_CREATE_BUDGET_REQUESTS")) {
+                document.getElementById('budget-request-division').style.display = 'block';
+            }
+
+            // CROPS
+
+            if (!hasPermissions("CAN_DELETE_CROPS") && !hasPermissions("CAN_VIEW_CROPS") && !hasPermissions("CAN_CREATE_CROPS") && !hasPermissions("CAN_UPDATE_CROPS")) {
+                document.getElementById('crops-division').style.display = 'none';
+            }
+
+            // TRANSPORTERS
+
+            if (!hasPermissions("CAN_DELETE_TRANSPORTERS") && !hasPermissions("CAN_VIEW_TRANSPORTERS") && !hasPermissions("CAN_CREATE_TRANSPORTERS") && !hasPermissions("CAN_UPDATE_TRANSPORTERS")) {
+                document.getElementById('transporters-division').style.display = 'none';
+            }
+
+            // DEVICES
+
+            if (!hasPermissions("CAN_DELETE_DEVICES") && !hasPermissions("CAN_VIEW_DEVICES") && !hasPermissions("CAN_CREATE_DEVICES") && !hasPermissions("CAN_UPDATE_DEVICES")) {
+                document.getElementById('devices-division').style.display = 'none';
+            }
+
+            // LOCATIONS
+
+            if (!hasPermissions("CAN_DELETE_LOCATIONS") && !hasPermissions("CAN_VIEW_LOCATIONS") && !hasPermissions("CAN_CREATE_LOCATIONS") && !hasPermissions("CAN_UPDATE_LOCATIONS")) {
+                document.getElementById('locations-division').style.display = 'none';
+            }
+
+            // COOPERATIVES 
+
+            if (!hasPermissions("CAN_DELETE_COOPERATIVES") && !hasPermissions("CAN_VIEW_COOPERATIVES") && !hasPermissions("CAN_CREATE_COOPERATIVES") && !hasPermissions("CAN_UPDATE_COOPERATIVES")) {
+                document.getElementById('cooperatives-division').style.display = 'none';
+            }
+
+            // FARMERS
+
+            if (!hasPermissions("CAN_DELETE_FARMERS") && !hasPermissions("CAN_VIEW_FARMERS") && !hasPermissions("CAN_CREATE_FARMERS") && !hasPermissions("CAN_UPDATE_FARMERS")) {
+                document.getElementById('farmers-division').style.display = 'none';
+            }
+
+            // SYSTEMS
+
+            if (hasPermissions("CAN_DELETE_FARMERS") || hasPermissions("CAN_VIEW_FARMERS") || hasPermissions("CAN_CREATE_FARMERS") || hasPermissions("CAN_UPDATE_FARMERS") ||
+                hasPermissions("CAN_DELETE_COOPERATIVES") || hasPermissions("CAN_VIEW_COOPERATIVES") || hasPermissions("CAN_CREATE_COOPERATIVES") || hasPermissions("CAN_UPDATE_COOPERATIVES") ||
+                hasPermissions("CAN_DELETE_LOCATIONS") || hasPermissions("CAN_VIEW_LOCATIONS") || hasPermissions("CAN_CREATE_LOCATIONS") || hasPermissions("CAN_UPDATE_LOCATIONS") ||
+                hasPermissions("CAN_DELETE_DEVICES") || hasPermissions("CAN_VIEW_DEVICES") || hasPermissions("CAN_CREATE_DEVICES") || hasPermissions("CAN_UPDATE_DEVICES") ||
+                hasPermissions("CAN_DELETE_TRANSPORTERS") || hasPermissions("CAN_VIEW_TRANSPORTERS") && hasPermissions("CAN_CREATE_TRANSPORTERS") || hasPermissions("CAN_UPDATE_TRANSPORTERS") ||
+                hasPermissions("CAN_DELETE_CROPS") || hasPermissions("CAN_VIEW_CROPS") || hasPermissions("CAN_CREATE_CROPS") || hasPermissions("CAN_UPDATE_CROPS")) {
+                document.getElementById('systems-division').style.display = 'block';
+            }
+
+            // BULKING RECEIPT NOTE
+
+            if (hasPermissions("CAN_DELETE_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_VIEW_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_CREATE_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_UPDATE_BULKING_RECEIPT_NOTES")) {
+                document.getElementById('bulking-receipt-notes-division').style.display = 'block';
+            }
+
+            // LOADING ORDERS
+
+            if (hasPermissions("CAN_DELETE_LOADING_ORDERS") || hasPermissions("CAN_VIEW_LOADING_ORDERS") || hasPermissions("CAN_CREATE_LOADING_ORDERS") || hasPermissions("CAN_UPDATE_LOADING_ORDERS")) {
+                document.getElementById('loading-orders-division').style.display = 'block';
+            }
+
+            // GOODS RECEIVED NOTES
+
+            if (hasPermissions("CAN_DELETE_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_VIEW_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_CREATE_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_UPDATE_GOODS_RECEIVED_NOTES")) {
+                document.getElementById('goods-received-notes-division').style.display = 'block';
+            }
+
+            // MEMBERSHIPS
+
+            if (hasPermissions("CAN_DELETE_MEMBERSHIPS") || hasPermissions("CAN_VIEW_MEMBERSHIPS") || hasPermissions("CAN_CREATE_MEMBERSHIPS") || hasPermissions("CAN_UPDATE_MEMBERSHIPS")) {
+                document.getElementById('memberships-division').style.display = 'block';
+            }
+
+            // USERS
+
+            if (!hasPermissions("CAN_CREATE_USERS") && !hasPermissions("CAN_UPDATE_USERS") && !hasPermissions("CAN_DELETE_USERS") && !hasPermissions("CAN_UPDATE_USERS")) {
+                document.getElementById('user-division').style.display = 'none';
+            }
+
+            if (!hasPermissions("CAN_CREATE_ADMINS") && !hasPermissions("CAN_UPDATE_ADMINS") && !hasPermissions("CAN_DELETE_ADMINS") && !hasPermissions("CAN_UPDATE_ADMINS")) {
+                document.getElementById('admin-division').style.display = 'none';
+            }
+
+            if (hasPermissions("CAN_CREATE_USERS") || hasPermissions("CAN_UPDATE_USERS") || hasPermissions("CAN_DELETE_USERS") || hasPermissions("CAN_UPDATE_USERS") || hasPermissions("CAN_CREATE_ADMINS") || hasPermissions("CAN_UPDATE_ADMINS") || hasPermissions("CAN_DELETE_ADMINS") || hasPermissions("CAN_UPDATE_ADMINS")) {
+                document.getElementById('users-division').style.display = 'block';
+            }
+        }
+    });
+</script>

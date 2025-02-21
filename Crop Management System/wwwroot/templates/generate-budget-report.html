@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .info-box {
+            border: 1px solid #000;
+            padding: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body>
+    <div id="pdf-content" style="width: 100%; padding: 15px; box-sizing: border-box;">
+        <div style="display: flex; flex-wrap: wrap;">
+            <!-- Left Column -->
+            <div style="flex: 1; min-width: 300px; padding: 10px;">
+                <img src="/assets/img/logo/comaco.png" alt="Logo Image" style="width: 60px; height: auto;">
+                <p style="margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Transporter: </strong></span>
+                        <span id="transporter" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>FSC: </strong></span>
+                        <span id="fsc" style="text-align: right; flex: 1;"></span>
+                    </div>
+                </p>
+            </div>
+            <!-- Middle Column -->
+            <div style="flex: 1; min-width: 300px; padding: 10px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Crop:</strong></span>
+                        <span id="crop" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Ref No:</strong></span>
+                        <span id="refNo" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Distance-Km:</strong></span>
+                        <span id="distance" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Chiefdom:</strong></span>
+                        <span id="chiefdom" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Estimated Fuel Consumption Per Km/ltr:</strong></span>
+                        <span id="consumption" style="text-align: right; flex: 1;"></span>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Column -->
+            <div style="flex: 1; min-width: 300px; padding: 10px; text-align: right;">
+                <img src="/assets/img/logo/itswild.png" alt="Logo Image" style="width: 60px; height: auto;">
+                <p style="margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Cashier Name:</strong></span>
+                        <span id="cashierName" style="text-align: right; flex: 1;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><strong>Date Truck Dispatched:</strong></span>
+                        <span id="dateTruckDispatched" style="text-align: right; flex: 1;"></span>
+                    </div>
+                </p>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <table id="data-table" style="width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px;">
+            <thead>
+                <tr style="border-bottom: 1px solid black;">
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Description</th>
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Unit Price</th>
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Quantity</th>
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Budgeted Costs</th>
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Actual Costs</th>
+                    <th style="border: 1px solid black; padding: 8px; text-align: left;">Variance</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 20px;">
+            <div style="display: flex; width: 100%; align-items: baseline;">
+                <div style="flex: 1; margin: 5px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Approver Name
+                    </span>
+                </div>
+                <div style="flex: 1; margin: 5px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Date
+                    </span>
+                </div>
+                <div style="flex: 1; margin: 5px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Comment
+                    </span>
+                </div>
+                <div style="flex: 1; margin: 5px;">
+                    <span style="font-weight: bold; margin-right: 5px;">
+                        Status
+                    </span>
+                </div>
+            </div>
+            <div id="footerList" style="display: flex; width: 100%; align-items: baseline;">
+                <div style="flex: 1; margin: 5px;">
+                    <span id="preparedBy"></span>
+                </div>
+                <div style="flex: 1; margin: 5px;">
+                    <span id="regionApprovedBy" style=""></span>
+                </div>
+                <div style="flex: 1; margin: 5px;">
+                    <span id="fscApprovedBy"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const data = window.localStorage.getItem('report-data');
+        if (data) {
+            console.log(data);
+            const parsedData = JSON.parse(data);
+            console.log(parsedData);
+            populateTable(parsedData);
+        }
+
+        function populateTable(data) {
+            const tableBody = document.querySelector('#data-table tbody');
+            const footerList = document.getElementById('footerList');
+            // Clear existing table rows
+            tableBody.innerHTML = '';
+
+            // Populate table with data
+            if (data) {
+                document.getElementById('transporter').innerHTML = data.transporter || '';
+                document.getElementById('fsc').innerHTML = data.fscName || '';
+                document.getElementById('crop').innerHTML = data.cropName || '';
+                document.getElementById('refNo').innerHTML = data.referenceNumber || '';
+                document.getElementById('distance').innerHTML = data.distance || 0;
+                document.getElementById('chiefdom').innerHTML = data.chiefdomName || '';
+                document.getElementById('consumption').innerHTML = data.consumption || 0;
+                document.getElementById('preparedBy').innerHTML = data.createdBy || '';
+
+
+                const row1 = document.createElement('tr');
+                row1.innerHTML = `
+                            <td style="text-align: left">Crop Cost</td>
+                            <td style="text-align: right">${data.itemUnitCost}</td>
+                            <td style="text-align: right">${data.kilograms}</td>
+                            <td style="text-align: right">${data.cropCost}</td>
+                            <td style="text-align: right">${data.cropCost}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                tableBody.appendChild(row1);
+
+                const row2 = document.createElement('tr');
+                row2.innerHTML = `
+                            <td style="text-align: left">Transporter Cost</td>
+                            <td style="text-align: right">${data.transportCost}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.transportCost}</td>
+                            <td style="text-align: right">${data.transportCost}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                tableBody.appendChild(row2);
+
+                if (data.dsaCost1Description != null && data.dsaCost1Description != "") {
+                    const row3 = document.createElement('tr');
+                    row3.innerHTML = `
+                            <td style="text-align: left">${data.dsaCost1Description}</td>
+                            <td style="text-align: right">${data.dsaCost1}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.dsaCost1}</td>
+                            <td style="text-align: right">${data.dsaCost1}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                    tableBody.appendChild(row3);
+                }
+
+                if (data.dsaCost2Description != null && data.dsaCost2Description != "") {
+                    const row4 = document.createElement('tr');
+                    row4.innerHTML = `
+                            <td style="text-align: left">${data.dsaCost2Description}</td>
+                            <td style="text-align: right">${data.dsaCost2}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.dsaCost2}</td>
+                            <td style="text-align: right">${data.dsaCost2}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                    tableBody.appendChild(row4);
+                }
+
+                if (data.dsaCost3Description != null && data.dsaCost3Description != "") {
+                    const row5 = document.createElement('tr');
+                    row5.innerHTML = `
+                            <td style="text-align: left">${data.dsaCost3Description}</td>
+                            <td style="text-align: right">${data.dsaCost3}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.dsaCost3}</td>
+                            <td style="text-align: right">${data.dsaCost3}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                    tableBody.appendChild(row5);
+                }
+
+                if (data.dsaCost4Description != null && data.dsaCost4Description != "") {
+                    const row6 = document.createElement('tr');
+                    row6.innerHTML = `
+                            <td style="text-align: left">${data.dsaCost4Description}</td>
+                            <td style="text-align: right">${data.dsaCost4}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.dsaCost4}</td>
+                            <td style="text-align: right">${data.dsaCost4}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                    tableBody.appendChild(row6);
+                }
+
+                if (data.dsaCost5Description != null && data.dsaCost5Description != "") {
+                    const row7 = document.createElement('tr');
+                    row7.innerHTML = `
+                            <td style="text-align: left">${data.dsaCost5Description}</td>
+                            <td style="text-align: right">${data.dsaCost5}</td>
+                            <td style="text-align: right">1</td>
+                            <td style="text-align: right">${data.dsaCost5}</td>
+                            <td style="text-align: right">${data.dsaCost5}</td>
+                            <td style="text-align: right">0</td>
+                        `;
+                    tableBody.appendChild(row7);
+                }
+
+                // Loop through data.approvers and append to footerList
+                if (data.approvers && data.approvers.length > 0) {
+                    data.approvers.forEach(approver => {
+                        const approverDiv = document.createElement('div');
+                        approverDiv.style.display = 'flex';
+                        approverDiv.style.width = '100%';
+                        approverDiv.style.alignItems = 'baseline';
+                        approverDiv.style.margin = '5px';
+
+                        approverDiv.innerHTML = `
+                    <div style="flex: 1; margin: 5px;">
+                        <span>${approver.name || ''}</span>
+                    </div>
+                    <div style="flex: 1; margin: 5px;">
+                        <span>${approver.date || ''}</span>
+                    </div>
+                    <div style="flex: 1; margin: 5px;">
+                        <span>${approver.comment || ''}</span>
+                    </div>
+                    <div style="flex: 1; margin: 5px;">
+                        <span>${approver.status || ''}</span>
+                    </div>
+                `;
+                        footerList.appendChild(approverDiv);
+                    });
+                
+            }
+        }
+    </script>
+</body>
+
+</html>

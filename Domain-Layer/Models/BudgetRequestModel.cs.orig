@@ -1,0 +1,109 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Domain_Layer.Models
+{
+<<<<<<< HEAD
+  public class BudgetRequestModel
+  {
+    public int Id { get; set; } 
+    public string ReferenceNumber { get; set; }
+    public string RequestCode { get; set; }
+    public string RequestDescription { get; set; }
+    public string ProvinceCode { get; set; }
+    public string ProvinceName { get; set; }
+    public string DistrictCode { get; set; }
+    public string DistrictName { get; set; }
+    public string SateliteCode { get; set; }
+    public string SateliteName { get; set; }
+    public string LocationCode { get; set; }
+    public string LocationName { get; set; }
+    public string Transporter { get; set; }
+    public float ConsumptionRate { get; set; }
+    public float Fuel { get; set; }
+    public float Distance { get; set; }
+    public float TransportCost { get; set; }
+    public string CropCode { get; set; }
+    public string CropName { get; set; }
+    public float Kilograms { get; set; }
+    public string PriceType { get; set; }
+    public float UnitPrice { get; set; }
+    public float CropCost { get; set; }
+    public float DSACost1 { get; set; }
+    public float DSACost2 { get; set; }
+    public float DSACost3 { get; set; }
+    public float DSACost4 { get; set; }
+    public float DSACost5 { get; set; }
+    public float LineTotal { get; set; }
+    public float LineVat { get; set; }
+    public string Username { get; set; }
+    public int WorkFlowMasterId { get; set; }
+    public int UserId { get; set; }
+    public string WorkFlowStatus { get; set; }
+    public int CurrentApproverGroup { get; set; }
+    public List<ApproverModel> Approvers { get; set; }
+    public string CreatedBy { get; set; }
+    public DateTime CreatedOn { get; set; }
+    public string ModifiedBy { get; set; }
+    public DateTime ModifiedOn { get; set; } 
+    public string Status { get; set; }
+  }
+=======
+    public class BudgetRequestModel
+    {
+        public int Id { get; set; } = 1;
+        public string ReferenceNumber { get; set; }
+        public string RequestCode { get; set; }
+        public string RequestDescription { get; set; }
+        public string ProvinceCode { get; set; }
+        public string ProvinceName { get; set; }
+        public string DistrictCode { get; set; }
+        public string DistrictName { get; set; }
+        public string SateliteCode { get; set; }
+        public string SateliteName { get; set; }
+        public string LocationCode { get; set; }
+        public string LocationName { get; set; }
+        public string ChiefdomCode { get; set; }
+        public string ChiefdomName { get; set; }
+        public string FSCCode { get; set; }
+        public string FSCName { get; set; }
+        public string Transporter { get; set; }
+        public float ConsumptionRate { get; set; }
+        public float Fuel { get; set; }
+        public float Distance { get; set; }
+        public float TransportCost { get; set; }
+        public string CropCode { get; set; }
+        public string CropName { get; set; }
+        public float Kilograms { get; set; }
+        public string PriceType { get; set; }
+        public float UnitPrice { get; set; }
+        public float CropCost { get; set; }
+        public float DSACost1 { get; set; }
+        public float DSACost2 { get; set; }
+        public float DSACost3 { get; set; }
+        public float DSACost4 { get; set; }
+        public float DSACost5 { get; set; }
+        public string DSACost1Description { get; set; }
+        public string DSACost2Description { get; set; }
+        public string DSACost3Description { get; set; }
+        public string DSACost4Description { get; set; }
+        public string DSACost5Description { get; set; }
+        public float LineTotal { get; set; }
+        public float LineVat { get; set; }
+        public string Username { get; set; }
+        public int WorkFlowMasterId { get; set; }
+        public int UserId { get; set; }
+        public string WorkFlowStatus { get; set; }
+        public int CurrentApproverGroup { get; set; }
+        public List<ApproverModel> Approvers { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime ModifiedOn { get; set; }
+        public string ModifyBy { get; set; }
+        public DateTime ModifyOn { get; set; }
+        public string Status { get; set; }
+    }
+>>>>>>> a4e31122135e1bda4d27bde4b49ba3cc3ec50d20
+}

@@ -1,0 +1,262 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Farmers.FarmerUpdateModel
+@{
+}
+
+<div>
+    <div>
+        <h4 class="mt-4">Farmer Update</h4>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active"><a href="@Url.Page("/Views/Farmers/Index")" class="ml-1 mr-1">Farmer</a> / Farmer Update</li>
+        </ol>
+    </div>
+
+    <div class="mt-4">
+        <div>
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" onsubmit="updateFarmer()" enctype="multipart/form-data">
+                <input type="hidden" name="createdBy" value="" id="createdBy">
+                <input type="hidden" name="id" value="" id="id">
+                <div>
+                    <h5>Personal Information</h5>
+                    <div class="border border-info rounded p-3">
+                        <div class="row">
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Full Names</label>
+                                <input type="text" class="form-control" name="names" required autocomplete="off">
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold ">Phone Number</label>
+                                <input type="tel" class="form-control" name="phoneNumber" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Gender</label>
+                                <select class="form-control" name="gender" id="gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold ">Date Of Birth</label>
+                                <input type="date" class="form-control" name="dob" required>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold ">NRC Number</label>
+                                <input type="text" class="form-control" name="nrcNumber" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Verified<i class="icofont-dotted-down"></i></label>
+                                <select class="form-control" name="verifiedString" id="verifiedString">
+                                    <option value=true>True</option>
+                                    <option value=false>False</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Province<i class="icofont-dotted-down"></i></label>
+                                <select class="form-control" name="province" id="province" onchange="provinceChangeListener()">
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">District<i class="icofont-dotted-down"></i></label>
+                                <select class="form-control" name="district" id="district" onchange="districtChangeListener()">
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Membership Status<i class="icofont-dotted-down"></i></label>
+                                <select readonly class="form-control" name="membershipStatus" id="membershipStatus" onchange="membershipStatusChangeListener()">
+                                    <option value="Inactive">Member</option>
+                                    <option value="Not Applicable">Non-Member</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Cooperative Group<i class="icofont-dotted-down"></i></label>
+                                <select class="form-control" name="cooperativeGroup" id="cooperativeGroup">
+                                </select>
+                                <input class="visually-hidden" name="cooperativeGroupId" id="cooperativeGroupId" />
+                            </div>
+                            @*<div class="col-md-12 p-1">5
+                                    <label class="font-weight-bold ">Role<i class="icofont-dotted-down"></i></label>
+                                    <select class="form-control" name="roleId" id="roleId">
+                                    </select>
+                                </div>*@
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4 mb-4">
+                        <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        UPDATE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var accountId;
+    var selectedLocation;
+    var membershipStatus;
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        await getData();
+        //displayMainBody();
+
+        var userName = getCookie("userName");
+        $('#modifiedBy').val(userName);
+    });
+
+    async function getData() {
+        await makeGetRequest(baseUrl + `getAllRoles`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#roleId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title,
+                    }));
+                }
+                getSelectValue("roleId", "Farmer");
+            }
+        });
+
+        $('#province').empty();
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#province').append($('<option>', {
+                        value: dataList.location,
+                        text: dataList.location +' - '+dataList.name,
+                    }));
+                }
+            }
+        });
+
+        await provinceChangeListener();
+
+
+        await getDataForUpdate()
+    }
+
+    async function membershipStatusChangeListener() {
+        var status = document.getElementById("membershipStatus").value;
+        if (status == "Not Applicable") {
+            $('#cooperativeGroup').empty();
+            $('#cooperativeGroupId').val = 0;
+        } else {
+            var sateliteValue = document.getElementById("district").value;
+            await makeGetRequest(baseUrl + `getCooperativesByLocation?location=${sateliteValue}&page=1`).then(async response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        $('#cooperativeGroup').append($('<option>', {
+                            value: dataList.description,
+                            text: dataList.description,
+                        }));
+                        $('input[name=cooperativeGroupId]').val(dataList.id);
+                    }
+                }
+            });
+        }
+    }
+
+    async function provinceChangeListener() {
+        $('#district').empty();
+
+        var provinceValue = document.getElementById("province").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#district').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.location + ' - ' + dataList.name
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+    }
+
+    // Function to handle district change event
+    async function districtChangeListener() {
+        $('#cooperativeGroup').empty();
+
+        var sateliteValue = document.getElementById("district").value;
+        await makeGetRequest(baseUrl + `getCooperativesByLocation?location=${sateliteValue}&page=1`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cooperativeGroup').append($('<option>', {
+                        value: dataList.description,
+                        text: dataList.description,
+                    }));
+                    $('input[name=cooperativeGroupId]').val(dataList.id);
+                }
+            }
+        });
+    }
+
+    async function getDataForUpdate() {
+        var userID = "@Model.Id";
+        $('input[name=id]').val(userID);
+        var farmerDistrict;
+        var status;
+        await makeGetRequest(baseUrl + `getFarmer?id=${userID}`).then(async response => {
+            if (response != null) {
+                if (!response.error) {
+                    var dataList = response.results;
+                    accountId = dataList.id;
+                    farmerDistrict = dataList.district;
+                    $('input[name=password]').prop("disabled", "disabled");
+                    $('input[name=names]').val(dataList.names);
+                    $('input[name=nrcNumber]').val(dataList.nrcNumber);
+                    $('input[name=phoneNumber]').val(dataList.phoneNumber);
+                    $('input[name=dob]').val(getDateValue(dataList.dob));
+                    getSelectValue("province", dataList.province);
+                    await provinceChangeListener();
+                    getSelectValue("district", dataList.district);
+                    getSelectValue("gender", dataList.gender);
+                    getSelectValue("verifiedString", dataList.verified);
+                    membershipStatus = dataList.membershipStatus;
+                    if (dataList.membershipStatus == "Not Applicable") {
+                        getSelectValue("membershipStatus", "Not Applicable");
+                        await membershipStatusChangeListener();
+                    } else {
+                        getSelectValue("membershipStatus", "Inactive");
+                        await membershipStatusChangeListener();
+                    }
+                    getSelectValue("cooperativeGroup", dataList.cooperativeGroup);
+                }
+            }
+        });
+    }
+
+    async function updateFarmer() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        formData.verifies = false;
+        formData.membershipStatus = membershipStatus;
+
+        await makePostRequest(formData, baseUrl + "updateFarmer").then(async response => {
+            console.log(response);
+            if (response.error) {
+                //alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                //alertify.success("Farmer Details Updated");
+                window.location.href = "/Views/Farmers/Index";
+            }
+        });
+        $("#btnSpinner").addClass('d-none');
+    }
+</script>

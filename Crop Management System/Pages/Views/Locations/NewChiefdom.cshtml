@@ -1,0 +1,206 @@
+﻿@page "{budgetRequestId:int?}"
+@model NewChiefdomModel
+@{
+    ViewData["Title"] = "Chiefdom Form";
+}
+
+<div class="main-content flex-grow-1">
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active">
+                <a href="@Url.Page("/Views/Locations/Home")" class="ml-1 mr-1">Chiefdoms</a> /
+                <span class="">@(Model.updateData ? "Update" : "Create") Chiefdom</span>
+            </li>
+        </ol>
+
+        <div class="">
+            <h4 class="">@(Model.updateData ? "Update" : "Create") Chiefdom</h4>
+        </div>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <input type="hidden" name="createdBy" value="" id="createdBy">
+        <input type="hidden" name="modifyBy" value="" id="modifyBy">
+        <div class="row g-2">
+            <div class="row g-2">
+                <div class="col-sm-12 col-md-6">
+                    <div class="card mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Location Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                    <select class="form-control " name="province" id="province" onchange="provinceChangeListener()" required>
+                                    </select>
+                                    <label for="province">Province</label>
+                                </div>
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                    <select class="form-control " name="district" id="district" required>
+                                    </select>
+                                    <label for="district">District</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="card mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Chiefdom Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <input type="text" class="form-control" name="location" id="location" placeholder="Chiefdom Code" required />
+                                    <label for="location">Code</label>
+                                </div>
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <input type="text" class="form-control" name="name" id="name" placeholder="Chiefdom Name" required />
+                                    <label for="name">Name</label>
+                                </div>
+
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <select disabled class="form-control " name="type" id="type">
+                                        <option value="S" selected>Chiefdom</option>
+                                    </select>
+                                    <label for="type">Type</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
+            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
+        </button>
+    </form>
+</div>
+
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        @if (@Model.updateData)
+        {
+            @Html.Raw("await getProvinceData();");
+            @Html.Raw("await getUserDataForUpdate();");
+            @Html.Raw("$('#modifyBy').val(userName);");
+        }
+        else {
+            @Html.Raw("await getProvinceData();");
+            @Html.Raw("$('#createdBy').val(userName);");
+        }
+    });
+
+
+    async function getProvinceData() {
+        $('#province').empty();
+        $("#provinceSpinner").removeClass('d-none');
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#province').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+
+                await provinceChangeListener();
+                $("#provinceSpinner").addClass('d-none');
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#district').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("province").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#district').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                });
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function createChiefdom(formData) {
+        $("#btnIcon").removeClass('d-none');
+        const response = await makePostRequest(formData, baseUrl + "createChiefdomWeb");
+        if (response.error) {
+            console.log(response.errorMessage);
+        } else {
+            window.location.href = '/Views/Locations/Home';
+        }
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function updateChiefdom(formData) {
+
+        $("#btnSpinner").removeClass('d-none');
+        const response = await makePostRequest(formData, baseUrl + "updateChiefdom");
+        if (response.error) {
+            console.log(response.errorMessage);
+        } else {
+            window.location.href = '/Views/Locations/Home';
+        }
+        $("#btnSpinner").addClass('d-none');
+    }
+
+    async function getChiefdomById() {
+        $("#pageSpinner").removeClass('d-none');
+        var id = "@Model.id";
+        const response = await makeGetRequest(baseUrl + "getChiefdom/?id=" + id);
+        if (response != null) {
+            if (!response.error) {
+                var dataList = response.results;
+                $('input[name=location]').val(dataList.location);
+                $('input[name=name]').val(dataList.name);
+                getSelectValue("province", dataList.province);
+                getSelectValue("district", dataList.district);
+            }
+        }
+        $("#pageSpinner").addClass('d-none');
+    }
+
+
+    // Function to submit form data
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        $("#btnIcon").addClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        formData.verifies = false;
+
+        var formArray = [formData];
+        var formArrayObject = {
+            results: formArray
+        }
+
+        if (@Model.updateData.ToString().ToLower()) {
+            await updateChiefdom(formArrayObject);
+        } else {
+            await createChiefdom(formArrayObject);
+        }
+    }
+
+</script>
