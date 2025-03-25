@@ -1,0 +1,683 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Budgets.BudgetRequestAdjustmentModel
+@{
+    ViewData["Title"] = "Budget Requests Adjustment List";
+}
+
+<div class="main-content">
+    <div class="my-4 text-end">
+        <ol class="list-unstyled">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Budget Requests Adjustment List</li>
+        </ol>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE
+        </button>
+    </div>
+
+    @*<div class="col-12 mb-4">
+    <div class="card">
+    <div class="card-header">
+    <div class="d-flex align-items-center justify-content-between">
+    <h5 class="card-title m-0 me-2">Budget Requests Statistics</h5>
+    </div>
+    </div>
+    <div class="card-body">
+    <div class="row g-3">
+    <div class="col">
+    <div class="d-flex align-items-center" onclick="setFilterAndFetch(null)" style="cursor: pointer;">
+    <div class="avatar">
+    <div class="avatar-initial bg-primary rounded shadow">
+    <i class="mdi mdi-cash-multiple mdi-24px"></i>
+    </div>
+    </div>
+    <div class="ms-3">
+    <div class="small mb-1">Total</div>
+    <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+    <h5 class="mb-0" id="total"></h5>
+    </div>
+    </div>
+    </div>
+    <div class="col">
+    <div class="d-flex align-items-center" onclick="setFilterAndFetch('Partially Approved')" style="cursor: pointer;">
+    <div class="avatar">
+    <div class="avatar-initial bg-warning rounded shadow">
+    <i class="mdi mdi-cash-sync mdi-24px"></i>
+    </div>
+    </div>
+    <div class="ms-3">
+    <div class="small mb-1">Partially&nbsp;Approved&nbsp;</div>
+    <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+    <h5 class="mb-0" id="partiallyApproved"></h5>
+    </div>
+    </div>
+    </div>
+    <div class="col">
+    <div class="d-flex align-items-center" onclick="setFilterAndFetch('Approved')" style="cursor: pointer;">
+    <div class="avatar">
+    <div class="avatar-initial bg-success rounded shadow">
+    <i class="mdi mdi-cash-check mdi-24px"></i>
+    </div>
+    </div>
+    <div class="ms-3">
+    <div class="small mb-1">Approved</div>
+    <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+    <h5 class="mb-0" id="approved"></h5>
+    </div>
+    </div>
+    </div>
+    <div class="col">
+    <div class="d-flex align-items-center" onclick="setFilterAndFetch('Declined')" style="cursor: pointer;">
+    <div class="avatar">
+    <div class="avatar-initial bg-danger rounded shadow">
+    <i class="mdi mdi-cash-remove mdi-24px"></i>
+    </div>
+    </div>
+    <div class="ms-3">
+    <div class="small mb-1">Declined</div>
+    <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+    <h5 class="mb-0" id="declined"></h5>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    *@
+    <div class="col-12 mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i></label>
+                    <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- database table -->
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            <div class="table-responsive" style="width: 100%; overflow-x: auto;">
+                <table class="table" id="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="white-space: nowrap;">RefNo</th>
+                            <th style="text-align: center; white-space: nowrap;">BudgetCode</th>
+                            <th style="text-align: center; white-space: nowrap;">Crop</th>
+                            <th style="text-align: center; white-space: nowrap;">Chiefdom</th>
+                            <th style="text-align: center; white-space: nowrap;">Price</th>
+                            <th style="text-align: center; white-space: nowrap;">CreatedBy</th>
+                            <th style="text-align: center; white-space: nowrap;">CreatedOn</th>
+                            <th style="width: 120px; position: sticky; right: 0;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable" class="table-border-bottom-0"></tbody>
+                </table>
+                <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+@* Budget Request Modal *@
+<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <input type="hidden" id="id" value="0" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Budget Request Adjustment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeBudgetModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" contenteditable="false">
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Reference Number</div>
+                            <div class="modal-value" id="referenceNumber"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Budget Code</div>
+                            <div class="modal-value" id="budgetRequestCode"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Code</div>
+                            <div class="modal-value" id="cropCode"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Name</div>
+                            <div class="modal-value" id="cropName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Province Name</div>
+                            <div class="modal-value" id="provinceName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">District Name</div>
+                            <div class="modal-value" id="districtName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Chiefdom</div>
+                            <div class="modal-value" id="chiefdomName"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Price Type</div>
+                            <div class="modal-value" id="priceType"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Description</div>
+                            <div class="modal-value" id="description"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Initial Unit Price</div>
+                            <div class="modal-value" id="currentUnitPrice"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">New Unit Price</div>
+                            <div class="modal-value" id="newUnitPrice"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Created By</div>
+                            <div class="modal-value" id="createdBy"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Date Created</div>
+                            <div class="modal-value" id="createdOn"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Details</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+                        <div class="col-12">
+                            <table class="table" id="procurementTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="white-space: nowrap;">Unit Price</th>
+                                        <th style="white-space: nowrap;">Quantity Procured</th>
+                                        <th style="white-space: nowrap;">Quantity Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    <!-- Rows will be inserted dynamically here -->
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr id="totalRow">
+                                        <td><strong>Total:</strong></td>
+                                        <td id="totalQuantity">0</td>
+                                        <td id="balanceQuantity">0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var firstTimeLoad = true;
+    var userLocation = "";
+    
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userLocation = getCookie("userLocation");
+
+        if (!["Admin", "Accountant"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        $('.data-loader-spinner').removeClass('d-none');
+        
+        $('#table').DataTable();
+        $('.data-loader-spinner').addClass('d-none');
+    });
+    
+    async function setFilterAndFetch(status) {
+        $("#dataTableSpinner").removeClass('d-none');
+        filterByStatus = status;
+        filterByLocation = null;
+        await getAllBudgetRequests();
+        $("#dataTableSpinner").addClass('d-none');
+    }
+
+    function populateProcurementTable(response) {
+        let tableBody = document.querySelector("#procurementTable tbody");
+        let totalQuantityCell = document.getElementById("totalQuantity");
+        let balanceQuantityCell = document.getElementById("balanceQuantity");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let budgetRequestProcurmentModel = response.results['budgetRequestProcurementModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (budgetRequestProcurmentModel && budgetRequestProcurmentModel.length > 0) {
+            budgetRequestProcurmentModel.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                        <td>${item.unitPrice}</td>
+                        <td>${item.quantityProcured}</td>
+                        <td>-</td>
+                    `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="3">No data available</td></tr>`;
+        }
+
+        // Calculate balance
+        let balance = response.results['kilograms'] - totalQuantityProcured;
+
+        // Update the footer row
+        totalQuantityCell.textContent = totalQuantityProcured;
+        balanceQuantityCell.textContent = balance;
+    }
+
+    async function getAllBudgetRequestAdjustments() {
+        try {
+            var response = await makeGetRequest(baseUrl + `getAllBudgetRequestAdjustments?location=${userLocation}&page=1`);
+            
+            if (response != null) {
+                var results = response.results;
+                var tableBody = document.querySelector('#dataTable');
+                tableBody.innerHTML = "";
+                results.slice().reverse().forEach(result => {
+                    var tr = document.createElement('tr');
+
+                    var tdReferenceNumber = document.createElement('td');
+                    tdReferenceNumber.className = 'text-center mx-1';
+                    tdReferenceNumber.textContent = result.referenceNumber;
+                    
+                    var tdRequestCode = document.createElement('td');
+                    tdRequestCode.className = 'text-center mx-1';
+                    tdRequestCode.textContent = result.budgetRequestCode;
+
+                    var tdCropName = document.createElement('td');
+                    tdCropName.className = 'text-center mx-1';
+                    tdCropName.textContent = result.cropName;
+
+                    var tdNewUnitPrice = document.createElement('td');
+                    tdNewUnitPrice.className = 'text-center mx-1';
+                    tdNewUnitPrice.style.whiteSpace = "normal";
+                    tdNewUnitPrice.style.maxWidth = "140px";
+                    tdNewUnitPrice.textContent = result.newUnitPrice;
+
+                    var tdCreatedBy = document.createElement('td');
+                    tdCreatedBy.className = 'text-center mx-1';
+                    tdCreatedBy.style.whiteSpace = "normal";
+                    tdCreatedBy.textContent = result.createdBy;
+
+                    var tdCreatedOn = document.createElement('td');
+                    tdCreatedOn.className = 'text-center mx-1 text-nowrap';
+                    tdCreatedOn.textContent = getDateTimeValue(result.createdOn);
+
+                    // Create dropdown container
+                    var dropdown = document.createElement('div');
+                    dropdown.classList.add('dropdown');
+                    dropdown.classList.add('text-center');
+
+                    // Create dropdown toggle button
+                    var dropdownToggle = document.createElement('button');
+                    dropdownToggle.type = 'button';
+                    dropdownToggle.classList.add('btn', 'p-0', 'dropdown-toggle', 'hide-arrow');
+                    dropdownToggle.setAttribute('data-bs-toggle', 'dropdown');
+                    dropdownToggle.innerHTML = '<i class="mdi mdi-dots-vertical"></i>';
+
+                    // Create dropdown menu
+                    var dropdownMenu = document.createElement('div');
+                    dropdownMenu.classList.add('dropdown-menu');
+
+                    // Create table cell for actions
+                    var tdActions = document.createElement('td');
+                    tdActions.style.width = "120px";
+                    tdActions.style.position = "sticky";
+                    tdActions.style.right = "0";
+                    tdActions.style.backgroundColor = "#fff";
+
+                    // Append elements to dropdown
+                    dropdown.appendChild(dropdownToggle);
+                    dropdown.appendChild(dropdownMenu);
+
+                    // Append dropdown to tdActions
+                    tdActions.appendChild(dropdown);
+
+                    var viewLink = createDropdownItem('View', 'javascript:void(0);', 'mdi-eye-outline');
+                    var printLink = createDropdownItem('Print', 'javascript:void(0);', 'mdi-eye-outline');
+                    
+                    printLink.addEventListener('click', function () {
+                        //window.location.href = `/Views/Budgets/BudgetRequestAdjustment/${result.id}`
+                    });
+                    
+                    viewLink.addEventListener('click', function () {
+                        $('#id').val(result.id);
+                        $('#budgetRequestCode').html(result.requestCode);
+                        $('#referenceNumber').html(result.requestDescription);
+                        $('#cropCode').html(result.cropCode);
+                        $('#cropName').html(result.cropName);
+                        $('#provinceName').html(result.provinceName);
+                        $('#provinceCode').html(result.provinceCode);
+                        $('#districtName').html(result.districtName);
+                        $('#districtCode').html(result.districtCode);
+                        $('#chiefdomName').html(result.chiefdomName);
+                        $('#chiefdomCode').html(result.chiefdomCode);
+                        $('#priceType').html(result.priceType);
+                        $('#curremtUnitPrice').html(converToMoneyFormat(currentUnitPrice));
+                        $('#newUnitPrice').html(converToMoneyFormat(newUnitPrice));
+                        $('#description').html(result.description);
+                        $('#createdBy').html(result.createdBy);
+                        $('#createdOn').html(getDateTimeValue(result.createdOn));
+                        populateProcurementTable(result.budgetRequestProcurementModel);
+
+                        var modalFooter = $('.modal-footer');
+                        modalFooter.empty();
+
+                        var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>');
+                        modalFooter.append(printButton);
+ 
+                        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
+                        modalFooter.append(closeButton); 
+
+                        $('#budgetModal').modal('show');
+
+                    });
+
+                    dropdownMenu.appendChild(viewLink);
+                    dropdownMenu.appendChild(adjustLink);
+                    
+                    dropdown.appendChild(dropdownToggle);
+                    dropdown.appendChild(dropdownMenu);
+
+                    tdActions.appendChild(dropdown);
+                    
+                    // Function to create dropdown item
+                    function createDropdownItem(label, href, iconClass) {
+                        var link = document.createElement('a');
+                        link.classList.add('dropdown-item');
+                        link.href = href;
+                        link.innerHTML = `<i class="mdi ${iconClass} me-1"></i> ${label}`;
+                        return link;
+                    }
+
+                    tr.appendChild(tdReferenceNumber);
+                    tr.appendChild(tdRequestCode);
+                    tr.appendChild(tdCropName);
+                    tr.appendChild(tdNewUnitPrice);
+                    tr.appendChild(tdCreatedBy);
+                    tr.appendChild(tdCreatedOn);
+                    tr.appendChild(tdActions);
+                    tableBody.appendChild(tr);
+
+                });
+            }
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+
+    
+    async function generateReport() {
+        var id = $('#id').val();
+
+        await makeGetRequest(baseUrl + `getBudgetRequestById?id=${id}`).then(response => {
+            if (response != null) {
+                console.log('Response:');
+                console.log(response);
+                window.localStorage.setItem('report-data', JSON.stringify(response.results));
+                document.getElementById("reportPageFrame").src = "/templates/generate-budget-report.html";
+                
+                var modalFooter = $('.modal-footer');
+                modalFooter.empty();
+
+                // Add close button to modal footer
+                var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeReportPageModal();">Close</button>');
+                modalFooter.append(closeButton);
+
+                var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="">Download PDF</button>');
+                modalFooter.append(printButton);
+
+                $('#reportPageModal').modal('show');
+                $('#budgetModal').modal('hide');
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        $('#dataTable').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#sateliteId').empty();
+        $('#dataTable').empty();
+        $("#sateliteSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#sateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListener();
+            }
+        });
+        $("#sateliteSpinner").addClass('d-none');
+    }
+
+    async function sateliteChangeListener() {
+        $("#dataTableSpinner").removeClass('d-none');
+        $('#dataTable').empty();
+        var sateliteElement = document.getElementById("sateliteId");
+        var selectedSatelite = sateliteElement.options[sateliteElement.selectedIndex];
+        var selectedValue = selectedSatelite.value;
+        if (!firstTimeLoad) {
+            filterByLocation = selectedValue;
+            filterByStatus = null;
+        } else {
+            firstTimeLoad = false;
+        }
+        await getAllBudgetRequests();
+        $("#dataTableSpinner").addClass('d-none');
+    }
+
+    async function getProvinceDataReport() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportProvinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListenerReport();
+            }
+        });
+    }
+
+    async function provinceChangeListenerReport() {
+        $('#reportDistrictId').empty();
+        $("#districtSpinnerReport").removeClass('d-none');
+
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportDistrictId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListenerReport();
+            }
+        });
+        $("#districtSpinnerReport").addClass('d-none');
+    }
+
+    async function districtChangeListenerReport() {
+        $('#reportSateliteId').empty();
+        $("#sateliteSpinnerReport").removeClass('d-none');
+
+        var districtValue = document.getElementById("reportDistrictId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportSateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListenerReport();
+            }
+        });
+        $("#sateliteSpinnerReport").addClass('d-none');
+    }
+
+    async function sateliteChangeListenerReport() {
+        var sateliteElement = document.getElementById("reportSateliteId");
+    }
+
+    function edit() {
+        var id = $('#id').val();
+        window.location.href = `/Views/Budgets/BudgetRequest/${id}`;
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Budgets/BudgetRequest';
+    }
+
+    function closeReportPageModal() {
+        $("#reportPageModal").modal("hide");
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
+    }
+
+    function closeReportModal() {
+        $("#reportModal").modal("hide");
+    }
+
+    async function showReportModal() {
+        await getProvinceDataReport();
+        $("#reportModal").modal("show");
+    }
+
+    async function redirectToDownloadExcel() {
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        var districtValue = document.getElementById("reportDistrictId").value;
+        var sateliteValue = document.getElementById("reportSateliteId").value;
+        var FilterBy = document.getElementById("FilterBy").value;
+
+        var requestUrl = `getBudgetsExcel?location=all&filterBy=${FilterBy}`;
+
+        if (FilterBy == "P") {
+            requestUrl = `getBudgetsExcel?location=${provinceValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "D") {
+            requestUrl = `getBudgetsExcel?location=${districtValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "S") {
+            requestUrl = `getBudgetsExcel?location=${sateliteValue}&filterBy=${FilterBy}`
+        }
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'BudgetRequests.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    async function redirectToDownloadVarianceExcel() {
+        var requestUrl = `getBudgetsVarianceExcel?location=all&filterBy=${FilterBy}`;
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'VarianceBudgetRequests.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    function reconcileBudget(refNo) {
+        window.location.href = `/Views/Budgets/BudgetRequestsReconciliation?Id=${refNo}`;
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Budgets/';
+    }
+
+</script>

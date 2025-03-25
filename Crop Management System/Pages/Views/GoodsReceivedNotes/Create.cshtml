@@ -45,12 +45,12 @@
                                 <label for="budgetReq">Budget Request Number</label>
                             </div>
 
-                            <div class="form-floating form-floating-outline mb-4">
+                            <div class="hidden">
                                 <input type="text" class="form-control warehouseCode" name="warehouseCode" id="warehouseCode" placeholder="Warehouse Code" />
                                 <label for="warehouseCode">Warehouse Code</label>
                             </div>
 
-                            <div class="form-floating form-floating-outline mb-4">
+                            <div class="hidden">
                                 <input type="text" class="form-control warehouseName" name="warehouseName" id="warehouseName" placeholder="Warehouse Name" />
                                 <label for="warehouseName">Warehouse Name</label>
                             </div>
@@ -369,6 +369,8 @@
 
 
     async function createGoodsReceivedNote(formData) {
+        formData.warehouseCode = "";
+        formData.warehouseName = "";
         await makePostRequest(formData, baseUrl + "createGoodsReceivedNote").then(async response => {
             console.log(response);
             if (response.error) {
@@ -669,8 +671,6 @@
         // Check required fields
         const requiredFields = [
             { field: loNo, name: 'Loading Order Number' },
-            { field: warehouseCode, name: 'Warehouse Code' },
-            { field: warehouseName, name: 'Warehouse Name' },
             { field: fromLoc, name: 'From Location Code' },
             { field: fromLocName, name: 'From Location Name' },
             { field: toLoc, name: 'To Location Code' },

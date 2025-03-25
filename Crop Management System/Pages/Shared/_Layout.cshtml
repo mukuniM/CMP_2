@@ -265,7 +265,7 @@
 <body>
     <div class="navbar">
         <!-- Top Navbar -->
-        <nav style="background-color: #F8F9FA; padding-left: 40px; padding-right: 40px; padding-top:20px; padding-bottom:20px" class="navbar fixed-top navbar-expand-lg navbar-light">
+        <nav style="background-color: #F8F9FA; padding-left: 40px; padding-right: 40px; padding-top:20px; padding-bottom:20px" class="navbar fixed-top navbar-expand-lg navbar-light;z-index: 1050">
             <a href="index.html" class="app-brand-link">
                 <span class="app-brand-logo demo me-1">
                     <span style="color: var(--bs-primary)">
@@ -558,7 +558,7 @@
 </body>
 </html>
 
-<script>
+<script defer>
 
     //log out
     function logOut() {
@@ -574,7 +574,7 @@
         // Retrieve the cookie value
         var permissions = localStorage.getItem("permissions");
 
-        console.log(permissions); // Log the retrieved cookie string
+        //console.log(permissions); // Log the retrieved cookie string
 
         if (permissions) {
             // Parse the string back into an array of objects
@@ -582,7 +582,7 @@
 
             // Check if any object in the array has the name matching the provided permission
             const check = permissionsArray.some(perm => perm.name === permission);
-            console.log(check);
+            //console.log(check);
             return check;
         }
 

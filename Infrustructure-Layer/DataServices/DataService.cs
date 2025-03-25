@@ -3,8 +3,10 @@ using Crop_Management_System.Services;
 using Domain_Layer.Models;
 using Hangfire;
 using Infrustructure_Layer.Services;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -70,6 +72,17 @@ namespace Infrustructure_Layer.DataAccess
                                                  connectionStringName,
                                                  true);
             return output.FirstOrDefault();
+        }
+
+        public async Task<List<PermissionsModel>> PermissionsGet(int Id)
+        {
+            List<PermissionsModel> output = new List<PermissionsModel>();
+            output = await _db.LoadDataAsync<PermissionsModel, dynamic>(_sp.PermissionsGet,
+                                                 new
+                                                 { Id = Id },
+                                                 connectionStringName,
+                                                 true);
+            return output;
         }
 
         public async Task<List<RolesModel>> RolesGetAll()
@@ -177,6 +190,21 @@ namespace Infrustructure_Layer.DataAccess
                                             },
                                             connectionStringName,
                                             true);
+        }
+
+        public async Task<List<DeviceSettings>> DeviceSettingsGet()
+        {
+            List<DeviceSettings> output = new List<DeviceSettings>();
+            output = await _db.LoadDataAsync<DeviceSettings, dynamic>(_sp.DeviceSettingsGet,
+                                                 new
+                                                 {
+
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+
+
+            return output;
         }
 
         public async Task<DevicesModel> DevicesGet(int Id)
@@ -598,11 +626,14 @@ namespace Infrustructure_Layer.DataAccess
             {
                 var status = await AccountStatusGet(data.AccountStatusId);
                 var role = await RolesGet(data.RoleId);
+                var permissions = await PermissionsGet(data.RoleId);
 
                 if (status != null)
                     data.AccountStatus = status;
                 if (role != null)
                     data.RolesModel = role;
+                if (permissions != null)
+                    data.PermissionsModel = permissions;
             }
 
             return output.FirstOrDefault();
@@ -627,6 +658,7 @@ namespace Infrustructure_Layer.DataAccess
                 var status = await AccountStatusGet(data.AccountStatusId);
                 var role = await RolesGet(data.RoleId);
                 var agiModel = await SelectApprovalGroupItemByUserId(data.Id);
+                var permissions = await PermissionsGet(data.RoleId);
 
                 if (agiModel != null)
                 {
@@ -634,16 +666,19 @@ namespace Infrustructure_Layer.DataAccess
                     data.ApprovalGroup = agmModel.Id;
                     data.ApprovalGroupName = agmModel.Description;
                 }
-                if (status != null)
-                    data.AccountStatus = status;
-                if (role != null)
-                    data.RolesModel = role;
+
                 if (staff != null)
                 {
                     data.Province = staff.Province;
                     data.District = staff.District;
                 }
 
+                if (status != null)
+                    data.AccountStatus = status;
+                if (role != null)
+                    data.RolesModel = role;
+                if (permissions != null)
+                    data.PermissionsModel = permissions;
             }
 
             return output.FirstOrDefault();
@@ -662,11 +697,13 @@ namespace Infrustructure_Layer.DataAccess
             {
                 var status = await AccountStatusGet(data.AccountStatusId);
                 var role = await RolesGet(data.RoleId);
-
+                var permissions = await PermissionsGet(data.RoleId);
                 if (status != null)
                     data.AccountStatus = status;
                 if (role != null)
                     data.RolesModel = role;
+                if (permissions != null)
+                    data.PermissionsModel = permissions;
             }
 
             return output.FirstOrDefault();
@@ -748,6 +785,18 @@ namespace Infrustructure_Layer.DataAccess
                 if (role != null)
                     data.RolesModel = role;
             }
+            return output;
+        }
+
+        public async Task<List<UsersModel>> CashiersGetByLocation(string location)
+        {
+            List<UsersModel> output = new List<UsersModel>();
+            output = await _db.LoadDataAsync<UsersModel, dynamic>(_sp.CashiersGetByLocation,
+                                                 new
+                                                 { location = location },
+                                                 connectionStringName,
+                                                 true);
+
             return output;
         }
 
@@ -1503,6 +1552,18 @@ namespace Infrustructure_Layer.DataAccess
                                                  },
                                                  connectionStringName,
                                                  true);
+
+            // Deserialize JSON expenses into List<BudgetRequestExpenseModel>
+            foreach (var model in output)
+            {
+                model.ExpenseModel = null;
+                if (!string.IsNullOrEmpty(model.ExpenseModelJson))
+                {
+                    model.ExpenseModel = JsonConvert.DeserializeObject<List<BRNExpenseModel>>(
+                        model.ExpenseModelJson);
+                }
+            }
+
             return output;
         }
 
@@ -1534,110 +1595,111 @@ namespace Infrustructure_Layer.DataAccess
 
         public async Task<int> BRNCreate(BRNModel model)
         {
-            int output = 0;
-            var farmerID = await FarmersGetFromNrc(model.FarmerId);
-            var prcn = await BRNGet(model.DocNo);
-            var locationData = await NetLocationGet(model.Chiefdom);
-            if (farmerID == null)
-            {
-                /*await _db.SaveDataAsync(_sp.FarmerCreate,
-                                             new
-                                             {
-                                                 NRCNumber = model.sVendorID,
-                                                 Names = model.sVendorName,
-                                                 Province = locationData.PROVINCE,
-                                                 District = locationData.DISTRICT,
-                                                 Verified = false,
-                                                 CreatedBy = "CROP",
-                                                 DOB = DateTime.Now,
-                                                 PhoneNumber = "260977101010",
-                                                 Gender = "Male",
-                                                 PaymentMode = "Cash",
-                                                 BankName = "",
-                                                 BranchName = "",
-                                                 BranchCode = "",
-                                                 AccountName = "",
-                                                 AccountNumber = "",
-                                                 ModifyBy = "CROP",
-                                                 ModifyOn = DateTime.Now
-                                             },
-                                             connectionStringName,
-                                             true);*/
-            }
+            using var connection = new SqlConnection("Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False");
+            await connection.OpenAsync();
+            using var transaction = connection.BeginTransaction();
 
-            farmerID = await FarmersGetFromNrc(model.FarmerId);
+            try
+            {
+                await LogActivity(connection, "BRNCreate Start", "Process started for DocNo: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
 
-            if (prcn == null)
-            {
-                if (farmerID != null && locationData != null)
+                var farmerID = await FarmersGetFromNrc(model.FarmerId);
+                if (farmerID == null)
                 {
-                    output = await _db.SaveDataAsync(_sp.BRNCreate,
-                                                 new
-                                                 {
-                                                     DocNo = model.DocNo,
-                                                     BudgetReq = model.BudgetReq,
-                                                     EntryDate = model.EntryDate,
-                                                     FarmerId = model.FarmerId,
-                                                     FarmerName = model.FarmerName,
-                                                     FarmerPhone = model.FarmerPhone,
-                                                     Province = model.Province,
-                                                     District = model.District,
-                                                     Chiefdom = model.Chiefdom,
-                                                     ProvinceCode = model.ProvinceCode,
-                                                     DistrictCode = model.DistrictCode,
-                                                     ChiefdomCode = model.ChiefdomCode,
-                                                     Satelite = model.Satelite,
-                                                     Coordinates = model.Coordinates,
-                                                     BulkingPoint = model.BulkingPoint,
-                                                     ItemNo = model.ItemNo,
-                                                     ItemDescription = model.ItemDescription,
-                                                     ItemUnit = model.ItemUnit,
-                                                     QuantityBags = model.QuantityBags,
-                                                     QuantityWeight = model.QuantityWeight,
-                                                     ItemUnitCost = model.ItemUnitCost,
-                                                     DSACost1 = model.DSACost1,
-                                                     DSACost1Description = model.DSACost1Description,
-                                                     DSACost2 = model.DSACost2,
-                                                     DSACost2Description = model.DSACost2Description,
-                                                     DSACost3 = model.DSACost3,
-                                                     DSACost3Description = model.DSACost3Description,
-                                                     DSACost4 = model.DSACost4,
-                                                     DSACost4Description = model.DSACost4Description,
-                                                     DSACost5 = model.DSACost5,
-                                                     DSACost5Description = model.DSACost5Description,
-                                                     Total = model.Total,
-                                                     Validated = model.Validated,
-                                                     ValidatedBy = model.ValidatedBy,
-                                                     ValidatedOn = model.ValidatedOn,
-                                                     ModifiedBy = model.ModifiedBy,
-                                                     ModifiedOn = model.ModifiedOn,
-                                                     CreatedBy = model.CreatedBy,
-                                                     CreatedOn = model.CreatedOn,
-                                                     Status = model.Status
-                                                 },
-                                                 connectionStringName,
-                                                 true);
-                    return output;
+                    await LogActivity(connection, "Error", "Farmer NRC does not exist: " + model.FarmerId, "BRNCreate", model.CreatedBy, model.DocNo);
+                    throw new ArgumentException("Farmer NRC does not exist.");
                 }
-                else
+
+                var prcn = await BRNGet(model.DocNo);
+                if (prcn != null)
                 {
-                    string error = "ERROR: ";
-                    if (farmerID == null)
-                    {
-                        error += "Farmer NRC does not exist\n";
-                    }
-                    else if (locationData == null)
-                    {
-                        error += "Location does not exist\n";
-                    }
-                    throw new ArgumentException(error);
+                    await LogActivity(connection, "BRN Exists", "BRN already exists for DocNo: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
+                    return 0;
                 }
+
+                var locationData = await NetLocationGet(model.Chiefdom);
+                if (locationData == null)
+                {
+                    await LogActivity(connection, "Error", "Location does not exist: " + model.Chiefdom, "BRNCreate", model.CreatedBy, model.DocNo);
+                    throw new ArgumentException("Location does not exist.");
+                }
+
+                await LogActivity(connection, "Saving BRN", "Saving BRN data for DocNo: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
+
+                int output = await _db.SaveDataAsync(_sp.BRNCreate, new
+                {
+                    model.DocNo,
+                    model.BudgetReq,
+                    model.EntryDate,
+                    model.FarmerId,
+                    model.FarmerName,
+                    model.FarmerPhone,
+                    model.Province,
+                    model.District,
+                    model.Chiefdom,
+                    model.ProvinceCode,
+                    model.DistrictCode,
+                    model.ChiefdomCode,
+                    model.Satelite,
+                    model.Coordinates,
+                    model.BulkingPoint,
+                    model.ItemNo,
+                    model.ItemDescription,
+                    model.ItemUnit,
+                    model.QuantityBags,
+                    model.QuantityWeight,
+                    model.ItemUnitCost,
+                    model.Total,
+                    model.Validated,
+                    model.ValidatedBy,
+                    model.ValidatedOn,
+                    model.ModifiedBy,
+                    model.ModifiedOn,
+                    model.CreatedBy,
+                    model.CreatedOn,
+                    model.DeletedOn,
+                    model.Status
+                }, connectionStringName, true);
+
+                await LogActivity(connection, "BRN Saved", "BRN saved successfully for DocNo: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
+
+                if (model.ExpenseModel?.Any() == true)
+                {
+                    foreach (var expense in model.ExpenseModel)
+                    {
+                        await LogActivity(connection, "Saving Expense", "Saving expense for BRN: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
+                        await _db.SaveDataAsync(_sp.BRNExpenseCreate, new
+                        {
+                            ReferenceId = output,
+                            expense.DSACost,
+                            expense.DSADescription,
+                            model.CreatedBy
+                        }, connectionStringName, true);
+                    }
+                }
+
+                transaction.Commit();
+                await LogActivity(connection, "BRNCreate Completed", "Process completed successfully for DocNo: " + model.DocNo, "BRNCreate", model.CreatedBy, model.DocNo);
+                return output;
             }
-            else
+            catch (Exception ex)
             {
-                return 0;
-                // throw new ArgumentException($"PRCN '{model.sTranNo}' already exists");
+                transaction.Rollback();
+                await LogActivity(connection, "Error", "Transaction failed: " + ex.Message, "BRNCreate", model.CreatedBy, model.DocNo);
+                throw new Exception("Transaction failed: " + ex.Message, ex);
             }
+        }
+
+        private async Task LogActivity(SqlConnection connection, string action, string description, string source, string user, string reference)
+        {
+            await _db.SaveDataAsync(_sp.LogActivityCreate, new
+            {
+                Action = action,
+                Description = description,
+                Source = source,
+                CreatedBy = user,
+                Reference = reference
+            }, connectionStringName, true);
         }
 
         /// <summary>
@@ -2454,6 +2516,18 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<netPurLocationModel>> NetWarehouseGet(string Code)
+        {
+            List<netPurLocationModel> output = new List<netPurLocationModel>();
+            output = await _db.LoadDataAsync<netPurLocationModel, dynamic>(_sp.NetWarehouseGet,
+                                                 new
+                                                 { DistrictCode = Code },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
+        }
+
         public async Task<List<netPurLocationModel>> NetLocationSiteGet(string SateliteCode)
         {
             List<netPurLocationModel> output = new List<netPurLocationModel>();
@@ -2600,6 +2674,47 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<int> NetWarehouseCreate(netPurLocationModel model)
+        {
+            int output = 0;
+            output = await _db.SaveDataAsync(_sp.NetWarehouseCreate,
+                                             new
+                                             {
+                                                 LOCATION = model.LOCATION,
+                                                 TYPE = "W",
+                                                 NAME = model.NAME,
+                                                 PROVINCE = model.PROVINCE,
+                                                 DISTRICT = model.DISTRICT,
+                                                 FSC = model.DISTRICT,
+                                                 CHIEFDOM = model.LOCATION,
+                                                 GITLOC = model.LOCATION + "GT"
+                                             },
+                                             connectionStringName,
+                                             true);
+            return output;
+        }
+
+        public async Task<int> NetWarehouseUpdate(netPurLocationModel model)
+        {
+            int output = 0;
+            output = await _db.SaveDataAsync(_sp.NetWarehouseUpdate,
+                                             new
+                                             {
+                                                 Id = model.Id,
+                                                 LOCATION = model.LOCATION,
+                                                 TYPE = "W",
+                                                 NAME = model.NAME,
+                                                 PROVINCE = model.PROVINCE,
+                                                 DISTRICT = model.DISTRICT,
+                                                 FSC = model.DISTRICT,
+                                                 CHIEFDOM = model.LOCATION,
+                                                 GITLOC = model.LOCATION + "GT"
+                                             },
+                                             connectionStringName,
+                                             true);
+            return output;
+        }
+
         public async Task<int> NetChiefdomCreate(netPurLocationModel model)
         {
             int output = 0;
@@ -2688,76 +2803,122 @@ namespace Infrustructure_Layer.DataAccess
 
         public async Task<int> CreateLoadingOrder(LOModel model)
         {
-            int output = 0;
-            BudgetRequestModel budgetModel = await SelectBudgetRequestByReferences(model.BudgetReq);
+            using var connection = new SqlConnection("Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False");
+            await connection.OpenAsync();
+            using var transaction = connection.BeginTransaction();
 
-            string BRPrefix = $"LO/{model.WarehouseCode}/";
-            var results = await _db.LoadDataAsync<string, dynamic>(_sp.LOGetLastDocNo,
-                             new { DocNo = BRPrefix }, connectionStringName, true);
-            string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}00000" : results.FirstOrDefault();
-            string[] parts = lastReferenceNumber.Split('/');
-            string numericPart = parts[2];
-            int numericValue = int.Parse(numericPart);
-            numericValue++;
-            string nextNumericPart = numericValue.ToString("D5");
-            string nextReferenceNumber = BRPrefix + nextNumericPart;
+            try
+            {
+                var loadingOrder = await LoadingOrderGetByDocNo(model.DocNo);
 
-            output = await _db.SaveDataAsync(_sp.LOCreatePortal,
-                                             new
-                                             {
-                                                 DocNo = nextReferenceNumber,
-                                                 EntryDate = DateTime.Now,
-                                                 BudgetReq = budgetModel.RequestCode,
-                                                 GRNRefNo = model.GRNRefNo,
-                                                 LORefNo = model.LORefNo,
-                                                 WarehouseCode = model.WarehouseCode,
-                                                 WarehouseName = model.WarehouseName,
-                                                 FromLoc = model.FromLoc,
-                                                 FromLocName = model.FromLocName,
-                                                 ToLoc = model.ToLoc,
-                                                 ToLocName = model.ToLocName,
-                                                 ItemNo = budgetModel.CropCode,
-                                                 ItemDesc = budgetModel.CropName,
-                                                 ItemUnit = model.ItemUnit,
-                                                 ItemUnitWeight = model.ItemUnitWeight,
-                                                 BagsLoaded = model.BagsLoaded,
-                                                 QtyLoaded = model.QtyLoaded,
-                                                 UnitPrice = budgetModel.UnitPrice,
-                                                 TransporterCode = model.TransporterCode,
-                                                 TransporterName = model.TransporterName,
-                                                 Driver = model.Driver,
-                                                 Id = model.Id,
-                                                 Vehicle = model.Vehicle,
-                                                 Notes = model.Notes,
-                                                 TransporterCost = budgetModel.TransportCost,
-                                                 DSACost1 = budgetModel.DSACost1,
-                                                 DSACost1Description = budgetModel.DSACost1Description,
-                                                 DSACost2 = budgetModel.DSACost2,
-                                                 DSACost2Description = budgetModel.DSACost2Description,
-                                                 DSACost3 = budgetModel.DSACost3,
-                                                 DSACost3Description = budgetModel.DSACost3Description,
-                                                 DSACost4 = budgetModel.DSACost4,
-                                                 DSACost4Description = budgetModel.DSACost4Description,
-                                                 DSACost5 = budgetModel.DSACost5,
-                                                 DSACost5Description = budgetModel.DSACost5Description,
-                                                 Printed = "Y",
-                                                 PaidBy = model.CreatedBy,
-                                                 CreatedBy = model.CreatedBy,
-                                                 CreatedOn = DateTime.Now,
-                                                 ModifiedBy = model.ModifiedBy,
-                                                 ModifiedOn = model.ModifiedOn
+                if (loadingOrder != null)
+                {
+                    return 0; // PRCN already exists
+                }
 
-                                             },
-                                             connectionStringName,
-                                             true);
-            return output;
+                int output = 0;
+                BudgetRequestModel budgetModel = await SelectBudgetRequestByReferences(model.BudgetReq);
+
+                string BRPrefix = $"LO/{model.WarehouseCode}/";
+                var results = await _db.LoadDataAsync<string, dynamic>(_sp.LOGetLastDocNo,
+                                 new { DocNo = BRPrefix }, connectionStringName, true);
+                string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}00000" : results.FirstOrDefault();
+                string[] parts = lastReferenceNumber.Split('/');
+                string numericPart = parts[2];
+                int numericValue = int.Parse(numericPart);
+                numericValue++;
+                string nextNumericPart = numericValue.ToString("D5");
+                string nextReferenceNumber = BRPrefix + nextNumericPart;
+
+                output = await _db.SaveDataAsync(_sp.LOCreatePortal,
+                                                 new
+                                                 {
+                                                     DocNo = nextReferenceNumber,
+                                                     EntryDate = DateTime.Now,
+                                                     BudgetReq = budgetModel.RequestCode,
+                                                     GRNRefNo = model.GRNRefNo,
+                                                     LORefNo = model.LORefNo,
+                                                     WarehouseCode = model.WarehouseCode,
+                                                     WarehouseName = model.WarehouseName,
+                                                     FromLoc = model.FromLoc,
+                                                     FromLocName = model.FromLocName,
+                                                     ToLoc = model.ToLoc,
+                                                     ToLocName = model.ToLocName,
+                                                     ItemNo = budgetModel.CropCode,
+                                                     ItemDesc = budgetModel.CropName,
+                                                     ItemUnit = model.ItemUnit,
+                                                     ItemUnitWeight = model.ItemUnitWeight,
+                                                     BagsLoaded = model.BagsLoaded,
+                                                     QtyLoaded = model.QtyLoaded,
+                                                     UnitPrice = budgetModel.UnitPrice,
+                                                     TransporterCode = model.TransporterCode,
+                                                     TransporterName = model.TransporterName,
+                                                     Driver = model.Driver,
+                                                     Id = model.Id,
+                                                     Vehicle = model.Vehicle,
+                                                     Notes = model.Notes,
+                                                     TransporterCost = budgetModel.TransportCost,
+                                                     DSACost1 = budgetModel.DSACost1,
+                                                     DSACost1Description = budgetModel.DSACost1Description,
+                                                     DSACost2 = budgetModel.DSACost2,
+                                                     DSACost2Description = budgetModel.DSACost2Description,
+                                                     DSACost3 = budgetModel.DSACost3,
+                                                     DSACost3Description = budgetModel.DSACost3Description,
+                                                     DSACost4 = budgetModel.DSACost4,
+                                                     DSACost4Description = budgetModel.DSACost4Description,
+                                                     DSACost5 = budgetModel.DSACost5,
+                                                     DSACost5Description = budgetModel.DSACost5Description,
+                                                     Printed = "Y",
+                                                     PaidBy = model.CreatedBy,
+                                                     CreatedBy = model.CreatedBy,
+                                                     CreatedOn = DateTime.Now,
+                                                     ModifiedBy = model.ModifiedBy,
+                                                     ModifiedOn = model.ModifiedOn
+
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+
+                if (model.ExpenseModel?.Any() == true)
+                {
+                    foreach (var expense in model.ExpenseModel)
+                    {
+                        await _db.SaveDataAsync(_sp.LOExpenseCreate, new
+                        {
+                            ReferenceId = output,
+                            expense.DSACost,
+                            expense.DSADescription,
+                            model.CreatedBy
+                        }, connectionStringName, true);
+                    }
+                }
+
+                transaction.Commit();
+                return output;
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                throw new Exception("Transaction failed: " + ex.Message, ex);
+            }
         }
-
 
         public async Task<int> LOCreate(LOModel model)
         {
-            int output = 0;
-            output = await _db.SaveDataAsync(_sp.LOCreate,
+            using var connection = new SqlConnection("Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False");
+            await connection.OpenAsync();
+            using var transaction = connection.BeginTransaction();
+
+            try
+            {
+                var loadingOrder = await LoadingOrderGetByDocNo(model.DocNo);
+
+                if (loadingOrder != null)
+                {
+                    return 0; // PRCN already exists
+                }
+
+                int output = await _db.SaveDataAsync(_sp.LOCreate,
                                              new
                                              {
                                                  DocNo = model.DocNo,
@@ -2794,12 +2955,35 @@ namespace Infrustructure_Layer.DataAccess
                                                  Printed = model.Printed,
                                                  PaidBy = model.PaidBy,
                                                  CreatedBy = model.CreatedBy,
-                                                 ModifiedBy = model.ModifiedBy
+                                                 ModifiedBy = model.ModifiedBy,
+                                                 DeletedOn = model.DeletedOn
 
                                              },
                                              connectionStringName,
                                              true);
-            return output;
+
+                if (model.ExpenseModel?.Any() == true)
+                {
+                    foreach (var expense in model.ExpenseModel)
+                    {
+                        await _db.SaveDataAsync(_sp.LOExpenseCreate, new
+                        {
+                            ReferenceId = output,
+                            expense.DSACost,
+                            expense.DSADescription,
+                            model.CreatedBy
+                        }, connectionStringName, true);
+                    }
+                }
+
+                transaction.Commit();
+                return output;
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                throw new Exception("Transaction failed: " + ex.Message, ex);
+            }
         }
 
         public async Task LOUpdate(LOModel model)
@@ -2875,8 +3059,19 @@ namespace Infrustructure_Layer.DataAccess
                                                 connectionStringName,
                                                 true);
 
+            // Deserialize JSON expenses into List<BudgetRequestExpenseModel>
+            foreach (var model in output)
+            {
+                if (!string.IsNullOrEmpty(model.ExpenseModelJson))
+                {
+                    model.ExpenseModel = JsonConvert.DeserializeObject<List<LOExpenseModel>>(
+                        model.ExpenseModelJson);
+                }
+            }
+
             return output;
         }
+
 
         public async Task<List<LOModel>> LOGetByLocationReport(string location, string filterBy)
         {
@@ -3961,131 +4156,256 @@ namespace Infrustructure_Layer.DataAccess
 
         public async Task<BudgetRequestModel> InsertBudgetRequest(BudgetRequestModel model)
         {
-            var workFlowId = model.WorkFlowMasterId > 0 ? model.WorkFlowMasterId : 1;
-            WorkFlowMasterModel workFlowMasterModel = await SelectWorkFlowMasterById(workFlowId);
-            WorkFlowItemModel workFlowItemModel = workFlowMasterModel.WorkFlowItems.FirstOrDefault();
-            ApprovalGroupMasterModel approvalGroupsMasterModel = workFlowItemModel.ApprovalGroupMaster;
-            int CurrentApproverGroup = approvalGroupsMasterModel.Id;
-            var provinceData = await NetLocationGet(model.ProvinceCode);
-            var districtData = await NetLocationGet(model.DistrictCode);
-            var sateliteData = await NetLocationGet(model.SateliteCode);
-
-            model.ProvinceName = provinceData.NAME;
-            model.DistrictName = districtData.NAME;
-            model.SateliteName = sateliteData.NAME;
-
-            var user = await UsersGet(model.UserId);
-            model.Username = user != null ? $"{user.FirstName} {user.LastName}" : SYSADMIN;
-
-            string BRPrefix = $"{model.DistrictName.ToUpper()[0]}/{model.SateliteName.ToUpper()[0]}/{model.CropName.ToUpper()[0]}/";
-            var results = await _db.LoadDataAsync<string, dynamic>(_sp.BudgetRequestGetLastRequestCode,
-                             new { BRPrefix }, connectionStringName, true);
-            string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}000" : results.FirstOrDefault();
-            string numericPart = lastReferenceNumber.Replace(BRPrefix, "");
-            int numericValue = int.Parse(numericPart);
-            numericValue++;
-            string nextNumericPart = numericValue.ToString("D3");
-            string nextReferenceNumber = BRPrefix + nextNumericPart;
-
-            model.ReferenceNumber = nextReferenceNumber;
-            model.RequestCode = nextReferenceNumber;
-
-            int brId = await _db.SaveDataAsync(_sp.BudgetRequestCreate,
-                                       new
-                                       {
-                                           model.ReferenceNumber,
-                                           model.RequestCode,
-                                           model.RequestDescription,
-                                           model.ProvinceCode,
-                                           model.ProvinceName,
-                                           model.DistrictCode,
-                                           model.DistrictName,
-                                           model.SateliteCode,
-                                           model.SateliteName,
-                                           model.LocationCode,
-                                           model.LocationName,
-                                           model.Transporter,
-                                           model.ConsumptionRate,
-                                           model.Fuel,
-                                           model.Distance,
-                                           model.TransportCost,
-                                           model.CropCode,
-                                           model.CropName,
-                                           model.Kilograms,
-                                           model.PriceType,
-                                           model.UnitPrice,
-                                           model.CropCost,
-                                           model.DSACost1,
-                                           model.DSACost2,
-                                           model.DSACost3,
-                                           model.DSACost4,
-                                           model.DSACost5,
-                                           model.DSACost1Description,
-                                           model.DSACost2Description,
-                                           model.DSACost3Description,
-                                           model.DSACost4Description,
-                                           model.DSACost5Description,
-                                           model.LineTotal,
-                                           model.LineVat,
-                                           model.Username,
-                                           model.WorkFlowMasterId,
-                                           model.UserId,
-                                           CurrentApproverGroup,
-                                           CreatedBy = model.Username,
-                                       }, connectionStringName, true);
-            if (brId > 0)
+            using (var connection = new SqlConnection("Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False"))
             {
-                await _db.SaveDataAsync(_sp.BudgetRequestApprovalCreate,
-                                         new
-                                         {
-                                             model.UserId,
-                                             model.WorkFlowMasterId,
-                                             WorkflowItemId = workFlowItemModel.Id,
-                                             WorkFlowStatus = "Awaiting Approval",
-                                             BudgetRequestId = brId,
-                                             ApprovalGroupId = CurrentApproverGroup,
-                                             ApproverName = string.Empty,
-                                             DeclinerName = string.Empty,
-                                             Reason = string.Empty,
-                                             workFlowItemModel.NextStepSuccess,
-                                             workFlowItemModel.NextStepFailure,
-                                             workFlowItemModel.CurrentStep,
-                                             CreatedBy = model.Username,
-                                         }, connectionStringName, true);
+                await connection.OpenAsync();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var workFlowId = model.WorkFlowMasterId > 0 ? model.WorkFlowMasterId : 1;
+                        WorkFlowMasterModel workFlowMasterModel = await SelectWorkFlowMasterById(workFlowId);
+                        WorkFlowItemModel workFlowItemModel = workFlowMasterModel.WorkFlowItems.FirstOrDefault();
+                        ApprovalGroupMasterModel approvalGroupsMasterModel = workFlowItemModel.ApprovalGroupMaster;
+                        int CurrentApproverGroup = approvalGroupsMasterModel.Id;
 
-                await _db.SaveDataAsync(_sp.TruckLoadCreate,
-                                       new
-                                       {
-                                           ReferenceNumber = model.ReferenceNumber,
-                                           RequestCode = model.RequestCode,
-                                           Description = model.RequestDescription,
-                                           ProvinceCode = model.ProvinceCode,
-                                           ProvinceName = model.ProvinceName,
-                                           DistrictCode = model.DistrictCode,
-                                           DistrictName = model.DistrictName,
-                                           SateliteCode = model.SateliteCode,
-                                           SateliteName = model.SateliteName,
-                                           LocationCode = model.LocationCode,
-                                           LocationName = model.LocationName,
-                                           ChiefdomCode = model.ChiefdomCode,
-                                           ChiefdomName = model.ChiefdomName,
-                                           FSCCode = model.FSCCode,
-                                           FSCName = model.FSCName,
-                                           Transporter = model.Transporter,
-                                           QtyBudget = model.Kilograms,
-                                           QtyPurchased = 0,
-                                           QtyLoaded = 0,
-                                           QtyBalance = 0,
-                                           QtyPurchasedBalance = model.Kilograms,
-                                           QtyLoadedBalance = model.Kilograms,
-                                           CreatedBy = model.Username,
-                                           Status = "Pending"
-                                       }, connectionStringName, true);
+                        var provinceData = await NetLocationGet(model.ProvinceCode);
+                        var districtData = await NetLocationGet(model.DistrictCode);
+                        var sateliteData = await NetLocationGet(model.SateliteCode);
+                        var warehouseData = await NetLocationGet(model.WarehouseCode);
+
+                        model.ProvinceName = provinceData.NAME;
+                        model.DistrictName = districtData.NAME;
+                        model.SateliteName = sateliteData.NAME;
+                        model.WarehouseName = warehouseData.NAME;
+
+                        var user = await UsersGet(model.UserId);
+                        model.Username = user != null ? $"{user.FirstName} {user.LastName}" : SYSADMIN;
+
+                        string BRPrefix = $"{model.DistrictName.ToUpper()[0]}/{model.SateliteName.ToUpper()[0]}/{model.CropName.ToUpper()[0]}/";
+                        var results = await _db.LoadDataAsync<string, dynamic>(_sp.BudgetRequestGetLastRequestCode,
+                                            new { BRPrefix }, connectionStringName, true);
+                        string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}000" : results.FirstOrDefault();
+                        string numericPart = lastReferenceNumber.Replace(BRPrefix, "");
+                        int numericValue = int.Parse(numericPart);
+                        numericValue++;
+                        string nextNumericPart = numericValue.ToString("D3");
+                        string nextReferenceNumber = BRPrefix + nextNumericPart;
+
+                        model.ReferenceNumber = nextReferenceNumber;
+                        model.RequestCode = nextReferenceNumber;
+
+                        // Insert Budget Request
+                        int brId = await _db.SaveDataAsync(_sp.BudgetRequestCreate,
+                                            new
+                                            {
+                                                model.ReferenceNumber,
+                                                model.RequestCode,
+                                                model.RequestDescription,
+                                                model.ProvinceCode,
+                                                model.ProvinceName,
+                                                model.DistrictCode,
+                                                model.DistrictName,
+                                                model.SateliteCode,
+                                                model.SateliteName,
+                                                model.WarehouseCode,
+                                                model.WarehouseName,
+                                                model.Transporter,
+                                                model.ConsumptionRate,
+                                                model.Fuel,
+                                                model.Distance,
+                                                model.TransportCost,
+                                                model.CropCode,
+                                                model.CropName,
+                                                model.Kilograms,
+                                                model.PriceType,
+                                                model.UnitPrice,
+                                                model.CropCost,
+                                                model.LineTotal,
+                                                model.LineVat,
+                                                model.Username,
+                                                model.WorkFlowMasterId,
+                                                model.UserId,
+                                                model.Cashier,
+                                                model.CashierName,
+                                                CurrentApproverGroup,
+                                                CreatedBy = model.Username,
+                                            }, connectionStringName, true);
+
+                        if (brId <= 0)
+                        {
+                            throw new Exception("Failed to insert Budget Request.");
+                        }
+
+                        // Insert Budget Request Approval
+                        await _db.SaveDataAsync(_sp.BudgetRequestApprovalCreate,
+                                            new
+                                            {
+                                                model.UserId,
+                                                model.WorkFlowMasterId,
+                                                WorkflowItemId = workFlowItemModel.Id,
+                                                WorkFlowStatus = "Awaiting Approval",
+                                                BudgetRequestId = brId,
+                                                ApprovalGroupId = CurrentApproverGroup,
+                                                ApproverName = string.Empty,
+                                                DeclinerName = string.Empty,
+                                                Reason = string.Empty,
+                                                workFlowItemModel.NextStepSuccess,
+                                                workFlowItemModel.NextStepFailure,
+                                                workFlowItemModel.CurrentStep,
+                                                CreatedBy = model.Username,
+                                            }, connectionStringName, true);
+
+                        // Insert Truck Load
+                        /*await _db.SaveDataAsync(_sp.TruckLoadCreate,
+                                            new
+                                            {
+                                                ReferenceNumber = model.ReferenceNumber,
+                                                RequestCode = model.RequestCode,
+                                                Description = model.RequestDescription,
+                                                ProvinceCode = model.ProvinceCode,
+                                                ProvinceName = model.ProvinceName,
+                                                DistrictCode = model.DistrictCode,
+                                                DistrictName = model.DistrictName,
+                                                SateliteCode = model.SateliteCode,
+                                                SateliteName = model.SateliteName,
+                                                LocationCode = model.LocationCode,
+                                                LocationName = model.LocationName,
+                                                ChiefdomCode = model.ChiefdomCode,
+                                                ChiefdomName = model.ChiefdomName,
+                                                FSCCode = model.FSCCode,
+                                                FSCName = model.FSCName,
+                                                Transporter = model.Transporter,
+                                                QtyBudget = model.Kilograms,
+                                                QtyPurchased = 0,
+                                                QtyLoaded = 0,
+                                                QtyBalance = 0,
+                                                QtyPurchasedBalance = model.Kilograms,
+                                                QtyLoadedBalance = model.Kilograms,
+                                                CreatedBy = model.Username,
+                                                Status = "Pending"
+                                            }, connectionStringName, true); */
+
+                        // Insert Budget Request Expenses
+                        if (model.BudgetRequestExpenseModel != null && model.BudgetRequestExpenseModel.Any())
+                        {
+                            foreach (var expense in model.BudgetRequestExpenseModel)
+                            {
+                                await _db.SaveDataAsync(_sp.BudgetRequestExpenseCreate,
+                                                new
+                                                {
+                                                    BudgetRequestId = brId,
+                                                    DSACost = expense.DSACost,
+                                                    DSADescription = expense.DSADescription,
+                                                    CreatedBy = model.Username
+                                                }, connectionStringName, true);
+                            }
+                        }
+
+                        // Commit transaction if everything succeeds
+                        transaction.Commit();
+
+                        return await SelectBudgetRequestById(brId);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback in case of failure
+                        transaction.Rollback();
+                        throw new Exception("Transaction failed: " + ex.Message);
+                    }
+                }
             }
-
-            return await SelectBudgetRequestById(brId);
-
         }
+
+        public async Task<BudgetRequestAdjustmentModel> SelectBudgetRequestAdjustmentById(int Id)
+        {
+            List<BudgetRequestAdjustmentModel> results = await _db.LoadDataAsync<BudgetRequestAdjustmentModel, dynamic>(_sp.BudgetRequestAdjustmentGet,
+                                    new { Id }, connectionStringName, true);
+
+            results.FirstOrDefault().BudgetRequestProcurementModel = await _db.LoadDataAsync<BudgetRequestProcurementModel, dynamic>(_sp.BudgetRequestAdjustmentItemGet,
+                                    new { Id }, connectionStringName, true);
+            return results.FirstOrDefault();
+        }
+
+        public async Task<BudgetRequestAdjustmentModel> InsertBudgetRequestAdjustment(BudgetRequestAdjustmentModel model)
+        {
+            using (var connection = new SqlConnection("Data Source=127.0.0.1,65371;Initial Catalog=CMS;User ID=michaelson;Password=archangel;Connect Timeout=30;Encrypt=False;TrustServerCertificate=False;ApplicationIntent=ReadWrite;MultiSubnetFailover=False"))
+            {
+                await connection.OpenAsync();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        string BRPrefix = $"{model.DistrictName.ToUpper()[0]}/{model.ChiefdomName.ToUpper()[0]}/{model.CropName.ToUpper()[0]}/ADJ/";
+                        var results = await _db.LoadDataAsync<string, dynamic>(_sp.BudgetRequestAdjustmentGetLastRequestCode,
+                                            new { BRPrefix }, connectionStringName, true);
+                        string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}000" : results.FirstOrDefault();
+                        string numericPart = lastReferenceNumber.Replace(BRPrefix, "");
+                        int numericValue = int.Parse(numericPart);
+                        numericValue++;
+                        string nextNumericPart = numericValue.ToString("D3");
+                        string nextReferenceNumber = BRPrefix + nextNumericPart;
+
+                        model.ReferenceNumber = nextReferenceNumber;
+
+                        // Insert Budget Request
+                        int brId = await _db.SaveDataAsync(_sp.BudgetRequestAdjustmentCreate,
+                                            new
+                                            {
+                                                model.ReferenceNumber,
+                                                model.BudgetRequestId,
+                                                model.BudgetRequestCode,
+                                                model.CropName,
+                                                model.CropCode,
+                                                model.CurrentUnitPrice,
+                                                model.NewUnitPrice,
+                                                model.ProvinceCode,
+                                                model.ProvinceName,
+                                                model.DistrictCode,
+                                                model.DistrictName,
+                                                model.ChiefdomCode,
+                                                model.ChiefdomName,
+                                                model.PriceType,
+                                                model.Description,
+                                                model.CreatedBy
+                                            }, connectionStringName, true);
+
+                        if (brId <= 0)
+                        {
+                            throw new Exception("Failed to insert Budget Request Adjustment.");
+                        }
+
+                        // Insert Budget Request Expenses
+                        if (model.BudgetRequestProcurementModel != null && model.BudgetRequestProcurementModel.Any())
+                        {
+                            foreach (var expense in model.BudgetRequestProcurementModel)
+                            {
+                                await _db.SaveDataAsync(_sp.BudgetRequestAdjustmentItemCreate,
+                                                new
+                                                {
+                                                    BudgetRequestAdjustmentId = brId,
+                                                    UnitPrice = expense.UnitPrice,
+                                                    QuantityProcured = expense.QuantityProcured,
+                                                    CreatedBy = model.CreatedBy
+                                                }, connectionStringName, true);
+                            }
+                        }
+
+                        // Commit transaction if everything succeeds
+                        transaction.Commit();
+
+                        return await SelectBudgetRequestAdjustmentById(brId);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback in case of failure
+                        transaction.Rollback();
+                        throw new Exception("Transaction failed: " + ex.Message);
+                    }
+                }
+            }
+        }
+
 
         public async Task<BudgetRequestModel> UpdateBudgetRequest(BudgetRequestModel model)
         {
@@ -4097,10 +4417,12 @@ namespace Infrustructure_Layer.DataAccess
             var provinceData = await NetLocationGet(model.ProvinceCode);
             var districtData = await NetLocationGet(model.DistrictCode);
             var sateliteData = await NetLocationGet(model.SateliteCode);
+            var warehouseData = await NetLocationGet(model.WarehouseCode);
 
             model.ProvinceName = provinceData.NAME;
             model.DistrictName = districtData.NAME;
             model.SateliteName = sateliteData.NAME;
+            model.WarehouseName = sateliteData.NAME;
 
             var user = await UsersGet(model.UserId);
             model.Username = user != null ? $"{user.FirstName} {user.LastName}" : SYSADMIN;
@@ -4118,8 +4440,8 @@ namespace Infrustructure_Layer.DataAccess
                                            model.DistrictName,
                                            model.SateliteCode,
                                            model.SateliteName,
-                                           model.LocationCode,
-                                           model.LocationName,
+                                           model.WarehouseCode,
+                                           model.WarehouseName,
                                            model.Transporter,
                                            model.ConsumptionRate,
                                            model.Fuel,
@@ -4146,6 +4468,8 @@ namespace Infrustructure_Layer.DataAccess
                                            model.Username,
                                            model.WorkFlowMasterId,
                                            model.UserId,
+                                           model.Cashier,
+                                           model.CashierName,
                                            CurrentApproverGroup,
                                            ModifiedBy = model.Username,
                                        }, connectionStringName, true);
@@ -4425,16 +4749,28 @@ namespace Infrustructure_Layer.DataAccess
             return results.FirstOrDefault();
         }
 
-        public async Task<List<BudgetRequestModel>> GetAllBudgetRequest(String location, int page = 1, int rowCount = 250)
+        public async Task<List<BudgetRequestModel>> GetAllBudgetRequest(String location, int page = 1, int rowCount = 250, int cashierId = 0)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.GetAllBudgetRequests,
                               new
                               {
                                   Location = location,
                                   Page = page,
-                                  rowCount = rowCount
+                                  rowCount = rowCount,
+                                  CashierId = cashierId
                               },
                               connectionStringName, true);
+
+            // Deserialize JSON expenses into List<BudgetRequestExpenseModel>
+            foreach (var budgetRequest in results)
+            {
+                if (!string.IsNullOrEmpty(budgetRequest.BudgetRequestExpenseModelJson))
+                {
+                    budgetRequest.BudgetRequestExpenseModel = JsonConvert.DeserializeObject<List<BudgetRequestExpenseModel>>(
+                        budgetRequest.BudgetRequestExpenseModelJson);
+                }
+            }
+
             return results;
         }
 
@@ -4497,6 +4833,16 @@ namespace Infrustructure_Layer.DataAccess
             var response = await AssignBudgetRequestChildElements(results);
             return response.FirstOrDefault();
         }
+
+        public async Task<BudgetRequestModel> SelectBudgetRequestToAdjust(int Id)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGet,
+                                    new { Id }, connectionStringName, true);
+            results.FirstOrDefault().BudgetRequestProcurementModel = await _db.LoadDataAsync<BudgetRequestProcurementModel, dynamic>(_sp.BudgetRequestProcurementGet,
+                                    new { Id }, connectionStringName, true);
+            return results.FirstOrDefault();
+        }
+
         public async Task<BudgetRequestModel> SelectBudgetRequestByReference(string ReferenceNumber)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGetByReference,

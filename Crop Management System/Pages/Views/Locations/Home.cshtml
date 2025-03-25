@@ -18,6 +18,9 @@
         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateChiefdomPage()">
             <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE CHIEFDOM
         </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateWarehousePage()">
+            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE WAREHOUSE
+        </button>
         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreateBulkingPage()">
             <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE BULKING POINT
         </button>
@@ -354,6 +357,10 @@
 
     function redirectToCreateChiefdomPage() {
         window.location.href = '/Views/Locations/NewChiefdom';
+    }
+
+    function redirectToCreateWarehousePage() {
+        window.location.href = '/Views/Locations/NewWarehouse';
     }
 
     function redirectToCreateBulkingPage() {

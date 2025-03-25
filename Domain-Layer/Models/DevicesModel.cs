@@ -30,4 +30,16 @@ namespace Domain_Layer.Models
         public netPurLocationModel netPurLocationModel { get; set; }
         public DeviceStatusModel DeviceStatusData { get; set; }
     }
+
+    public class DeviceSettings
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public int Active { get; set; }
+        public string CreatedBy { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public DateTime ModifiedOn { get; set; }
+        public int Status { get; set; }
+    }
 }

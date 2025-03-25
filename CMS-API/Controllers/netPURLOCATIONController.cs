@@ -317,6 +317,33 @@ namespace CMS_API.Controllers
         }
 
         [HttpPost]
+        [Route("updateWarehouseWeb")]
+        public async Task<ActionResult<netPurLocationModel>> updateWarehouse([FromBody] netPurLocationModel model)
+        {
+            int attempt = 1;
+
+            try
+            {
+                var output = await _db.NetWarehouseUpdate(model);
+                jsonResponseArray.Add(new ResponseModel
+                {
+                    error = false,
+                    results = output
+                });
+            }
+            catch (Exception e)
+            {
+                jsonResponseArray.Add(new ResponseModel
+                {
+                    error = true,
+                    errorMessage = e.Message
+                });
+
+            }
+            return _response.getResponse(jsonResponseArray, "");
+        }
+
+        [HttpPost]
         [Route("createChiefdomWeb")]
         public async Task<ActionResult<netPurLocationModel>> createChiefdom([FromBody] LocationRequestModel model)
         {
@@ -369,6 +396,59 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpPost]
+        [Route("createWarehouseWeb")]
+        public async Task<ActionResult<netPurLocationModel>> createWarehouse([FromBody] LocationRequestModel model)
+        {
+            int attempt = 1;
+
+            try
+            {
+                foreach (var modelData in model.Results)
+                {
+                    try
+                    {
+                        var modelRecord = await _db.NetLocationGet(modelData.LOCATION);
+                        if (modelRecord == null)
+                        {
+                            var output = await _db.NetWarehouseCreate(modelData);
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = false,
+                                results = output
+                            });
+
+                        }
+                        else
+                        {
+
+                            //var output = await _db.CooperativeUpdate(modelData);
+                            var output = "Exists";
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = false,
+                                results = output
+                            });
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        jsonResponseArray.Add(new ResponseModel
+                        {
+                            error = true,
+                            errorMessage = e.Message
+                        });
+
+                    }
+                }
+                return _response.getResponse(jsonResponseArray, "");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpGet]
         [Route("getSatelites")]
         public async Task<ActionResult<IEnumerable<netPurLocationModel>>> getSatelites(string disctrictCode)
@@ -377,6 +457,21 @@ namespace CMS_API.Controllers
             {
                 var output = await _db.NetSateliteGet(disctrictCode);
                 return _response.getResponse(output, "Satellite not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getWarehouses")]
+        public async Task<ActionResult<IEnumerable<netPurLocationModel>>> getWarehouse(string Code)
+        {
+            try
+            {
+                var output = await _db.NetWarehouseGet(Code);
+                return _response.getResponse(output, "Warehouse not found");
             }
             catch (Exception e)
             {

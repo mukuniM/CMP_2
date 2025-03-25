@@ -52,11 +52,27 @@ namespace Domain_Layer.Models
         public string PaidBy { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; } = DateTime.Now;
+        public DateTime DeletedOn { get; set; }
         public string ModifiedBy { get; set; }
         public string ModifiedOn { get; set; }
         public string Status { get; set; } = "Pending";
         public string GRNRefNo { get; set; }
         public string LORefNo { get; set; }
         public GRNModel GRN { get; set; }
+        public List<LOExpenseModel> ExpenseModel { get; set; }
+        public string ExpenseModelJson { get; set; }
+    }
+
+    public class LOExpenseModel
+    {
+        public int Id { get; set; }
+        public int ReferenceId { get; set; }
+        public string DSADescription { get; set; }
+        public float DSACost { get; set; }
+        public int Status { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public DateTime ModifiedOn { get; set; }
+        public string CreatedBy { get; set; }
+        public string ModifiedBy { get; set; }
     }
 }

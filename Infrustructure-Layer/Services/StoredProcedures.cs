@@ -39,6 +39,7 @@ namespace Infrustructure_Layer.Services
         public string RolesGetAll = baseValue + "RolesGetAll";
         public string RolesUsersGet = baseValue + "RolesUsersGet";
         public string RolesAdminGet = baseValue + "RolesAdminGet";
+        public string PermissionsGet = baseValue + "PermissionsGet";
 
         //Admins
         public string AdminsCreate = baseValue + "AdminsCreate";
@@ -54,6 +55,7 @@ namespace Infrustructure_Layer.Services
         public string DevicesUpdate = baseValue + "DevicesUpdate";
         public string DevicesDelete = baseValue + "DevicesDelete";
         public string DevicesGet = baseValue + "DevicesGet";
+        public string DeviceSettingsGet = baseValue + "DeviceSettingsGet";
         public string DevicesUpdatePrcn = baseValue + "DevicesUpdatePrcn";
         public string DevicesGetByLocation = baseValue + "DevicesGetByLocation";
         public string DeviceSync = baseValue + "DeviceSync";
@@ -84,6 +86,7 @@ namespace Infrustructure_Layer.Services
         public string UsersGet = baseValue + "UsersGet";
         public string UsersGetByEmail = baseValue + "UsersGetByEmail";
         public string UsersGetAll = baseValue + "UsersGetAll";
+        public string CashiersGetByLocation = baseValue + "CashiersGetByLocation";
         public string UsersGetByBudget = baseValue + "UsersGetByBudget";
         public string UserGetByBudget = baseValue + "UserGetByBudget";
         public string UsersResetPassword = baseValue + "UsersResetPassword";
@@ -105,6 +108,8 @@ namespace Infrustructure_Layer.Services
 
         //BudgetRequests
         public string BudgetRequestCreate = baseValue + "BudgetRequestCreate";
+        public string BudgetRequestAdjustmentCreate = baseValue + "BudgetRequestAdjustmentCreate";
+        public string BudgetRequestAdjustmentItemCreate = baseValue + "BudgetRequestAdjustmentItemCreate";
         public string TruckLoadCreate = baseValue + "TruckLoadCreate";
         public string TruckLoadUpdate = baseValue + "TruckLoadUpdate";
         public string BudgetRequestUpdate = baseValue + "BudgetRequestUpdate";
@@ -112,6 +117,9 @@ namespace Infrustructure_Layer.Services
         public string BudgetRequestRetire = baseValue + "BudgetRequestRetire";
         public string BudgetRequestsAutoApproval = baseValue + "BudgetRequestsAutoApproval";
         public string BudgetRequestGet = baseValue + "BudgetRequestGet";
+        public string BudgetRequestAdjustmentGet = baseValue + "BudgetRequestAdjustmentGet";
+        public string BudgetRequestAdjustmentItemGet = baseValue + "BudgetRequestAdjustmentItemGet";
+        public string BudgetRequestProcurementGet = baseValue + "BudgetRequestProcurementGet";
         public string BudgetRequestsGetAll = baseValue + "BudgetRequestsGetAll";
         public string BudgetRequestsGetPending = baseValue + "BudgetRequestsGetPending";
         public string BudgetRequestsGetReconcile = baseValue + "BudgetRequestsGetReconcile";
@@ -123,9 +131,11 @@ namespace Infrustructure_Layer.Services
         public string GetAllTruckLoads = baseValue + "GetAllTruckLoads";
         public string BudgetRequestGetByReference = baseValue + "BudgetRequestGetByReference";
         public string BudgetRequestGetLastRequestCode = baseValue + "BudgetRequestGetLastRequestCode";
+        public string BudgetRequestAdjustmentGetLastRequestCode = baseValue + "BudgetRequestAdjustmentGetLastRequestCode";
         public string CentralRegionGetByDistrict = baseValue + "CentralRegionGetByDistrict";
 
         //BudgetRequestApproval
+        public string BudgetRequestExpenseCreate = baseValue + "BudgetRequestExpenseCreate";
         public string BudgetRequestApprovalCreate = baseValue + "BudgetRequestApprovalCreate";
         public string BudgetRequestApprovalUpdate = baseValue + "BudgetRequestApprovalUpdate";
         public string BudgetRequestApprovalGet = baseValue + "BudgetRequestApprovalGet";
@@ -204,6 +214,8 @@ namespace Infrustructure_Layer.Services
 
         //PRCN
         public string BRNCreate = baseValue + "BRNCreate";
+        public string BRNExpenseCreate = baseValue + "BRNExpenseCreate";
+        public string LogActivityCreate = baseValue + "LogActivityCreate";
         public string BRNGet = baseValue + "BRNGet";
         public string BRNGetAll = baseValue + "BRNGetAll";
         public string BRNGetByBudgetRequestId = baseValue + "BRNGetByBudgetRequestId";
@@ -220,6 +232,8 @@ namespace Infrustructure_Layer.Services
         public string NetDistrictUpdate = baseValue + "NetDistrictUpdate";
         public string NetChiefdomCreate = baseValue + "NetChiefdomCreate";
         public string NetChiefdomUpdate = baseValue + "NetChiefdomUpdate";
+        public string NetWarehouseCreate = baseValue + "NetWarehouseCreate";
+        public string NetWarehouseUpdate = baseValue + "NetWarehouseUpdate";
         public string NetBulkingCreate = baseValue + "NetBulkingCreate";
         public string NetBulkingUpdate = baseValue + "NetBulkingUpdate";
         public string NetProvinceGet = baseValue + "NetProvinceGet";
@@ -229,6 +243,7 @@ namespace Infrustructure_Layer.Services
         public string NetChiefdomGetByCode = baseValue + "NetChiefdomGetByCode";
         public string NetBulkingGetByCode = baseValue + "NetBulkingGetByCode";
         public string NetSateliteGet = baseValue + "NetSateliteGet";
+        public string NetWarehouseGet = baseValue + "NetWarehouseGet";
         public string NetLocationSiteGet = baseValue + "NetLocationSiteGet";
         public string NetDistrictGet = baseValue + "NetDistrictGet";
         public string NetDistrictGetByName = baseValue + "NetDistrictGetByName";
@@ -268,6 +283,7 @@ namespace Infrustructure_Layer.Services
 
         //IDT
         public string LOCreate = baseValue + "LOCreate";
+        public string LOExpenseCreate = baseValue + "LOExpenseCreate";
         public string LOCreatePortal = baseValue + "LOCreatePortal";
         public string LOUpdate = baseValue + "LOUpdate";
         public string LOUpdateStatus = baseValue + "LOUpdateStatus";

@@ -286,7 +286,7 @@
                 <iframe id="reportPageFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="downloadPDF()">Download PDF</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="">Download PDF</button>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeReportPageModal()">Close</button>
             </div>
         </div>
@@ -297,7 +297,7 @@
 <div id="reportModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            @*<iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>*@
             <form id="formData" target="dFrame" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="0" />
                 <div class="modal-header">
@@ -371,9 +371,11 @@
             window.location.href = "/Unauthorized";
         }
         $('.data-loader-spinner').removeClass('d-none');
+        console.log("Here1");
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
+        console.log("Here2");
         await getProvinceData();
         //await getDashboardStats();
         //await getAllBudgetRequests();
@@ -477,9 +479,11 @@
     }
 
     async function getProvinceData() {
+        console.log("BudgetRequestsProvices");
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {
             if (response != null) {
                 for (i in response.results) {
+                    console.log(response.results[i]);
                     var dataList = response.results[i];
                     $('#provinceId').append($('<option>', {
                         value: dataList.location.trim(),
@@ -595,12 +599,17 @@
                     // Append dropdown to tdActions
                     tdActions.appendChild(dropdown);
 
+                    var adjustLink = createDropdownItem('Adjustment', 'javascript:void(0);', 'mdi-edit-outline');
                     var viewLink = createDropdownItem('View', 'javascript:void(0);', 'mdi-eye-outline');
                     var retireBudgetLink = createDropdownItem('Retire Budget', 'javascript:void(0);', 'mdi-eye-outline');
                     var reconcileBudgetLink = createDropdownItem('Reconcile Budget', 'javascript:void(0);', 'mdi-eye-outline');
 
                     retireBudgetLink.addEventListener('click', function () {
                         window.location.href = `/Views/Budgets/RetireRequest/${result.id}`
+                    });
+
+                    adjustLink.addEventListener('click', function () {
+                        window.location.href = `/Views/Budgets/BudgetRequestAdjustment/${result.id}`
                     });
 
                     reconcileBudgetLink.addEventListener('click', function () {
@@ -719,6 +728,8 @@
 
                     if (result.workFlowStatus === 'Approved' || result.workFlowStatus === 'Declined' || parseInt(result.userId) === parseInt(userId)) {
                         dropdownMenu.appendChild(viewLink);
+                        dropdownMenu.appendChild(adjustLink);
+
                         if (result.workFlowStatus === 'Approved' && ['Administrator', 'Accountant'].includes(userRole)) {
                             dropdownMenu.appendChild(retireBudgetLink);
                             //dropdownMenu.appendChild(reconcileBudgetLink);
@@ -824,55 +835,7 @@
         }
     }
 
-    function downloadPDF() {
-        const iframe = document.getElementById('reportPageFrame');
-        const iframeContent = iframe.contentDocument || iframe.contentWindow.document;
-        const element = iframeContent.getElementById('pdf-content').innerHTML;
-        const doNumber = $('#id').val();
-        const fileName = `${doNumber}_budget_request.pdf`;
-
-        // Include styles to ensure Flexbox alignment
-        var styles = `
-        <style>
-            .info-box {
-                border: 1px solid #000;
-                padding: 10px;
-            }
-
-            table {
-                width: 100%;
-                margin-top: 20px;
-                border-collapse: collapse;
-            }
-
-            th,
-            td {
-                border: 1px solid #000;
-                padding: 8px;
-                text-align: center;
-            }
-
-            th {
-                background-color: #f2f2f2;
-            }
-        </style>
-        `;
-
-        // Construct the content to be printed
-        var content = `<html><head><title>${fileName}</title>${styles}</head><body>${element}</body></html>`;
-
-        // Open a new window for printing
-        const printWindow = window.open('', '_blank');
-
-        printWindow.document.open();
-        printWindow.document.write(content);
-        printWindow.document.close();
-
-        // Trigger the print dialog
-        printWindow.print();
-    }
-
-
+    
     async function generateReport() {
         var id = $('#id').val();
 
@@ -890,7 +853,7 @@
                 var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeReportPageModal();">Close</button>');
                 modalFooter.append(closeButton);
 
-                var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="downloadPDF();">Download PDF</button>');
+                var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="">Download PDF</button>');
                 modalFooter.append(printButton);
 
                 $('#reportPageModal').modal('show');
@@ -1119,6 +1082,10 @@
 
     function reconcileBudget(refNo) {
         window.location.href = `/Views/Budgets/BudgetRequestsReconciliation?Id=${refNo}`;
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Budgets/';
     }
 
 </script>

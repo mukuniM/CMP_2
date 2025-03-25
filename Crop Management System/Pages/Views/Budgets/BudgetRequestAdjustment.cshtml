@@ -1,0 +1,280 @@
+﻿@page "{budgetRequestId:int?}"
+@model BudgetRequestModel
+@{
+    ViewData["Title"] = "Budget Request Adjustment Form";
+}
+
+<div class="flex-grow-1 main-content">
+
+    <div class="my-2">
+        <ol class="list-unstyled">
+            <li class="active">
+                <a href="@Url.Page("/Views/Budgets/BudgetRequests")" class="ml-1 mr-1">Budget Requests</a> /
+                <span class="">Budget Request Adjustment</span>
+            </li>
+        </ol>
+
+        <div class="">
+            <h4 class="">Budget Request Adjustment</h4>
+        </div>
+    </div>
+    <!-- Basic Layout -->
+    <form id="formData" enctype="multipart/form-data">
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                <input class="visually-hidden" name="ProvinceCode" id="provinceCode" />
+                                <input readonly class="form-control" name="ProvinceName" id="provinceName" />
+                                <label for="provinceCode">Province</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                <input class="visually-hidden" name="DistrictCode" id="districtCode" />
+                                <input readonly class="form-control" name="DistricName" id="districtName" />
+                                <label for="districtCode">Farmer Service Center</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="sateliteSpinner"></span>
+                                <input class="visually-hidden" name="SateliteCode" id="sateliteCode" />
+                                <input readonly class="form-control" name="SateliteName" id="sateliteName" />
+                                <label for="sateliteName">Chiefdom</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly class="form-control" name="PriceType" id="priceType" />
+                                <label for="priceType">Price Type</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Request Information</h5>
+                        <input class="visually-hidden" name="Id" id="id" type="number" value="0" />
+                        <input class="visually-hidden" name="Status" id="status" value="Pending" />
+                        <input class="visually-hidden" name="ReferenceNumber" id="referenceNumber" />
+                        <input class="visually-hidden" name="RequestCode" id="requestCode" />
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <textarea style="min-height: 110px;" class="form-control" name="RequestDescription" id="requestDescription"></textarea>
+                                <label for="requestDescription">Request Description</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Budget Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="procurementTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="white-space: nowrap;">Unit Price</th>
+                                    <th style="white-space: nowrap;">Quantity Procured</th>
+                                    <th style="white-space: nowrap;">Quantity Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Rows will be inserted dynamically here -->
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr id="totalRow">
+                                    <td><strong>Total:</strong></td>
+                                    <td id="totalQuantity">0</td>
+                                    <td id="balanceQuantity">0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Crop Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="CropName" id="cropName" />
+                                <label for="cropCode">Crop</label>
+                            </div>
+                            
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="CurrentUnitPrice" id="currentUnitPrice" placeholder="0" />
+                                <label for="currentUnitPrice">Current Unit Price</label>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="NewUnitPrice" id="newUnitPrice" placeholder="0" />
+                                <label for="newUnitPrice">New Unit Price</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="btn btn-primary w-100 mt-5" onclick="submitForm()" id="submitButton" >
+            <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
+        </button>
+    </form>
+</div>
+
+<script>
+    
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userId = getCookie("userId");
+        var userName = getCookie("userName");
+        var budgetRequestIdValue = @Model.budgetRequestId;
+
+        if (!["Admin", "Accountant"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+
+        if (budgetRequestIdValue) {
+            document.getElementById('id').value = budgetRequestIdValue;
+            await getBudgetRequestById(budgetRequestIdValue);
+        }
+
+        // Set user-related values
+        var currentDate = new Date().toISOString();
+        document.getElementById('userId').value = userId || "";
+        document.getElementById('userName').value = userName || "";
+        document.getElementById('createdBy').value = userName || "";
+        document.getElementById('createdOn').value = currentDate;
+        document.getElementById('modifiedBy').value = userName || "";
+        document.getElementById('modifiedOn').value = currentDate;
+        
+        // Event listener for form submission
+        $('#formData').on('submit', function (event) {
+            event.preventDefault(); // Prevent default form submission
+            submitForm();
+        });
+    });
+
+    async function getBudgetRequestById(id) {
+        $("#pageSpinner").removeClass('d-none');
+        await makeGetRequest(baseUrl + "getBudgetRequestToAdjust/?id=" + id).then(async response => {
+            console.log("getBudgetRequestToAdjust", response.results);
+            if (response.results) {
+                $("#requestCode").val(response.results['requestCode']);
+                $("#referenceNumber").val(response.results['referenceNumber']);
+                $("#status").val(response.results['status']);
+                $("#provinceCode").val(response.results['provinceCode']);
+                $("#provinceName").val(response.results['provinceName']);
+                $("#districtCode").val(response.results['districtCode']);
+                $("#districtName").val(response.results['districtName']);
+                $("#sateliteCode").val(response.results['chiefdomCode']);
+                $("#sateliteName").val(response.results['chiefdomName']);
+                $("#currentUnitPrice").val(response.results['unitPrice']);
+                $("#cropName").val(response.results['cropName']);
+                $("#priceType").val(response.results['priceType']);
+                populateProcurementTable(response);
+            }
+        });
+        $("#pageSpinner").addClass('d-none');
+    }
+
+    function populateProcurementTable(response) {
+        let tableBody = document.querySelector("#procurementTable tbody");
+        let totalQuantityCell = document.getElementById("totalQuantity");
+        let balanceQuantityCell = document.getElementById("balanceQuantity");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let budgetRequestProcurmentModel = response.results['budgetRequestProcurementModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (budgetRequestProcurmentModel && budgetRequestProcurmentModel.length > 0) {
+            budgetRequestProcurmentModel.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                    <td>${item.unitPrice}</td>
+                    <td>${item.quantityProcured}</td>
+                    <td>-</td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="3">No data available</td></tr>`;
+        }
+
+        // Calculate balance
+        let balance = response.results['kilograms'] - totalQuantityProcured;
+
+        // Update the footer row
+        totalQuantityCell.textContent = totalQuantityProcured;
+        balanceQuantityCell.textContent = balance;
+    }
+    
+    async function createBudgetRequestAdjustment(formData) {
+        $("#btnIcon").removeClass('d-none');
+        const response = await makePostRequest(formData, baseUrl + "createBudgetRequestAdjustment");
+        if (response.error) {
+            console.log(response.errorMessage);
+            alert(response.errorMessage);
+        } else {
+            var id = response.results;
+            alert("Budget Adjustment has been created Successfully!");
+            //await sendBudgetCreateMail(id.id);
+            window.location.href = '/Views/Budgets/BudgetRequestAdjustmentList';
+        }
+        $("#btnSpinner").addClass('d-none');
+
+    }
+
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        $("#btnIcon").addClass('d-none');
+        document.getElementById('submitButton').disabled = true;
+        
+        // Collect form data
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        // Basic validation
+        var isValid = true;
+        var errorMessage = "";
+
+        // Check if New Unit Price is a valid number
+        if (isNaN(parseFloat(formData['NewUnitPrice'])) || parseFloat(formData['NewUnitPrice']) <= 0) {
+            isValid = false;
+            errorMessage += "New Unit Price must be a positive number.\n";
+        }
+        
+        if (!isValid) {
+            alert("Please correct the following errors:\n" + errorMessage);
+            $("#btnSpinner").addClass('d-none');
+            $("#btnIcon").removeClass('d-none');
+            document.getElementById('btnSubmit').disabled = false;
+            return; // Prevent form submission
+        }
+
+        // Proceed with form submission
+        await createBudgetRequestAdjustment(formData);
+    }
+
+</script>

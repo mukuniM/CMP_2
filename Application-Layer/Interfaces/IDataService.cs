@@ -24,6 +24,7 @@ namespace Application_Layer.Interfaces
         Task DevicesDelete(int Id);
         Task DevicesUpdateLastsync(int Id, DateTime lastSync);
         Task<DevicesModel> DevicesGet(int Id);
+        Task<List<DeviceSettings>> DeviceSettingsGet();
         Task DevicesUpdatePrcn(DevicesModel model);
         Task<List<DevicesModel>> DevicesGetByLocation(string Id);
         Task<DevicesModel> DeviceSync(string SerialNumber);
@@ -54,6 +55,7 @@ namespace Application_Layer.Interfaces
         Task<UsersModel> UsersDeviceLogin(UsersModel model);
         Task<UsersModel> UsersPortalLogin(UsersModel model);
         Task<UsersModel> UsersGet(int Id);
+        Task<List<UsersModel>> CashiersGetByLocation(string location);
         Task<UsersModel> UsersGetByEmail(string email);
         Task<List<UsersModel>> UsersGetAll();
         Task<bool> ActivateAccount(string securityKey);
@@ -88,6 +90,7 @@ namespace Application_Layer.Interfaces
         Task<List<UsersModel>> UsersGetByBudget(int id);
         Task<UsersModel> UserGetByBudget(int id);
         Task<BudgetRequestModel> InsertBudgetRequest(BudgetRequestModel model);
+        Task<BudgetRequestAdjustmentModel> InsertBudgetRequestAdjustment(BudgetRequestAdjustmentModel model);
         Task<BudgetRequestModel> UpdateBudgetRequest(BudgetRequestModel model);
         Task<List<BudgetRequestModel>> GetAutoApprovedBudgetRequestsFromDatabase();
         Task<BudgetRequestModel> AssignBudgetRequest(BudgetRequestModel model);
@@ -97,13 +100,14 @@ namespace Application_Layer.Interfaces
         Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, int page = 1);
         Task<List<BudgetRequestModel>> SelectPendingBudgetRequest(string location, int page = 1);
         Task<BudgetRequestModel> SelectBudgetRequestsReconcile(string id);
-        Task<List<BudgetRequestModel>> GetAllBudgetRequest(string location, int page = 1, int rowCount = 80);
+        Task<List<BudgetRequestModel>> GetAllBudgetRequest(string location, int page = 1, int rowCount = 80, int cashierId = 0);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestReport(string location, string filterBy);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestVarianceReport();
         Task<List<ProcurementIndicator>> GetAllProcurementReport();
         Task<List<FarmerIndicator>> GetAllFarmerIndicatorsReport();
         Task<List<TruckLoadModel>> GetAllTruckLoads(string location, int page = 1, int rowCount = 80);
         Task<BudgetRequestModel> SelectBudgetRequestById(int Id);
+        Task<BudgetRequestModel> SelectBudgetRequestToAdjust(int Id);
         Task<BudgetRequestModel> SelectBudgetRequestByReference(string ReferenceNumber);
         Task<string> SelectNextBudgetRequestCode();
 
@@ -248,10 +252,13 @@ namespace Application_Layer.Interfaces
         Task<int> NetDistrictCreate(netPurLocationModel model);
         Task<int> NetDistrictUpdate(netPurLocationModel model);
         Task<int> NetChiefdomCreate(netPurLocationModel model);
+        Task<int> NetWarehouseCreate(netPurLocationModel model);
         Task<int> NetChiefdomUpdate(netPurLocationModel model);
+        Task<int> NetWarehouseUpdate(netPurLocationModel model);
         Task<int> NetBulkingPointCreate(netPurLocationModel model);
         Task<int> NetBulkingPointUpdate(netPurLocationModel model);
         Task<List<netPurLocationModel>> NetSateliteGet(string DistrictCode);
+        Task<List<netPurLocationModel>> NetWarehouseGet(string Code);
         Task<List<netPurLocationModel>> NetLocationSiteGet(string SateliteCode);
         Task<List<netPurLocationModel>> NetDistrictGet(string ProvinceCode);
         Task<List<netPurLocationModel>> NetDistrictGetByName(string ProvinceCode, string District);
