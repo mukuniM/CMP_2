@@ -265,7 +265,7 @@
 <body>
     <div class="navbar">
         <!-- Top Navbar -->
-        <nav style="background-color: #F8F9FA; padding-left: 40px; padding-right: 40px; padding-top:20px; padding-bottom:20px" class="navbar fixed-top navbar-expand-lg navbar-light;z-index: 1050">
+        <nav style="background-color: #F8F9FA; padding-left: 40px; padding-right: 40px; padding-top:20px; padding-bottom:20px" class="navbar fixed-top navbar-expand-lg navbar-light">
             <a href="index.html" class="app-brand-link">
                 <span class="app-brand-logo demo me-1">
                     <span style="color: var(--bs-primary)">
@@ -290,7 +290,7 @@
                     <!-- Budget Requests Dropdown -->
                     <li id="budget-request-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
                         <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
-                            Budget Requests
+                            Finance
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
                             <li id="create-budget-request-division" class="nav-item" style="display:none">
@@ -323,10 +323,10 @@
                         </ul>
                     </li>
 
-                    <!-- System Administration Dropdown -->
+                    <!-- Administration Dropdown -->
                     <li id="systems-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
                         <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
-                            System
+                            Admin
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
                             <li id ="crops-division" class="nav-item">
@@ -361,28 +361,51 @@
                             </li>
                         </ul>
                     </li>
-
-                    <!-- Transactions -->
-                    <li id="bulking-receipt-notes-division" class="nav-item" style="display:none">
-                        <a href="/Views/Transactions/Index" class="nav-link">
-                            <div data-i18n="BRN">Bulking Receipts</div>
+                    <!-- WAREHOUSE Dropdown -->
+                    <li id="bulking-receipt-notes-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
+                        <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
+                            Warehouse
                         </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                            <li id="bulking-receipt-notes-division" class="nav-item">
+                                <a href="/Views/Transactions/Index" class="nav-link">
+                                    <div data-i18n="BRN">Bulking Receipts</div>
+                                </a>
+                            </li>
+                            <!-- Loading Orders -->
+                            <li id="loading-orders-division" class="nav-item">
+                                <a href="/Views/LoadingOrders/Index" class="nav-link">
+                                    <div data-i18n="Truck Loads">Truck Loads</div>
+                                </a>
+                            </li>
+                            <!-- Goods Received Notes -->
+                            <li id="goods-received-notes-division" class="nav-item">
+                                <a href="/Views/GoodsReceivedNotes/Index" class="nav-link">
+                                    <div data-i18n="GRN">Goods Received</div>
+                                </a>
+                            </li>
+                            <li id="devices-division" class="nav-item">
+                                <a href="/Views/Devices/Index" class="nav-link">
+                                    <div data-i18n="Devices">Devices</div>
+                                </a>
+                            </li>
+                            <li id="locations-division" class="nav-item">
+                                <a href="/Views/Locations/Home" class="nav-link">
+                                    <div data-i18n="Locations">Locations</div>
+                                </a>
+                            </li>
+                            <li id="cooperatives-division" class="nav-item">
+                                <a href="/Views/Cooperatives/Home" class="nav-link">
+                                    <div data-i18n="Cooperatives">Cooperatives</div>
+                                </a>
+                            </li>
+                            <li id="farmers-division" class="nav-item">
+                                <a href="/Views/Farmers/Index" class="nav-link">
+                                    <div data-i18n="Farmers">Farmers</div>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
-
-                    <!-- Loading Orders -->
-                    <li id="loading-orders-division" class="nav-item" style="display:none">
-                        <a href="/Views/LoadingOrders/Index" class="nav-link">
-                            <div data-i18n="Truck Loads">Truck Loads</div>
-                        </a>
-                    </li>
-
-                    <!-- Goods Received Notes -->
-                    <li id="goods-received-notes-division" class="nav-item" style="display:none">
-                        <a href="/Views/GoodsReceivedNotes/Index" class="nav-link">
-                            <div data-i18n="GRN">Goods Received</div>
-                        </a>
-                    </li>
-
                     <!-- Goods Received Notes -->
                     <li id="memberships-division" class="nav-item" style="display:none">
                         <a href="/Views/Cooperatives/Membership/Index" class="nav-link">
@@ -558,7 +581,7 @@
 </body>
 </html>
 
-<script defer>
+<script>
 
     //log out
     function logOut() {
@@ -574,7 +597,7 @@
         // Retrieve the cookie value
         var permissions = localStorage.getItem("permissions");
 
-        //console.log(permissions); // Log the retrieved cookie string
+        console.log(permissions); // Log the retrieved cookie string
 
         if (permissions) {
             // Parse the string back into an array of objects
@@ -582,7 +605,7 @@
 
             // Check if any object in the array has the name matching the provided permission
             const check = permissionsArray.some(perm => perm.name === permission);
-            //console.log(check);
+            console.log(check);
             return check;
         }
 

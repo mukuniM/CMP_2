@@ -105,22 +105,6 @@ namespace CMS_API.Controllers
             }
         }
 
-        //get
-        [HttpGet]
-        [Route("getCashiersByLocation")]
-        public async Task<ActionResult<UsersModel>> getCashiersByLocation(string location)
-        {
-            try
-            {
-                var output = await _db.CashiersGetByLocation(location);
-                return _response.getResponse(output, "Cashiers not found");
-            }
-            catch (Exception e)
-            {
-                return _response.errorResponse(e.Message);
-            }
-        }
-
         [HttpPost]
         [Route("deviceLogin")]
         public async Task<ActionResult<UsersModel>> UsersDeviceLogin([FromBody] UsersModel model)
@@ -145,13 +129,10 @@ namespace CMS_API.Controllers
                 var output = await _db.UsersPortalLogin(model);
                 if (output != null)
                 {
-                    var permissions = await userService.GetUserPermissions(output.Id);
-                    output.Permissions = permissions;
                     response = new ResponseModel
                     {
                         error = false,
-                        results = output,
-                        permissions = permissions
+                        results = output
 
                     };
                     return Ok(response);

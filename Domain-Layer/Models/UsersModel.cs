@@ -10,7 +10,6 @@ namespace Domain_Layer.Models
         public string SecurityStamp { get; set; } = Guid.NewGuid().ToString();
         public int Id { get; set; }
         public string FirstName { get; set; }
-        public string Name { get; set; }
         public string LastName { get; set; }
         public string Email { get; set; }
         public string Password { get; set; }
@@ -26,9 +25,12 @@ namespace Domain_Layer.Models
         public DateTime DOB { get; set; }
         public AccountStatusModel AccountStatus { get; set; } = new AccountStatusModel();
         public RolesModel RolesModel { get; set; } = new RolesModel();
-        public List<PermissionsModel> PermissionsModel { get; set; } = new List<PermissionsModel>();
-        public dynamic Permissions { get; set; }
+        //FRANCIS public dynamic Permissions { get; set; }
         public string Province { get; set; }
         public string District { get; set; }
+
+        // Permissions list (added for the new feature)
+        public List<PermissionsModel> PermissionsModel { get; set; }
     }
+
 }

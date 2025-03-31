@@ -25,7 +25,7 @@ namespace Domain_Layer.Models
         public string ItemNo { get; set; }
         public string ItemDescription { get; set; }
         public string ItemUnit { get; set; }
-        public float QuantityBags { get; set; }
+        public int QuantityBags { get; set; }
         public float QuantityWeight { get; set; }
         public float ItemUnitCost { get; set; }
         public float DSACost1 { get; set; }
@@ -48,24 +48,8 @@ namespace Domain_Layer.Models
         public string ModifiedOn { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; } = DateTime.Now;
-        public DateTime DeletedOn { get; set; }
         public string Status { get; set; } = "Pending";
         public LOModel LoadingOrder { get; set; }
-        public List<BRNExpenseModel> ExpenseModel { get; set; }
-        public string ExpenseModelJson { get; set; }
-    }
-
-    public class BRNExpenseModel
-    {
-        public int Id { get; set; }
-        public int ReferenceId { get; set; }
-        public string DSADescription { get; set; }
-        public float DSACost { get; set; }
-        public int Status { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public DateTime ModifiedOn { get; set; }
-        public string CreatedBy { get; set; }
-        public string ModifiedBy { get; set; }
     }
 
     public class ProcurementIndicator

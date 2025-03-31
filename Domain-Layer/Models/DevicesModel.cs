@@ -31,15 +31,15 @@ namespace Domain_Layer.Models
         public DeviceStatusModel DeviceStatusData { get; set; }
     }
 
-    public class DeviceSettings
+    public class DeviceSettingsModel
     {
-        public int Id { get; set; }
-        public string Title { get; set; }
-        public int Active { get; set; }
-        public string CreatedBy { get; set; }
-        public string ModifiedBy { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public DateTime ModifiedOn { get; set; }
-        public int Status { get; set; }
+        public int Id { get; set; }                // Corresponds to [Id]
+        public string Title { get; set; }          // Corresponds to [Title]
+        public int Active { get; set; }           // Corresponds to [Active]
+        public string CreatedBy { get; set; }      // Corresponds to [CreatedBy]
+        public DateTime CreatedOn { get; set; }    // Corresponds to [CreatedOn]
+        public string ModifiedBy { get; set; }     // Corresponds to [ModifiedBy]
+        public DateTime? ModifiedOn { get; set; }  // Corresponds to [ModifiedOn] (nullable)
+        public int Status { get; set; }            // Corresponds to [Status]
     }
 }

@@ -169,12 +169,10 @@
                 var district = response.results.district;
                 var province = response.results.province;
                 var permissions = JSON.stringify(response.permissions);
-                var userLocation = response.results.userData.location;
 
                 // Add to cookie
                 setCookie("userId", userId, 10);
                 setCookie("userName", userName, 10);
-                setCookie("userLocation", userLocation, 10);
                 setCookie("warehouseCode", "WHLSK", 10);
                 setCookie("warehouseName", "Lusaka Main", 10);
                 setCookie("userEmail", userEmail, 10);
@@ -187,8 +185,7 @@
 
                 console.log("District: " + district);
                 console.log("Province: " + province);
-                console.log("Location: " + response.results.userData.location);
-                //console.log("Permissions: " + permissions);
+                console.log("Permissions: " + permissions);
 
                 location.href = "/Index";
             }

@@ -36,30 +36,7 @@ namespace CMS_API.Controllers
                 var output = await _db.InsertBudgetRequest(model);
                 if (output != null)
                 {
-                    return _response.getResponse(output, "Successfully created Budget Request");
-                }
-                else
-                {
-                    return _response.getResponse(output, "Error while creating Budget Request");
-
-                }
-            }
-            catch (Exception e)
-            {
-                return _response.errorResponse(e.Message);
-            }
-        }
-
-        [HttpPost]
-        [Route("createBudgetRequestAdjustment")]
-        public async Task<ActionResult<BudgetRequestAdjustmentModel>> createBudgetRequestAdjustment(BudgetRequestAdjustmentModel model)
-        {
-            try
-            {
-                var output = await _db.InsertBudgetRequestAdjustment(model);
-                if (output != null)
-                {
-                    return _response.getResponse(output, "Successfully created Budget Request");
+                    return _response.getResponse(output, "Successfull creating Budget Request");
                 }
                 else
                 {
@@ -130,26 +107,6 @@ namespace CMS_API.Controllers
             try
             {
                 var output = await _db.SelectBudgetRequestById(id);
-                if (output != null)
-                {
-                    return _response.getResponse(output, "Budget Request found");
-                }
-                return _response.getResponse(output, "Budget Request not found");
-            }
-            catch (Exception e)
-            {
-                return _response.errorResponse(e.Message);
-            }
-        }
-
-        //get
-        [HttpGet]
-        [Route("getBudgetRequestToAdjust")]
-        public async Task<ActionResult<BudgetRequestModel>> GetBudgetRequestToAdjust(int id)
-        {
-            try
-            {
-                var output = await _db.SelectBudgetRequestToAdjust(id);
                 if (output != null)
                 {
                     return _response.getResponse(output, "Budget Request found");
@@ -341,8 +298,8 @@ namespace CMS_API.Controllers
                     PaginationData paginationData = new PaginationData
                     {
                         tablename = "BudgetRequest",
-                        Column = "ChiefdomCode",
-                        Id = location,
+                        Column = "Cashier",
+                        Id = cashierId.ToString(),
                         rowCount = rowCount
                     };
                     var paginationDataa = await _db.PaginationData(paginationData);

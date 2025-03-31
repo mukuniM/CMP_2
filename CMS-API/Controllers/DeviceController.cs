@@ -4,7 +4,6 @@ using CMS_API.Services;
 using Domain_Layer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -41,49 +40,6 @@ namespace CMS_API.Controllers
                     var device = await _db.DevicesGetBySerialNumber(model.SerialNumber);
                     var output = device.Id;
                     return _response.getResponse(output, "Error while creating Devices");
-                }
-            }
-            catch (Exception e)
-            {
-                return _response.errorResponse(e.Message);
-            }
-        }
-
-        //get
-        [HttpGet]
-        [Route("getDeviceSettings")]
-        public async Task<ActionResult<IEnumerable<DeviceSettings>>> getDeviceSettings()
-        {
-            try
-            {
-                var output = await _db.DeviceSettingsGet();
-                if (output != null)
-                {
-                    PaginationData paginationData = new PaginationData
-                    {
-                        tablename = "DeviceSettings",
-                        Column = "Id",
-                        Id = "0",
-                        rowCount = 1
-                    };
-                    var paginationDataa = await _db.PaginationData(paginationData);
-                    DynamicResponse response = new DynamicResponse
-                    {
-                        error = false,
-                        TotalRows = paginationDataa.TotalRows,
-                        TotalPage = paginationDataa.TotalPage,
-                        results = output
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    ResponseModel response = new ResponseModel
-                    {
-                        error = true,
-                        errorMessage = "Device Settings does not exist"
-                    };
-                    return Ok(response);
                 }
             }
             catch (Exception e)
@@ -220,6 +176,40 @@ namespace CMS_API.Controllers
             {
                 await _db.DevicesUpdatePrcn(model);
                 return _response.getResponse("PRCN Updated", "Devices not updated");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getDeviceSettings")]
+        public async Task<ActionResult<IEnumerable<DeviceSettingsModel>>> DeviceSettingsGet()
+        {
+            try
+            {
+                var output = await _db.DeviceSettingsGet();
+                if (output != null)
+                {
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = 1,
+                        TotalPage = 1,
+                        results = output
+                    };
+                    return Ok(response);
+                }
+                else
+                {
+                    ResponseModel response = new ResponseModel
+                    {
+                        error = true,
+                        errorMessage = "Device Settings do not exist"
+                    };
+                    return Ok(response);
+                }
             }
             catch (Exception e)
             {

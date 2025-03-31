@@ -21,15 +21,9 @@ namespace Domain_Layer.Models
         public string Chiefdom { get; set; }
         public string ChiefdomCode { get; set; }
         public string ChiefdomName { get; set; }
-        public string WarehouseCode { get; set; }
-        public string WarehouseName { get; set; }
         public string FSCCode { get; set; }
         public string FSCName { get; set; }
         public string Transporter { get; set; }
-        public float QtyLoaded { get; set; }
-        public float QtyPurchased { get; set; }
-        public float QtyLoadedBalance { get; set; }
-        public float QtyPurchasedBalance { get; set; }
         public float QtyMoved { get; set; }
         public float QtyAvailable { get; set; }
         public float ConsumptionRate { get; set; }
@@ -76,11 +70,6 @@ namespace Domain_Layer.Models
         public List<ApproverModel> Approvers { get; set; }
         public List<BRNModel> BRNs { get; set; }
         public List<BudgetRequestReconcileModel> BRNList { get; set; }
-        public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
-        public List<BudgetRequestProcurementModel> BudgetRequestProcurementModel { get; set; }
-        // Holds JSON string temporarily
-        public string BudgetRequestExpenseModelJson { get; set; }
-
         public string CreatedBy { get; set; }
         public string ItemNo { get; set; }
         public string ItemDescription { get; set; }
@@ -106,46 +95,6 @@ namespace Domain_Layer.Models
         public float ProcurementTimelines { get; set; }
         public int PremiumPricingTransactions { get; set; }
         public float PremiumPricingTransactionsPercentage { get; set; }
-        public string CashierName { get; set; }
-        public int Cashier { get; set; }
-        public float QuantityProcured { get; set; }
-        public float QuantityBalance { get; set; }
-        public int CashierStatus { get; set; }
-    }
-
-    public class BudgetRequestProcurementModel
-    {
-        public int BudgetRequestId { get; set; }
-        public float UnitPrice { get; set; }
-        public float QuantityProcured { get; set; }
-        public float QuantityBalance { get; set; }
-
-    }
-
-    public class BudgetRequestAdjustmentModel
-    {
-        public int Id { get; set; }
-        public int BudgetRequestId { get; set; }
-        public string BudgetRequestCode { get; set; }
-        public string ReferenceNumber { get; set; }
-        public int BudgetRequestAdjustmentId { get; set; }
-        public string CropName { get; set; }
-        public string CropCode { get; set; }
-        public string ProvinceCode { get; set; }
-        public string ProvinceName { get; set; }
-        public string DistrictCode { get; set; }
-        public string DistrictName { get; set; }
-        public string ChiefdomCode { get; set; }
-        public string ChiefdomName { get; set; }
-        public string PriceType { get; set; }
-        public float CurrentUnitPrice { get; set; }
-        public float NewUnitPrice { get; set; }
-        public string Description { get; set; }
-        public string CreatedBy { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public string ModifiedBy { get; set; }
-        public DateTime ModifiedOn { get; set; }
-        public List<BudgetRequestProcurementModel> BudgetRequestProcurementModel { get; set; }
     }
 
     public class BudgetRequestReconcileModel
@@ -185,18 +134,5 @@ namespace Domain_Layer.Models
 
         // Duplicate of Variance field (could be intentional or error in the table headers)
         public float VarianceTotal { get; set; } // Duplicate Variance
-    }
-
-    public class BudgetRequestExpenseModel
-    {
-        public int Id { get; set; }
-        public int BudgetRequestId { get; set; }
-        public string DSADescription { get; set; }
-        public float DSACost { get; set; }
-        public int Status { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public DateTime ModifiedOn { get; set; }
-        public string CreatedBy { get; set; }
-        public string ModifiedBy { get; set; }
     }
 }

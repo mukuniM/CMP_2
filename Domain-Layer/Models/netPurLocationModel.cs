@@ -19,10 +19,6 @@ namespace Domain_Layer.Models
         public string COORDINATES { get; set; }
         public string DISTANCE { get; set; }
         public string BANKCODE { get; set; }
-        public string PRICINGNAME { get; set; }
-        public string LOCATIONGROUPNAME { get; set; }
-        public int PRICING { get; set; }
-        public int LOCATIONGROUP { get; set; }
         // public string LSTBCLNO { get; set; }
         // public string LSTTRNSRQNO { get; set; }
         // public string LSTLONUMBER { get; set; }
