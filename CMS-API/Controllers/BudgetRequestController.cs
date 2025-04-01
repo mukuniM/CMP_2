@@ -4,6 +4,7 @@ using CMS_API.Services;
 using Domain_Layer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -310,6 +311,8 @@ namespace CMS_API.Controllers
                         TotalPage = paginationDataa.TotalPage,
                         results = output
                     };
+
+                    await _db.LogActivity("Mobile", "Success: " + output, location, "Download Budget Requests", cashierId.ToString(), JsonConvert.SerializeObject(output));
                     return Ok(response);
                 }
                 else
@@ -319,11 +322,59 @@ namespace CMS_API.Controllers
                         error = true,
                         errorMessage = "Budget Request does not exist"
                     };
+                    await _db.LogActivity("Mobile", "Budget Request does not exist: " + output, location, "Download Budget Requests", cashierId.ToString(), JsonConvert.SerializeObject(output));
                     return Ok(response);
                 }
             }
             catch (Exception e)
             {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, location, "Download Budget Requests", cashierId.ToString(), "location: " + location + ", cashierId: " + cashierId.ToString());
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("BudgetRequestReconciliationsByLocation")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestReconciliationModel>>> GetAllBudgetRequestReconciliations(string location, int page = 1, int rowCount = 80, int cashierId = 0)
+        {
+            try
+            {
+                var output = await _db.GetAllBudgetRequestReconciliation(location, page, rowCount, cashierId);
+                if (output != null)
+                {
+                    PaginationData paginationData = new PaginationData
+                    {
+                        tablename = "BudgetRequest",
+                        Column = "Cashier",
+                        Id = cashierId.ToString(),
+                        rowCount = rowCount
+                    };
+                    var paginationDataa = await _db.PaginationData(paginationData);
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = paginationDataa.TotalRows,
+                        TotalPage = paginationDataa.TotalPage,
+                        results = output
+                    };
+
+                    await _db.LogActivity("Mobile", "Success: " + output, location, "Download Budget Request Reconciliations", cashierId.ToString(), JsonConvert.SerializeObject(output));
+                    return Ok(response);
+                }
+                else
+                {
+                    ResponseModel response = new ResponseModel
+                    {
+                        error = true,
+                        errorMessage = "Budget Request Reconciliation does not exist"
+                    };
+                    await _db.LogActivity("Mobile", "Budget Request Reconciliation does not exist: " + output, location, "Download Budget Request Reconciliations", cashierId.ToString(), JsonConvert.SerializeObject(output));
+                    return Ok(response);
+                }
+            }
+            catch (Exception e)
+            {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, location, "Download Budget Request Reconciliations", cashierId.ToString(), "location: " + location + ", cashierId: " + cashierId.ToString());
                 return _response.errorResponse(e.Message);
             }
         }

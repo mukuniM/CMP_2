@@ -45,11 +45,19 @@ namespace Domain_Layer.Models
         public string ValidatedBy { get; set; }
         public string ValidatedOn { get; set; }
         public string ModifiedBy { get; set; }
-        public string ModifiedOn { get; set; }
+        public DateTime? ModifiedOn { get; set; }
+        public DateTime? DeletedOn { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; } = DateTime.Now;
         public string Status { get; set; } = "Pending";
         public LOModel LoadingOrder { get; set; }
+        public string QualityStatus { get; set; }
+        public string QualityChecker { get; set; }
+        public string QualityCheckerId { get; set; }
+        public float QualityCommissionAmount { get; set; }
+        public float QualityCommissionRate { get; set; }
+        public string ExpenseModelJson { get; set; }
+        public List<ExpenseModel> ExpenseModel { get; set; }
     }
 
     public class ProcurementIndicator

@@ -4,6 +4,8 @@ using CMS_API.Services;
 using Domain_Layer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,6 +49,7 @@ namespace CMS_API.Controllers
                                 error = false,
                                 results = await _db.BRNGetById(modelData.DocNo)
                             });
+                            await _db.LogActivity("Mobile", "Success: " + output, modelData.DocNo, "Create Bulking Receipt Note", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
                         }
                         else
                         {
@@ -55,10 +58,12 @@ namespace CMS_API.Controllers
                                 error = true,
                                 errorMessage = "Error while making purchase"
                             });
+                            await _db.LogActivity("Mobile", "Error while making purchase", modelData.DocNo, "Create Bulking Receipt Note", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
                         }
                     }
                     catch (Exception e)
                     {
+                        await _db.LogActivity("Mobile", "Exception: " + e.Message, modelData.DocNo, "Create Bulking Receipt Note", modelData.CreatedBy, JsonConvert.SerializeObject(model.Results));
                         jsonResponseArray.Add(new ResponseModel
                         {
                             error = true,
@@ -70,6 +75,7 @@ namespace CMS_API.Controllers
             }
             catch (Exception e)
             {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, model.Results.First().DocNo, "Create Bulking Receipt Note", model.Results.First().CreatedBy, JsonConvert.SerializeObject(model.Results));
                 return _response.errorResponse(e.Message);
             }
         }

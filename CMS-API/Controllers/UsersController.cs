@@ -7,9 +7,11 @@ using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace CMS_API.Controllers
@@ -176,6 +178,52 @@ namespace CMS_API.Controllers
                 return _response.errorResponse(e.Message);
             }
         }
+
+        [HttpGet]
+        [Route("UsersGetByLocation")]
+        public async Task<ActionResult<IEnumerable<UsersModel>>> GetAllUsersByLocation(string location, int page = 1, int rowCount = 80)
+        {
+            try
+            {
+                var output = await _db.UsersGetByLocation(location, page, rowCount);
+                if (output != null)
+                {
+                    PaginationData paginationData = new PaginationData
+                    {
+                        tablename = "Staff",
+                        Column = "Location",
+                        Id = location,
+                        rowCount = rowCount
+                    };
+                    var paginationDataa = await _db.PaginationData(paginationData);
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = paginationDataa.TotalRows,
+                        TotalPage = paginationDataa.TotalPage,
+                        results = output
+                    };
+                    await _db.LogActivity("Mobile", "Success", location, "Download Users", location, JsonConvert.SerializeObject(output));
+                    return Ok(response);
+                }
+                else
+                {
+                    ResponseModel response = new ResponseModel
+                    {
+                        error = true,
+                        errorMessage = "Users do not exist"
+                    };
+                    await _db.LogActivity("Mobile", "Users do not exist", location, "Download Users", location, JsonConvert.SerializeObject(output));
+                    return Ok(response);
+                }
+            }
+            catch (Exception e)
+            {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, location, "Download Users", location, location);
+                return _response.errorResponse(e.Message);
+            }
+        }
+
 
         //getAll
         [HttpGet]

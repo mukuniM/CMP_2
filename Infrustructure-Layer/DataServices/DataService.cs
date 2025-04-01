@@ -4,6 +4,7 @@ using Domain_Layer.Models;
 using Hangfire;
 using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -652,12 +653,12 @@ namespace Infrustructure_Layer.DataAccess
             catch (Exception ex)
             {
                 // Log error in case of exception
-                await LogActivity("Device", $"Error occurred during login: {ex.Message}", "Login", model.Email, model.Email);
+                await LogActivity("Device", $"Error occurred during login: {ex.Message}", "Login", model.Email, model.Email, JsonConvert.SerializeObject(model));
                 throw; // Re-throw the exception after logging it
             }
         }
 
-        private async Task LogActivity(string source, string description, string referenceNo, string action, string createdBy)
+        public async Task<int> LogActivity(string source, string description, string referenceNo, string action, string createdBy, string data)
         {
             // Call to the stored procedure to insert the log
             var output = await _db.SaveDataAsync(_sp.LogActivityCreate,
@@ -667,10 +668,12 @@ namespace Infrustructure_Layer.DataAccess
                 Description = description,
                 Action = action,
                 Reference = referenceNo,
-                CreatedBy = createdBy
+                CreatedBy = createdBy,
+                Data = data
             },
                                                 connectionStringName,
                                                 true);
+            return output;
         }
 
 
@@ -753,6 +756,18 @@ namespace Infrustructure_Layer.DataAccess
             }
 
             return output.FirstOrDefault();
+        }
+
+        public async Task<List<UsersModel>> UsersGetByLocation(string location, int page = 1, int rowCount = 80)
+        {
+            List<UsersModel> output = new List<UsersModel>();
+            output = await _db.LoadDataAsync<UsersModel, dynamic>(_sp.UsersGetByLocation,
+                                                 new
+                                                 { Location = location },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
         }
 
         public async Task<UsersModel> UsersGetByEmail(string email)
@@ -1678,25 +1693,22 @@ namespace Infrustructure_Layer.DataAccess
                                                      QuantityBags = model.QuantityBags,
                                                      QuantityWeight = model.QuantityWeight,
                                                      ItemUnitCost = model.ItemUnitCost,
-                                                     DSACost1 = model.DSACost1,
-                                                     DSACost1Description = model.DSACost1Description,
-                                                     DSACost2 = model.DSACost2,
-                                                     DSACost2Description = model.DSACost2Description,
-                                                     DSACost3 = model.DSACost3,
-                                                     DSACost3Description = model.DSACost3Description,
-                                                     DSACost4 = model.DSACost4,
-                                                     DSACost4Description = model.DSACost4Description,
-                                                     DSACost5 = model.DSACost5,
-                                                     DSACost5Description = model.DSACost5Description,
                                                      Total = model.Total,
                                                      Validated = model.Validated,
                                                      ValidatedBy = model.ValidatedBy,
                                                      ValidatedOn = model.ValidatedOn,
-                                                     ModifiedBy = model.ModifiedBy,
-                                                     ModifiedOn = model.ModifiedOn,
                                                      CreatedBy = model.CreatedBy,
                                                      CreatedOn = model.CreatedOn,
-                                                     Status = model.Status
+                                                     Status = model.Status,
+                                                     ModifiedBy = model.ModifiedBy,
+                                                     ModifiedOn = model.ModifiedOn,
+                                                     DeletedOn = model.DeletedOn,
+                                                     QualityStatus = model.QualityStatus,
+                                                     QualityChecker = model.QualityChecker,
+                                                     QualityCheckerId = model.QualityCheckerId,
+                                                     QualityCommissionRate = model.QualityCommissionRate,
+                                                     QualityCommissionAmount = model.QualityCommissionAmount
+
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -2864,20 +2876,16 @@ namespace Infrustructure_Layer.DataAccess
                                                  Vehicle = model.Vehicle,
                                                  Notes = model.Notes,
                                                  TransporterCost = model.TransporterCost,
-                                                 DSACost1 = model.DSACost1,
-                                                 DSACost1Description = model.DSACost1Description,
-                                                 DSACost2 = model.DSACost2,
-                                                 DSACost2Description = model.DSACost2Description,
-                                                 DSACost3 = model.DSACost3,
-                                                 DSACost3Description = model.DSACost3Description,
-                                                 DSACost4 = model.DSACost4,
-                                                 DSACost4Description = model.DSACost4Description,
-                                                 DSACost5 = model.DSACost5,
-                                                 DSACost5Description = model.DSACost5Description,
                                                  Printed = model.Printed,
                                                  PaidBy = model.PaidBy,
                                                  CreatedBy = model.CreatedBy,
-                                                 ModifiedBy = model.ModifiedBy
+                                                 ModifiedBy = model.ModifiedBy,
+                                                 ModifiedOn = model.ModifiedOn,
+                                                 ActualBagsLoaded = model.ActualBagsLoaded,
+                                                 ActualQtyLoaded = model.ActualQtyLoaded,
+                                                 VarianceBagsLoaded = model.VarianceBagsLoaded,
+                                                 VarianceQtyLoaded = model.VarianceQtyLoaded,
+                                                 DeletedOn = model.DeletedOn
 
                                              },
                                              connectionStringName,
@@ -4511,6 +4519,20 @@ namespace Infrustructure_Layer.DataAccess
         public async Task<List<BudgetRequestModel>> GetAllBudgetRequest(String location, int page = 1, int rowCount = 250, int cashierId = 0)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.GetAllBudgetRequests,
+                              new
+                              {
+                                  Location = location,
+                                  Page = page,
+                                  rowCount = rowCount,
+                                  CashierId = cashierId
+                              },
+                              connectionStringName, true);
+            return results;
+        }
+
+        public async Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(String location, int page = 1, int rowCount = 250, int cashierId = 0)
+        {
+            List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.GetAllBudgetRequestReconciliations,
                               new
                               {
                                   Location = location,

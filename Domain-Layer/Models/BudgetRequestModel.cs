@@ -95,6 +95,18 @@ namespace Domain_Layer.Models
         public float ProcurementTimelines { get; set; }
         public int PremiumPricingTransactions { get; set; }
         public float PremiumPricingTransactionsPercentage { get; set; }
+
+        public int Cashier { get; set; }
+        public string CashierName { get; set; }
+        public string WarehouseCode { get; set; }
+        public string WarehouseName { get; set; }
+        public float QtyPurchased { get; set; }
+        public float QtyLoaded { get; set; }
+        public float QtyPurchasedBalance { get; set; }
+        public float QtyLoadedBalance { get; set; }
+        public int CashierStatus { get; set; }
+        public string BudgetRequestExpenseModelJson { get; set; }
+        public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
     }
 
     public class BudgetRequestReconcileModel
@@ -134,5 +146,26 @@ namespace Domain_Layer.Models
 
         // Duplicate of Variance field (could be intentional or error in the table headers)
         public float VarianceTotal { get; set; } // Duplicate Variance
+    }
+
+    public class BudgetRequestReconciliationModel
+    {
+        public int Id { get; set; }
+        public int ReferenceId { get; set; }
+        public string ReferenceNumber { get; set; }
+        public string RequestCode { get; set; }
+        public float BulkingBags { get; set; }
+        public float BulkingQuantity { get; set; }
+        public float BulkingVarianceBags { get; set; }
+        public float BulkingVarianceQuantity { get; set; }
+        public float LoadingBags { get; set; }
+        public float LoadingQuantity { get; set; }
+        public float LoadingVarianceBags { get; set; }
+        public float LoadingVarianceQuantity { get; set; }
+        public string CreatedBy { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime CreatedOn { get; set; } = DateTime.Now;
+        public DateTime? ModifiedOn { get; set; }
+        public int Status { get; set; }
     }
 }

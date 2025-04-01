@@ -83,6 +83,7 @@ namespace Infrustructure_Layer.Services
         public string UsersUpdate = baseValue + "UsersUpdate";
         public string UsersDelete = baseValue + "UsersDelete";
         public string UsersGet = baseValue + "UsersGet";
+        public string UsersGetByLocation = baseValue + "UsersGetByLocation";
         public string UsersGetByEmail = baseValue + "UsersGetByEmail";
         public string UsersGetAll = baseValue + "UsersGetAll";
         public string UsersGetByBudget = baseValue + "UsersGetByBudget";
@@ -117,6 +118,7 @@ namespace Infrustructure_Layer.Services
         public string BudgetRequestsGetPending = baseValue + "BudgetRequestsGetPending";
         public string BudgetRequestsGetReconcile = baseValue + "BudgetRequestsGetReconcile";
         public string GetAllBudgetRequests = baseValue + "GetAllBudgetRequests";
+        public string GetAllBudgetRequestReconciliations = baseValue + "GetAllBudgetRequestReconciliations";
         public string GetAllBudgetRequestsReport = baseValue + "GetAllBudgetRequestsReport";
         public string GetAllProcurementIndicatorsReport = baseValue + "GetAllProcurementIndicatorsReport";
         public string GetAllFarmerIndicatorsReport = baseValue + "GetAllFarmerIndicatorsReport";

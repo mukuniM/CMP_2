@@ -21,7 +21,11 @@ namespace Domain_Layer.Models
         public string ItemUnit { get; set; }
         public int ItemUnitWeight { get; set; } = 1;
         public float QtyLoaded { get; set; } = 0;
-        public int BagsLoaded { get; set; } = 0;
+        public float BagsLoaded { get; set; } = 0;
+        public float ActualQtyLoaded { get; set; } = 0;
+        public float ActualBagsLoaded { get; set; } = 0;
+        public float VarianceQtyLoaded { get; set; } = 0;
+        public float VarianceBagsLoaded { get; set; } = 0;
         public float UnitPrice { get; set; } = 0;
         public string TransporterCode { get; set; }
         public string TransporterName { get; set; }
@@ -53,7 +57,8 @@ namespace Domain_Layer.Models
         public string CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; } = DateTime.Now;
         public string ModifiedBy { get; set; }
-        public string ModifiedOn { get; set; }
+        public DateTime? ModifiedOn { get; set; }
+        public DateTime? DeletedOn { get; set; }
         public string Status { get; set; } = "Pending";
         public string GRNRefNo { get; set; }
         public string LORefNo { get; set; }

@@ -48,6 +48,7 @@ namespace Application_Layer.Interfaces
         Task<List<AccountStatusModel>> AccountStatusGetAll();
 
         //Users
+        Task<List<UsersModel>> UsersGetByLocation(string location, int page = 1, int rowCount = 80);
         Task<int> UsersCreate(UsersModel model);
         Task UsersUpdate(UsersModel model);
         Task UsersDelete(int Id);
@@ -99,6 +100,7 @@ namespace Application_Layer.Interfaces
         Task<List<BudgetRequestModel>> SelectPendingBudgetRequest(string location, int page = 1);
         Task<BudgetRequestModel> SelectBudgetRequestsReconcile(string id);
         Task<List<BudgetRequestModel>> GetAllBudgetRequest(string location, int page = 1, int rowCount = 80, int cashierId = 0);
+        Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(string location, int page = 1, int rowCount = 80, int cashierId = 0);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestReport(string location, string filterBy);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestVarianceReport();
         Task<List<ProcurementIndicator>> GetAllProcurementReport();
@@ -320,5 +322,8 @@ namespace Application_Layer.Interfaces
         //Access
         Task<RolesModel> GetUserRoles(int userId);
         Task<List<PermissionsModel>> GetRolePermissions(int roleIds);
+
+        //Logs
+        Task<int> LogActivity(string source, string description, string referenceNo, string action, string createdBy, string data);
     }
 }
