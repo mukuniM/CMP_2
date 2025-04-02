@@ -597,10 +597,15 @@
 
                     var viewLink = createDropdownItem('View', 'javascript:void(0);', 'mdi-eye-outline');
                     var retireBudgetLink = createDropdownItem('Retire Budget', 'javascript:void(0);', 'mdi-eye-outline');
+                    var adjustBudgetLink = createDropdownItem('Adjust Budget', 'javascript:void(0);', 'mdi-eye-outline');
                     var reconcileBudgetLink = createDropdownItem('Reconcile Budget', 'javascript:void(0);', 'mdi-eye-outline');
 
                     retireBudgetLink.addEventListener('click', function () {
                         window.location.href = `/Views/Budgets/RetireRequest/${result.id}`
+                    });
+
+                    adjustBudgetLink.addEventListener('click', function () {
+                        window.location.href = `/Views/Budgets/BudgetRequestAdjustment?budgetRequestId=${result.id}`
                     });
 
                     reconcileBudgetLink.addEventListener('click', function () {
@@ -719,12 +724,15 @@
 
                     if (result.workFlowStatus === 'Approved' || result.workFlowStatus === 'Declined' || parseInt(result.userId) === parseInt(userId)) {
                         dropdownMenu.appendChild(viewLink);
+                        dropdownMenu.appendChild(adjustBudgetLink);
                         if (result.workFlowStatus === 'Approved' && ['Administrator', 'Accountant'].includes(userRole)) {
                             dropdownMenu.appendChild(retireBudgetLink);
                             //dropdownMenu.appendChild(reconcileBudgetLink);
                         }
                     } else {
                         dropdownMenu.appendChild(viewLink);
+
+                        dropdownMenu.appendChild(adjustBudgetLink);
                         var canApprove = false;
                         if (result.currentApproverGroup === 1 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
                             var province = result.provinceCode;

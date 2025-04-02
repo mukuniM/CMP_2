@@ -172,7 +172,7 @@
 
     async function getBudgetRequestById(id) {
         $("#pageSpinner").removeClass('d-none');
-        await makeGetRequest(baseUrl + "getBudgetRequestToAdjust/?id=" + id).then(async response => {
+        await makeGetRequest(baseUrl + "getBudgetRequestById/?id=" + id).then(async response => {
             console.log("getBudgetRequestToAdjust", response.results);
             if (response.results) {
                 $("#requestCode").val(response.results['requestCode']);
