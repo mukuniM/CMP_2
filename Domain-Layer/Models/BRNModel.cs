@@ -25,7 +25,7 @@ namespace Domain_Layer.Models
         public string ItemNo { get; set; }
         public string ItemDescription { get; set; }
         public string ItemUnit { get; set; }
-        public int QuantityBags { get; set; }
+        public float QuantityBags { get; set; }
         public float QuantityWeight { get; set; }
         public float ItemUnitCost { get; set; }
         public float DSACost1 { get; set; }

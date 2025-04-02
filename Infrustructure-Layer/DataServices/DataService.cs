@@ -1648,7 +1648,9 @@ namespace Infrustructure_Layer.DataAccess
             int output = 0;
             var farmerID = await FarmersGetFromNrc(model.FarmerId);
             var prcn = await BRNGet(model.DocNo);
-            var locationData = await NetLocationGet(model.Chiefdom);
+            var locationData = await NetLocationGet(model.ChiefdomCode);
+            var districtData = await NetLocationGet(model.DistrictCode);
+            var provinceData = await NetLocationGet(model.ProvinceCode);
             if (farmerID == null)
             {
                 /*await _db.SaveDataAsync(_sp.FarmerCreate,
@@ -1691,9 +1693,9 @@ namespace Infrustructure_Layer.DataAccess
                                                      FarmerId = model.FarmerId,
                                                      FarmerName = model.FarmerName,
                                                      FarmerPhone = model.FarmerPhone,
-                                                     Province = model.Province,
-                                                     District = model.District,
-                                                     Chiefdom = model.Chiefdom,
+                                                     Province = provinceData.NAME,
+                                                     District = districtData.NAME,
+                                                     Chiefdom = locationData.NAME,
                                                      ProvinceCode = model.ProvinceCode,
                                                      DistrictCode = model.DistrictCode,
                                                      ChiefdomCode = model.ChiefdomCode,
