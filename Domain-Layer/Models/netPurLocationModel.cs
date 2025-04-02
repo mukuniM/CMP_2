@@ -26,6 +26,14 @@ namespace Domain_Layer.Models
         //  public string LSTGRNNO { get; set; }
         public string GITLOC { get; set; }
         //  public string LSTTRPRECNO { get; set; }
+        public int LOCATIONGROUP { get; set; }
+        public string LOCATIONGROUPNAME { get; set; }
+        public string PRICINGNAME { get; set; }
+    }
 
+    public class RegionModel
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
     }
 }

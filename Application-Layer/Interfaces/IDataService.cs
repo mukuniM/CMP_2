@@ -56,6 +56,7 @@ namespace Application_Layer.Interfaces
         Task<UsersModel> UsersDeviceLogin(UsersModel model);
         Task<UsersModel> UsersPortalLogin(UsersModel model);
         Task<UsersModel> UsersGet(int Id);
+        Task<List<UsersModel>> CashiersGetByLocation(string location);
         Task<UsersModel> UsersGetByEmail(string email);
         Task<List<UsersModel>> UsersGetAll();
         Task<bool> ActivateAccount(string securityKey);
@@ -89,6 +90,7 @@ namespace Application_Layer.Interfaces
 
         Task<List<UsersModel>> UsersGetByBudget(int id);
         Task<UsersModel> UserGetByBudget(int id);
+        Task<BudgetRequestReconciliationModel> BudgetRequestReconciliationCreate(BudgetRequestReconciliationModel model);
         Task<BudgetRequestModel> InsertBudgetRequest(BudgetRequestModel model);
         Task<BudgetRequestModel> UpdateBudgetRequest(BudgetRequestModel model);
         Task<List<BudgetRequestModel>> GetAutoApprovedBudgetRequestsFromDatabase();
@@ -244,6 +246,7 @@ namespace Application_Layer.Interfaces
         Task<int> NetProvinceUpdate(netPurLocationModel model);
         Task<List<netPurLocationModel>> LocationGetAll();
         Task<List<netPurLocationModel>> NetProvinceGet();
+        Task<List<RegionModel>> NetRegionGet();
         Task<List<netPurLocationModel>> NetProvinceGetByCode(string ProvinceCode);
         Task<List<netPurLocationModel>> NetDistrictGetByCode(string DistrictCode);
         Task<List<netPurLocationModel>> NetChiefdomGetByCode(string ChiefdomCode);
@@ -255,6 +258,7 @@ namespace Application_Layer.Interfaces
         Task<int> NetBulkingPointCreate(netPurLocationModel model);
         Task<int> NetBulkingPointUpdate(netPurLocationModel model);
         Task<List<netPurLocationModel>> NetSateliteGet(string DistrictCode);
+        Task<List<netPurLocationModel>> NetWarehouseGet(string DistrictCode);
         Task<List<netPurLocationModel>> NetLocationSiteGet(string SateliteCode);
         Task<List<netPurLocationModel>> NetDistrictGet(string ProvinceCode);
         Task<List<netPurLocationModel>> NetDistrictGetByName(string ProvinceCode, string District);
@@ -309,6 +313,7 @@ namespace Application_Layer.Interfaces
 
         //Transporters
         Task<List<TransporterModel>> TransporterGetByLocation(string satelite, string location, int page = 1, int rowCount = 250);
+        Task<List<TransporterModel>> TransporterGetByRegion(string location);
         Task<List<TransporterModel>> TransporterGetLocation(string location);
         Task<int> TransporterCreate(TransporterModel model);
 

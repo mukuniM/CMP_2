@@ -95,7 +95,6 @@ namespace Domain_Layer.Models
         public float ProcurementTimelines { get; set; }
         public int PremiumPricingTransactions { get; set; }
         public float PremiumPricingTransactionsPercentage { get; set; }
-
         public int Cashier { get; set; }
         public string CashierName { get; set; }
         public string WarehouseCode { get; set; }
@@ -167,5 +166,7 @@ namespace Domain_Layer.Models
         public DateTime CreatedOn { get; set; } = DateTime.Now;
         public DateTime? ModifiedOn { get; set; }
         public int Status { get; set; }
+        public string ExpenseModelJson { get; set; }
+        public List<ExpenseModel> ExpenseModel { get; set; }
     }
 }

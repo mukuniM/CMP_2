@@ -7,6 +7,7 @@ namespace Domain_Layer.Models
     public class TransporterModel
     {
         public int Id { get; set; }
+        public int Region { get; set; }
         public string TransporterType { get; set; }
         public string TransporterID { get; set; }
         public DateTime CreatedDate { get; set; }
@@ -25,6 +26,7 @@ namespace Domain_Layer.Models
         public string Consumption { get; set; }
         public float Distance { get; set; }
         public float Rate { get; set; }
+        public float Tonnage { get; set; }
         public float TaxValue { get; set; }
         public string VehicleNumber { get; set; }
         public string CreatedBy { get; set; }

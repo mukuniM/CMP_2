@@ -111,6 +111,21 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("getTransporterByRegion")]
+        public async Task<ActionResult<TransporterModel>> getTransporterByRegion(string location)
+        {
+            try
+            {
+                var output = await _db.TransporterGetByRegion(location);
+                return _response.getResponse(output, "Transporters not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getTransporterLocation")]
         public async Task<ActionResult<TransporterModel>> getTransporterLocation(string location)
         {

@@ -43,18 +43,17 @@
                                 <label for="Email">Email</label>
                             </div>
                             <div class="form-floating form-floating-outline mb-4">
-                                <select class="form-control" name="TransporterType" id="TransporterType" required>
-                                    <option value="COMACO" selected>Comaco</option>
-                                    <option value="HIRED">Hired</option>
-                                </select>
-                                <label for="TransporterType">Transporter Type</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
                                 <select class="form-control" name="Status" id="Status" required>
                                     <option value="Activated" selected>Activated</option>
                                     <option value="Deactivated">Deactivated</option>
                                 </select>
                                 <label for="Status">Status</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="regionSpinner"></span>
+                                <select class="form-control" name="Region" id="Region" required>
+                                </select>
+                                <label for="Region">Province</label>
                             </div>
                         </div>
                     </div>
@@ -83,13 +82,24 @@
                                 <input type="number" class="form-control" name="TaxValue" id="TaxValue" placeholder="Tax Value" required />
                                 <label for="TaxValue">Tax Value</label>
                             </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="Tonnage" id="Tonnage" placeholder="Tonnage" required />
+                                <label for="Tonnage">Tonnage</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control" name="TransporterType" id="TransporterType" required>
+                                    <option value="COMACO" selected>Comaco</option>
+                                    <option value="HIRED">Hired</option>
+                                </select>
+                                <label for="TransporterType">Transporter Type</label>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         <div class="row g-2">
-            <div class="col-sm-12 col-md-6">
+            @*<div class="col-sm-12 col-md-6">
                 <div class="card mb-0">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Location Information</h5>
@@ -113,7 +123,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>*@
             <div class="col-sm-12 col-md-6">
                 <div class="card mb-0">
                     <div class="card-header d-flex justify-content-between align-items-center">
@@ -146,7 +156,8 @@
         if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
-        await getProvinceData();
+        await getRegionData();
+        //await getProvinceData();
         $('#createdBy').val(userName);
     });
 
@@ -169,6 +180,24 @@
                 document.getElementById('ProvinceName').value = province.name;
                 await provinceChangeListener();
                 $("#provinceSpinner").addClass('d-none');
+            }
+        });
+    }
+
+    async function getRegionData() {
+        $('#Region').empty();
+        $("#regionSpinner").removeClass('d-none');
+
+        await makeGetRequest(baseUrl + "getRegions").then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#Region').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title.trim(),
+                    }));
+                });
+
+                $("#regionSpinner").addClass('d-none');
             }
         });
     }
@@ -266,8 +295,8 @@
         const distance = document.getElementById('Distance');
         const rate = document.getElementById('Rate');
         const taxValue = document.getElementById('TaxValue');
-        const provinceCode = document.getElementById('ProvinceCode');
-        const districtCode = document.getElementById('DistrictCode');
+        // const provinceCode = document.getElementById('ProvinceCode');
+        // const districtCode = document.getElementById('DistrictCode');
             
         // Clear previous error messages
         document.querySelectorAll('.error-message').forEach(el => el.remove());
@@ -305,14 +334,14 @@
             showError(taxValue, 'Tax Value is required');
             formValid = false;
         }
-        if (!provinceCode.value) {
-            showError(provinceCode, 'Province is required');
-            formValid = false;
-        }
-        if (!districtCode.value) {
-            showError(districtCode, 'District is required');
-            formValid = false;
-        }
+        // if (!provinceCode.value) {
+        //     showError(provinceCode, 'Province is required');
+        //     formValid = false;
+        // }
+        // if (!districtCode.value) {
+        //     showError(districtCode, 'District is required');
+        //     formValid = false;
+        // }
         if (!phoneNumber.value) {
             showError(phoneNumber, 'Phone Number is required');
             formValid = false;

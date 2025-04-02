@@ -618,7 +618,7 @@ namespace Infrustructure_Layer.DataAccess
                 if (output.Count == 0)
                 {
                     // Log unsuccessful login attempt
-                    //await LogActivity("Device", $"Error occurred during login: {ex.Message}", "Login", model.Email, model.Email);
+                    await LogActivity("Device", $"Error occurred during login", "Login", model.Email, model.Email, model.Email);
                     return null; // User not found
                 }
 
@@ -698,7 +698,7 @@ namespace Infrustructure_Layer.DataAccess
                 var agiModel = await SelectApprovalGroupItemByUserId(data.Id);
 
                 // Get user permissions
-                var permissionsModel = await PermissionsGet(data.Id);
+                var permissionsModel = await PermissionsGet(data.RoleId);
 
                 
                 if (agiModel != null)
@@ -756,6 +756,19 @@ namespace Infrustructure_Layer.DataAccess
             }
 
             return output.FirstOrDefault();
+        }
+
+        public async Task<List<UsersModel>> CashiersGetByLocation(string location)
+        {
+            List<UsersModel> output = new List<UsersModel>();
+            output = await _db.LoadDataAsync<UsersModel, dynamic>(_sp.CashiersGetByLocation,
+                                                 new
+                                                 { location = location },
+                                                 connectionStringName,
+                                                 true);
+
+            
+            return output;
         }
 
         public async Task<List<UsersModel>> UsersGetByLocation(string location, int page = 1, int rowCount = 80)
@@ -2477,6 +2490,18 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<RegionModel>> NetRegionGet()
+        {
+            List<RegionModel> output = new List<RegionModel>();
+            output = await _db.LoadDataAsync<RegionModel, dynamic>(_sp.NetRegionGet,
+                                                 new
+                                                 { },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
+        }
+
         public async Task<List<netPurLocationModel>> NetProvinceGetByCode(string ProvinceCode)
         {
             List<netPurLocationModel> output = new List<netPurLocationModel>();
@@ -2541,6 +2566,18 @@ namespace Infrustructure_Layer.DataAccess
         {
             List<netPurLocationModel> output = new List<netPurLocationModel>();
             output = await _db.LoadDataAsync<netPurLocationModel, dynamic>(_sp.NetSateliteGet,
+                                                 new
+                                                 { DistrictCode = DistrictCode },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
+        }
+
+        public async Task<List<netPurLocationModel>> NetWarehouseGet(string DistrictCode)
+        {
+            List<netPurLocationModel> output = new List<netPurLocationModel>();
+            output = await _db.LoadDataAsync<netPurLocationModel, dynamic>(_sp.NetWarehouseGet,
                                                  new
                                                  { DistrictCode = DistrictCode },
                                                  connectionStringName,
@@ -3764,10 +3801,8 @@ namespace Infrustructure_Layer.DataAccess
                                                  CreatedBy = model.CreatedBy,
                                                  ModifyBy = model.ModifyBy,
                                                  Status = model.Status,
-                                                 ProvinceCode = model.ProvinceCode,
-                                                 ProvinceName = model.ProvinceName,
-                                                 DistrictCode = model.DistrictCode,
-                                                 DistrictName = model.DistrictName
+                                                 LocationGroup = model.Region,
+                                                 Tonnage = model.Tonnage
                                              },
                                              connectionStringName,
                                              true);
@@ -3784,6 +3819,20 @@ namespace Infrustructure_Layer.DataAccess
                                                     Location = location,
                                                     Page = page,
                                                     rowCount = rowCount
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output;
+        }
+
+        public async Task<List<TransporterModel>> TransporterGetByRegion(string location)
+        {
+            List<TransporterModel> output = new List<TransporterModel>();
+            output = await _db.LoadDataAsync<TransporterModel, dynamic>(_sp.TransporterGetByRegion,
+                                                new
+                                                {
+                                                    LocationGroup = location
                                                 },
                                                 connectionStringName,
                                                 true);
@@ -4060,10 +4109,12 @@ namespace Infrustructure_Layer.DataAccess
             var provinceData = await NetLocationGet(model.ProvinceCode);
             var districtData = await NetLocationGet(model.DistrictCode);
             var sateliteData = await NetLocationGet(model.SateliteCode);
+            var wareHouseData = await NetLocationGet(model.WarehouseCode);
 
             model.ProvinceName = provinceData.NAME;
             model.DistrictName = districtData.NAME;
             model.SateliteName = sateliteData.NAME;
+            model.WarehouseName = wareHouseData.NAME;
 
             var user = await UsersGet(model.UserId);
             model.Username = user != null ? $"{user.FirstName} {user.LastName}" : SYSADMIN;
@@ -4093,8 +4144,8 @@ namespace Infrustructure_Layer.DataAccess
                                            model.DistrictName,
                                            model.SateliteCode,
                                            model.SateliteName,
-                                           model.LocationCode,
-                                           model.LocationName,
+                                           model.WarehouseCode,
+                                           model.WarehouseName,
                                            model.Transporter,
                                            model.ConsumptionRate,
                                            model.Fuel,
@@ -4106,21 +4157,12 @@ namespace Infrustructure_Layer.DataAccess
                                            model.PriceType,
                                            model.UnitPrice,
                                            model.CropCost,
-                                           model.DSACost1,
-                                           model.DSACost2,
-                                           model.DSACost3,
-                                           model.DSACost4,
-                                           model.DSACost5,
-                                           model.DSACost1Description,
-                                           model.DSACost2Description,
-                                           model.DSACost3Description,
-                                           model.DSACost4Description,
-                                           model.DSACost5Description,
                                            model.LineTotal,
                                            model.LineVat,
                                            model.Username,
                                            model.WorkFlowMasterId,
                                            model.UserId,
+                                           model.Cashier,
                                            CurrentApproverGroup,
                                            CreatedBy = model.Username,
                                        }, connectionStringName, true);
@@ -4144,7 +4186,7 @@ namespace Infrustructure_Layer.DataAccess
                                              CreatedBy = model.Username,
                                          }, connectionStringName, true);
 
-                await _db.SaveDataAsync(_sp.TruckLoadCreate,
+                /*await _db.SaveDataAsync(_sp.TruckLoadCreate,
                                        new
                                        {
                                            ReferenceNumber = model.ReferenceNumber,
@@ -4171,10 +4213,76 @@ namespace Infrustructure_Layer.DataAccess
                                            QtyLoadedBalance = model.Kilograms,
                                            CreatedBy = model.Username,
                                            Status = "Pending"
-                                       }, connectionStringName, true);
+                                       }, connectionStringName, true); */
+
+            }
+
+            if (brId > 0)
+            {
+                foreach (var item in model.BudgetRequestExpenseModel)
+                {
+                    await _db.SaveDataAsync(_sp.BudgetRequestExpenseCreate,
+                                         new
+                                         {
+                                             BudgetRequestId = brId,
+                                             DSADescription = item.DSADescription,
+                                             DSACost = item.DSACost,
+                                             CreatedBy = model.Username
+                                         }, connectionStringName, true);
+
+                }
             }
 
             return await SelectBudgetRequestById(brId);
+
+        }
+
+        public async Task<BudgetRequestReconciliationModel> SelectBudgetRequestReconciliationById(int Id)
+        {
+            List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.BudgetRequestReconciliationGet,
+                                    new { Id }, connectionStringName, true);
+            return results.FirstOrDefault();
+        }
+
+        public async Task<BudgetRequestReconciliationModel> BudgetRequestReconciliationCreate(BudgetRequestReconciliationModel model)
+        {
+            int brId = await _db.SaveDataAsync(_sp.BudgetRequestReconciliationCreate,
+                                       new
+                                       {
+                                           model.ReferenceNumber,
+                                           model.RequestCode,
+                                           model.ReferenceId,
+                                           model.BulkingBags,
+                                           model.BulkingQuantity,
+                                           model.BulkingVarianceBags,
+                                           model.BulkingVarianceQuantity,
+                                           model.LoadingBags,
+                                           model.LoadingQuantity,
+                                           model.LoadingVarianceBags,
+                                           model.LoadingVarianceQuantity,
+                                           model.CreatedBy,
+                                           model.CreatedOn,
+                                           model.Status
+                                       }, connectionStringName, true);
+            if (brId > 0)
+            {
+                foreach(var item in model.ExpenseModel)
+                {
+                    await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
+                                         new
+                                         {
+                                             ReferenceId = brId,
+                                             BudgetRequestCode = model.RequestCode,
+                                             DSADescription = item.DSADescription,
+                                             DSACost = item.DSACost,
+                                             CreatedBy = model.CreatedBy,
+                                             CreatedOn = item.CreatedOn
+                                         }, connectionStringName, true);
+
+                }
+            }
+
+            return await SelectBudgetRequestReconciliationById(brId);
 
         }
 
@@ -4527,7 +4635,38 @@ namespace Infrustructure_Layer.DataAccess
                                   CashierId = cashierId
                               },
                               connectionStringName, true);
+            
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
+
             return results;
+        }
+
+        // Helper method to deserialize JSON list
+        private List<BudgetRequestExpenseModel> DeserializeBudgetRequestExpenseModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<BudgetRequestExpenseModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<BudgetRequestExpenseModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<BudgetRequestExpenseModel>();
+            }
         }
 
         public async Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(String location, int page = 1, int rowCount = 250, int cashierId = 0)
@@ -4541,7 +4680,37 @@ namespace Infrustructure_Layer.DataAccess
                                   CashierId = cashierId
                               },
                               connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.ExpenseModelJson))
+                {
+                    request.ExpenseModel = DeserializeExpenseModelList(request.ExpenseModelJson);
+                }
+                else
+                {
+                    request.ExpenseModel = new List<ExpenseModel>(); // Ensure it's not null
+                }
+            }
+
             return results;
+        }
+
+        // Helper method to deserialize JSON list
+        private List<ExpenseModel> DeserializeExpenseModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<ExpenseModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<ExpenseModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<ExpenseModel>();
+            }
         }
 
         public async Task<List<BudgetRequestModel>> GetAllBudgetRequestReport(String location, String filterBy)
@@ -4603,6 +4772,7 @@ namespace Infrustructure_Layer.DataAccess
             var response = await AssignBudgetRequestChildElements(results);
             return response.FirstOrDefault();
         }
+
         public async Task<BudgetRequestModel> SelectBudgetRequestByReference(string ReferenceNumber)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGetByReference,

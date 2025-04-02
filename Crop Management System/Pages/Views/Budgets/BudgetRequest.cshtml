@@ -22,6 +22,89 @@
     <form id="formData" enctype="multipart/form-data">
         <div class="row g-2">
             <div class="col-sm-12 col-md-6">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Location Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
+                                <select class="form-control " name="ProvinceCode" id="provinceCode" onchange="provinceChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="ProvinceName" id="provinceName" />
+                                <input class="visually-hidden" name="LocationGroup" id="locationGroup" value="" />
+                                <label for="provinceCode">Province</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
+                                <select class="form-control" name="DistrictCode" id="districtCode" onchange="districtChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="DistricName" id="districtName" />
+                                <label for="districtCode">Farmer Service Centre</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="sateliteSpinner"></span>
+                                <select class="form-control" name="SateliteCode" id="sateliteCode" onchange="sateliteChangeListener()" required>
+                                </select>
+                                <input class="visually-hidden" name="SateliteName" id="sateliteName" />
+                                <label for="sateliteName">Chiefdom</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="warehouseSpinner"></span>
+                                <select class="form-control" name="WarehouseCode" id="warehouseCode" required>
+                                </select>
+                                <input class="visually-hidden" name="WarehouseName" id="warehouseName" />
+                                <label for="warehouseName">Warehouse</label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Crop Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control" name="CropCode" id="cropCode" onchange="cropListenerChange()" required>
+                                </select>
+                                <input hidden name="CropName" id="cropName" />
+                                <label for="cropCode">Crop</label>
+                            </div>
+                            @*<div class="form-floating form-floating-outline mb-4">
+                                <select class="form-control " name="PriceType" id="priceType" required>
+                                    <option value="Comaco">Comaco Price</option>
+                                    <option value="Premium">Premium Price</option>
+                                </select>
+                                <label for="priceType">Price Type</label>
+                            </div>*@
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly class="form-control" name="PriceType" id="priceType" required />
+                                <label for="priceType">Price Type</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="Kilograms" id="kilograms" placeholder="0" onchange="calculateCropCost()" />
+                                <label for="kilograms">Kilograms</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="form-control" name="UnitPrice" id="unitPrice" placeholder="0" onchange="calculateCropCost()" />
+                                <label for="unitPrice">Unit Price</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="number" class="form-control" name="CropCost" id="cropCost" placeholder="0" />
+                                <label for="cropCost">Crop Cost</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-sm-12 col-md-6">
                 <div class="card mb-3">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Request Information</h5>
@@ -40,6 +123,12 @@
                     </div>
                     <div class="card-body">
                         <div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="cashierSpinner"></span>
+                                <select class="form-control" name="Cashier" id="cashier" required>
+                                </select>
+                                <label for="cashier">Cashier</label>
+                            </div>
                             <div class="form-floating form-floating-outline mb-4">
                                 <textarea style="min-height: 110px;" class="form-control" name="RequestDescription" id="requestDescription"></textarea>
                                 <label for="requestDescription">Request Description</label>
@@ -70,77 +159,7 @@
                 </div>
             </div>
         </div>
-        <div class="row g-2">
-            <div class="col-sm-12 col-md-6">
-                <div class="card mb-0">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Location Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="provinceSpinner"></span>
-                                <select class="form-control " name="ProvinceCode" id="provinceCode" onchange="provinceChangeListener()" required>
-                                </select>
-                                <input class="visually-hidden" name="ProvinceName" id="provinceName" />
-                                <label for="provinceCode">Province</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
-                                <select class="form-control" name="DistrictCode" id="districtCode" onchange="districtChangeListener()" required>
-                                </select>
-                                <input class="visually-hidden" name="DistricName" id="districtName" />
-                                <label for="districtCode">Farmer Service Centre</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="sateliteSpinner"></span>
-                                <select class="form-control" name="SateliteCode" id="sateliteCode" onchange="sateliteChangeListener()" required>
-                                </select>
-                                <input class="visually-hidden" name="SateliteName" id="sateliteName" />
-                                <label for="sateliteName">Chiefdom</label>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12 col-md-6">
-                <div class="card mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Crop Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <select class="form-control" name="CropCode" id="cropCode" onchange="cropListenerChange()" required>
-                                </select>
-                                <input hidden name="CropName" id="cropName" />
-                                <label for="cropCode">Crop</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <select class="form-control " name="PriceType" id="priceType" required>
-                                    <option value="Comaco">Comaco Price</option>
-                                    <option value="Premium">Premium Price</option>
-                                </select>
-                                <label for="priceType">Price Type</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input type="number" class="form-control" name="Kilograms" id="kilograms" placeholder="0" onchange="calculateCropCost()" />
-                                <label for="kilograms">Kilograms</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input type="number" class="form-control" name="UnitPrice" id="unitPrice" placeholder="0" onchange="calculateCropCost()" />
-                                <label for="unitPrice">Unit Price</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input readonly type="number" class="form-control" name="CropCost" id="cropCost" placeholder="0" />
-                                <label for="cropCost">Crop Cost</label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        
         <div class="row g-2">
             <div class="col-sm-12">
                 <div class="card mb-4">
@@ -225,6 +244,7 @@
         // Fetch necessary data asynchronously
         await getProvinceData();
         await getCrops();
+        await getCashiers();
 
         if (budgetRequestIdValue) {
             await getBudgetRequestById(budgetRequestIdValue);
@@ -244,18 +264,18 @@
         $('#saveDescription').click(function () {
             var description = $('#descriptionInput').val(); // Get description from input field
             if (description != '') { // Check if description is not empty
-                var fieldHTML = '<div class="form-floating form-floating-outline mb-4">' +
-                    '<input class="visually-hidden" name="DSACost' + x + 'Description" value="' + description + '" />' +
-                    '<input type="number" class="form-control" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
-                    '<label for="dsaCost' + x + '">' + description + '</label>' +
-                    '</div>';
+                var fieldHTML = '<div class="formFields" id="formFields' + x + '">' +
+    '<div class="form-floating form-floating-outline mb-4">' +
+    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="DSADescription' + x + '" value="' + description + '" />' +
+    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
+    '<label for="dsaCost' + x + '">' + description + '</label>' +
+    '</div>' +
+    '</div>';
                 x++; // Increment field counter
                 $(wrapper).append(fieldHTML); // Add field HTML
                 $('#descriptionModal').modal('hide'); // Hide modal popup
                 $('#descriptionInput').val('');
-                if (x > 5) {
-                    $('#addMore').addClass('d-none');
-                }
+                
             } else {
                 alert('Please enter a description.'); // Alert user to enter description if input is empty
             }
@@ -341,6 +361,39 @@
         });
     }
 
+        // Listener to update priceType when a satellite is selected
+    $('#sateliteCode').on('change', function() {
+        let selectedOption = $(this).find(':selected'); // Get selected option
+        let priceType = selectedOption.data('price-type'); // Retrieve priceType
+
+        $('#priceType').val(priceType || ''); // Update the priceType input
+    });
+
+    $('#provinceCode').on('change', function() {
+        let selectedOption = $(this).find(':selected'); // Get selected option
+        let priceType = selectedOption.data('location-group'); // Retrieve priceType
+
+        $('#locationGroup').val(priceType || ''); // Update the priceType input
+    });
+
+    async function getCashiers() {
+            // Clear existing options before adding new ones
+        $('#cashier').empty();
+        var locationValue = document.getElementById("sateliteCode").value;
+        await makeGetRequest(baseUrl + `getCashiersByLocation?location=${locationValue}`).then(response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#cashier').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.firstName.trim() + " " + dataList.lastName.trim(),
+                    }));
+                });
+                cropListenerChange();
+
+            }
+        });
+    }
+
 
     function closeDescriptionModal() {
         $("#descriptionModal").modal("hide");
@@ -365,6 +418,7 @@
                     $('#provinceCode').append($('<option>', {
                         value: dataList.location.trim(),
                         text: dataList.name.trim(),
+                            'data-location-group': dataList.locationgroup
                     }));
                 });
 
@@ -385,8 +439,9 @@
         $("#transporterSpinner").removeClass('d-none');
 
         var sateliteValue = document.getElementById("districtCode").value;
-        var locationValue = document.getElementById("sateliteCode").value;
-        await makeGetRequest(baseUrl + `getTransporterByLocation?satelite=${sateliteValue}&location=${locationValue}`).then(async response => {
+            var locationValue = document.getElementById("sateliteCode").value;
+            var locationGroup = document.getElementById("locationGroup").value;
+        await makeGetRequest(baseUrl + `getTransporterByRegion?location=${locationGroup}`).then(async response => {
             if (response && response.results) {
                 transporters = response.results;
                 response.results.forEach(dataList => {
@@ -397,6 +452,7 @@
                 });
             }
         });
+        getCashiers();
         $("#transporterSpinner").addClass('d-none');
     }
 
@@ -404,20 +460,36 @@
     async function districtChangeListener() {
         $('#sateliteCode').empty();
         $("#sateliteSpinner").removeClass('d-none');
+        $('#warehouseCode').empty();
+        $("#warehouseSpinner").removeClass('d-none');
 
         var districtValue = document.getElementById("districtCode").value;
+        await makeGetRequest(baseUrl + `getWarehouses?disctrictCode=${districtValue}`).then(async response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#warehouseCode').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim()
+                    }));
+                });
+            }
+        });
+
         await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
             if (response && response.results) {
                 response.results.forEach(dataList => {
                     $('#sateliteCode').append($('<option>', {
                         value: dataList.location.trim(),
                         text: dataList.name.trim(),
+                        'data-price-type': dataList.pricingname.trim()
                     }));
                 });
                 await sateliteChangeListener();
             }
         });
+
         $("#sateliteSpinner").addClass('d-none');
+        $("#warehouseSpinner").addClass('d-none');
     }
 
     // Function to handle province change event
@@ -517,12 +589,24 @@
         $("#btnIcon").addClass('d-none');
         document.getElementById('submitButton').disabled = true;
 
+        var expenses = [];
+
+        $('.formFields').each(function () {
+    var description = $(this).find('.dsaDescription').val(); // Now finds the correct input
+    var amount = parseFloat($(this).find('.dsaCost').val()) || 0; // Now finds the correct input
+
+    if (description && amount > 0) {
+        expenses.push({ dsaDescription: description, dsaCost: amount });
+    }
+});
+
         // Collect form data
         var formData = $('#formData').serializeArray().reduce(function (obj, item) {
             obj[item.name] = item.value;
             return obj;
         }, {});
 
+        formData.budgetRequestExpenseModel = expenses;
         // Basic validation
         var isValid = true;
         var errorMessage = "";
@@ -578,7 +662,8 @@
             document.getElementById('btnSubmit').disabled = false;
             return; // Prevent form submission
         }
-
+        console.log(expenses);
+        console.log(formData);
         // Proceed with form submission
         if (@Model.updateData.ToString().ToLower()) {
             await updateBudgetRequest(formData);

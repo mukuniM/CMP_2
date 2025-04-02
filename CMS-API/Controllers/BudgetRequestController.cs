@@ -51,6 +51,56 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpPost]
+        [Route("BudgetRequestReconciliationCreate")]
+        public async Task<ActionResult<BudgetRequestReconciliationModel>> BudgetRequestReconciliationCreate([FromBody] BudgetRequestReconciliationRequestModel model)
+        {
+            try
+            {
+                List<ResponseModel> jsonResponseArray = new List<ResponseModel>();
+                foreach (var modelData in model.Results)
+                {
+                    try
+                    {
+                        var output = await _db.BudgetRequestReconciliationCreate(modelData);
+                        if (output != null)
+                        {
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = false,
+                                results = output
+                            });
+                            await _db.LogActivity("Mobile", "Success: " + output, modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+                        }
+                        else
+                        {
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = true,
+                                errorMessage = "Error while making budget Request Reconciliation"
+                            });
+                            await _db.LogActivity("Mobile", "Error while making budget Request Reconciliation", modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        await _db.LogActivity("Mobile", "Exception: " + e.Message, modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.CreatedBy, JsonConvert.SerializeObject(model.Results));
+                        jsonResponseArray.Add(new ResponseModel
+                        {
+                            error = true,
+                            errorMessage = e.Message
+                        });
+                    }
+                }
+                return _response.getResponse(jsonResponseArray, "");
+            }
+            catch (Exception e)
+            {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, model.Results.First().ReferenceNumber, "Create Budget Request Reconciliation", model.Results.First().CreatedBy, JsonConvert.SerializeObject(model.Results));
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         //create
         [HttpPost]
         [Route("retireBudgetRequest")]

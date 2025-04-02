@@ -18,6 +18,8 @@ namespace Domain_Layer.Models
         public DateTime SuspendedDuration { get; set; }
         public string Gender { get; set; }
         public string PhoneNumber { get; set; }
+        public string Role { get; set; }
+        public string NRCNumber { get; set; }
         public int RoleId { get; set; }
         public int ApprovalGroup { get; set; }
         public string ApprovalGroupName { get; set; }
@@ -31,6 +33,7 @@ namespace Domain_Layer.Models
 
         // Permissions list (added for the new feature)
         public List<PermissionsModel> PermissionsModel { get; set; }
+        public List<PermissionsModel> Permissions { get; set; }
     }
 
 }

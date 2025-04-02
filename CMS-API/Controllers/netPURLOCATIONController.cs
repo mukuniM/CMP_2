@@ -134,6 +134,21 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("getRegions")]
+        public async Task<ActionResult<IEnumerable<RegionModel>>> getRegions()
+        {
+            try
+            {
+                var output = await _db.NetRegionGet();
+                return _response.getResponse(output, "Regions not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getProvincesByCode")]
         public async Task<ActionResult<IEnumerable<netPurLocationModel>>> getProvincesByCode(string provinceCode)
         {
@@ -376,6 +391,21 @@ namespace CMS_API.Controllers
             try
             {
                 var output = await _db.NetSateliteGet(disctrictCode);
+                return _response.getResponse(output, "Satellite not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getWarehouses")]
+        public async Task<ActionResult<IEnumerable<netPurLocationModel>>> getWarehouses(string disctrictCode)
+        {
+            try
+            {
+                var output = await _db.NetWarehouseGet(disctrictCode);
                 return _response.getResponse(output, "Satellite not found");
             }
             catch (Exception e)

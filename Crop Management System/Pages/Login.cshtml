@@ -168,7 +168,7 @@
                 var userGender = response.results.gender;
                 var district = response.results.district;
                 var province = response.results.province;
-                var permissions = JSON.stringify(response.permissions);
+                var permissions = JSON.stringify(response.results.permissionsModel);
 
                 // Add to cookie
                 setCookie("userId", userId, 10);

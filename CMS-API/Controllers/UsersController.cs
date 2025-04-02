@@ -107,6 +107,22 @@ namespace CMS_API.Controllers
             }
         }
 
+        //get
+        [HttpGet]
+        [Route("getCashiersByLocation")]
+        public async Task<ActionResult<List<UsersModel>>> getCashiersByLocation(string location)
+        {
+            try
+            {
+                var output = await _db.CashiersGetByLocation(location);
+                return _response.getResponse(output, "Users not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpPost]
         [Route("deviceLogin")]
         public async Task<ActionResult<UsersModel>> UsersDeviceLogin([FromBody] UsersModel model)
