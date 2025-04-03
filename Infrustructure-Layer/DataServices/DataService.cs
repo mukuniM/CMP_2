@@ -1693,9 +1693,9 @@ namespace Infrustructure_Layer.DataAccess
                                                      FarmerId = model.FarmerId,
                                                      FarmerName = model.FarmerName,
                                                      FarmerPhone = model.FarmerPhone,
-                                                     Province = provinceData.NAME,
-                                                     District = districtData.NAME,
-                                                     Chiefdom = locationData.NAME,
+                                                     Province = model.Province,
+                                                     District = model.District,
+                                                     Chiefdom = model.Chiefdom,
                                                      ProvinceCode = model.ProvinceCode,
                                                      DistrictCode = model.DistrictCode,
                                                      ChiefdomCode = model.ChiefdomCode,
@@ -1723,7 +1723,6 @@ namespace Infrustructure_Layer.DataAccess
                                                      QualityCheckerId = model.QualityCheckerId,
                                                      QualityCommissionRate = model.QualityCommissionRate,
                                                      QualityCommissionAmount = model.QualityCommissionAmount
-
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -4239,6 +4238,54 @@ namespace Infrustructure_Layer.DataAccess
 
         }
 
+        public async Task<int> InsertBudgetRequestReconciliation(BudgetRequestReconciliationModel model)
+        {
+            int brId = await _db.SaveDataAsync(_sp.BudgetRequestReconciliationCreate,
+                                       new
+                                       {
+                                           model.ReferenceId,
+                                           model.ReferenceNumber,
+                                           model.RequestCode,
+                                           model.BulkingBags,
+                                           model.BulkingQuantity,
+                                           model.BulkingVarianceBags,
+                                           model.BulkingVarianceQuantity,
+                                           model.LoadingBags,
+                                           model.LoadingQuantity,
+                                           model.LoadingVarianceBags,
+                                           model.LoadingVarianceQuantity,
+                                           model.CreatedBy,
+                                           model.ModifiedBy,
+                                           model.CreatedOn,
+                                           model.ModifiedOn,
+                                           model.Status
+                                       }, connectionStringName, true);
+            
+            if (brId > 0)
+            {
+                foreach (var item in model.ExpenseModel)
+                {
+                    await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
+                                         new
+                                         {
+                                             ReferenceId = brId,
+                                             BudgetRequestCode = model.RequestCode,
+                                             DSADescription = item.DSADescription,
+                                             DSACost = item.DSACost,
+                                             CreatedBy = item.CreatedBy,
+                                             CreatedOn = item.CreatedOn,
+                                             ModifiedBy = item.ModifiedBy,
+                                             ModifiedOn = item.ModifiedOn,
+                                             Status = item.Status
+                                         }, connectionStringName, true);
+
+                }
+            }
+
+            return brId;
+
+        }
+
         public async Task<BudgetRequestReconciliationModel> SelectBudgetRequestReconciliationById(int Id)
         {
             List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.BudgetRequestReconciliationGet,
@@ -4654,6 +4701,34 @@ namespace Infrustructure_Layer.DataAccess
             return results;
         }
 
+        public async Task<List<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 250, int cashierId = 0)
+        {
+            List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.BudgetRequestsReconciliationGetByLocation,
+                              new
+                              {
+                                  Location = location,
+                                  Page = page,
+                                  rowCount = rowCount,
+                                  CashierId = cashierId
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.ExpenseModelJson))
+                {
+                    request.ExpenseModel = DeserializeExpenseModelList(request.ExpenseModelJson);
+                }
+                else
+                {
+                    request.ExpenseModel = new List<ExpenseModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
         // Helper method to deserialize JSON list
         private List<BudgetRequestExpenseModel> DeserializeBudgetRequestExpenseModelList(string json)
         {
@@ -4671,7 +4746,23 @@ namespace Infrustructure_Layer.DataAccess
             }
         }
 
-        public async Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(String location, int page = 1, int rowCount = 250, int cashierId = 0)
+        //private List<ExpenseModel> DeserializeExpenseModelList(string json)
+        //{
+        //    if (string.IsNullOrWhiteSpace(json))
+        //        return new List<ExpenseModel>();
+
+        //    try
+        //    {
+        //        return JsonConvert.DeserializeObject<List<ExpenseModel>>(json);
+        //    }
+        //    catch (JsonException ex)
+        //    {
+        //        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+        //        return new List<ExpenseModel>();
+        //    }
+        //}
+
+        public async Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(string location, int page = 1, int rowCount = 250, int cashierId = 0)
         {
             List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.GetAllBudgetRequestReconciliations,
                               new

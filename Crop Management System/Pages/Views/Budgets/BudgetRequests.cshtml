@@ -91,7 +91,7 @@
     </div>
 
     <div class="col-12 mb-4">
-        <h5>Location Filter</h5>
+        <h5>Filter</h5>
         <div class="border border-info rounded p-3">
             <div class="row">
                 <div class="col-md-4">
@@ -115,6 +115,19 @@
                         <i class="icofont-dotted-down"></i>
                     </label>
                     <select class="form-control" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Status
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="Status" id="status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Partially Approved">Partial</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Declined">Declined</option>
                     </select>
                 </div>
             </div>
@@ -493,8 +506,9 @@
 
     async function getAllBudgetRequests() {
         var sateliteElement = document.getElementById("sateliteId").value;
+        var status = document.getElementById("status").value;
         try {
-            var response = await makeGetRequest(baseUrl + `getAllBudgetRequests?location=${sateliteElement}&page=1`);
+            var response = await makeGetRequest(baseUrl + `getAllBudgetRequests?location=${sateliteElement}&status=${status}&page=1`);
             if (response != null) {
                 $('#total').html(response.results.length);
                 var partiallyApprovedCount = response.results.filter(function (r) {

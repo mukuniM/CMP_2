@@ -124,6 +124,7 @@ namespace Infrustructure_Layer.Services
         public string GetAllBudgetRequests = baseValue + "GetAllBudgetRequests";
         public string GetAllBudgetRequestReconciliations = baseValue + "GetAllBudgetRequestReconciliations";
         public string GetAllBudgetRequestsReport = baseValue + "GetAllBudgetRequestsReport";
+        public string BudgetRequestsReconciliationGetByLocation = baseValue + "BudgetRequestsReconciliationGetByLocation";
         public string GetAllProcurementIndicatorsReport = baseValue + "GetAllProcurementIndicatorsReport";
         public string GetAllFarmerIndicatorsReport = baseValue + "GetAllFarmerIndicatorsReport";
         public string GetAllBudgetRequestsVarianceReport = baseValue + "GetAllBudgetRequestsVarianceReport";

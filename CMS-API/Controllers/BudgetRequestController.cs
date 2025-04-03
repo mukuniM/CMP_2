@@ -52,6 +52,56 @@ namespace CMS_API.Controllers
         }
 
         [HttpPost]
+        [Route("BudgetRequestsReconciliationCreate")]
+        public async Task<ActionResult<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationCreate(BudgetRequestReconciliationRequestModel model)
+        {
+            try
+            {
+                List<ResponseModel> jsonResponseArray = new List<ResponseModel>();
+                foreach (var modelData in model.Results)
+                {
+                    try
+                    {
+                        var output = await _db.InsertBudgetRequestReconciliation(modelData);
+                        if (output == 0)
+                        {
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = false,
+                                results = output
+                            });
+                            await _db.LogActivity("Mobile", "Success: " + output, modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.ReferenceNumber, JsonConvert.SerializeObject(modelData));
+                        }
+                        else
+                        {
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = true,
+                                errorMessage = "Error while making transaction"
+                            });
+                            await _db.LogActivity("Mobile", "Error while making Transaction", modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+                      }
+                    }
+                    catch (Exception e)
+                    {
+                        await _db.LogActivity("Mobile", "Exception: " + e.Message, modelData.ReferenceNumber, "Create Budget Request Reconciliation", modelData.CreatedBy, JsonConvert.SerializeObject(model.Results));
+                        jsonResponseArray.Add(new ResponseModel
+                        {
+                            error = true,
+                            errorMessage = e.Message
+                        });
+                    }
+                }
+                return _response.getResponse(jsonResponseArray, "");
+            }
+            catch (Exception e)
+            {
+                await _db.LogActivity("Mobile", "Exception: " + e.Message, model.Results.First().ReferenceNumber, "Create Budget Request Reconciliation", model.Results.First().CreatedBy, JsonConvert.SerializeObject(model.Results));
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpPost]
         [Route("BudgetRequestReconciliationCreate")]
         public async Task<ActionResult<BudgetRequestReconciliationModel>> BudgetRequestReconciliationCreate([FromBody] BudgetRequestReconciliationRequestModel model)
         {
@@ -278,14 +328,58 @@ namespace CMS_API.Controllers
                 return _response.errorResponse(e.Message);
             }
         }
+
         //getAll
         [HttpGet]
-        [Route("getAllBudgetRequests")]
-        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequests(string location, int page)
+        [Route("BudgetRequestsReconciliationByLocation")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestReconciliationModel>>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 80, int cashierId = 0)
         {
             try
             {
-                var output = await _db.SelectAllBudgetRequest(location, page);
+                var output = await _db.BudgetRequestsReconciliationGetByLocation(location, page, rowCount, cashierId);
+                if (output != null)
+                {
+                    PaginationData paginationData = new PaginationData
+                    {
+                        tablename = "BudgetRequest",
+                        Column = "Cashier",
+                        Id = cashierId.ToString(),
+                        rowCount = rowCount
+                    };
+                    var paginationDataa = await _db.PaginationData(paginationData);
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = paginationDataa.TotalRows,
+                        TotalPage = paginationDataa.TotalPage,
+                        results = output
+                    };
+                    return Ok(response);
+                }
+                else
+                {
+                    ResponseModel response = new ResponseModel
+                    {
+                        error = true,
+                        errorMessage = "Budget Request Reconciliation does not exist"
+                    };
+                    return Ok(response);
+                }
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        //getAll
+        [HttpGet]
+        [Route("getAllBudgetRequests")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequests(string location, string status, int page)
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequest(location, status, page);
                 if (output != null)
                 {
                     return _response.getResponse(output, "All Budget Request found");

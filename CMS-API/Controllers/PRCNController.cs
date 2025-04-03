@@ -131,7 +131,7 @@ namespace CMS_API.Controllers
         //getAll
         [HttpGet]
         [Route("getBRNByLocation")]
-        public async Task<ActionResult<IEnumerable<BRNModel>>> BRNGetByLocation(String location, int page = 1, int rowCount = 80)
+        public async Task<ActionResult<IEnumerable<BRNModel>>> BRNGetByLocation(string location, int page = 1, int rowCount = 80)
         {
             try
             {

@@ -92,13 +92,15 @@ namespace Application_Layer.Interfaces
         Task<UsersModel> UserGetByBudget(int id);
         Task<BudgetRequestReconciliationModel> BudgetRequestReconciliationCreate(BudgetRequestReconciliationModel model);
         Task<BudgetRequestModel> InsertBudgetRequest(BudgetRequestModel model);
+        Task<int> InsertBudgetRequestReconciliation(BudgetRequestReconciliationModel model);
         Task<BudgetRequestModel> UpdateBudgetRequest(BudgetRequestModel model);
         Task<List<BudgetRequestModel>> GetAutoApprovedBudgetRequestsFromDatabase();
         Task<BudgetRequestModel> AssignBudgetRequest(BudgetRequestModel model);
         Task<BudgetRequestModel> RetireBudgetRequest(BudgetRequestModel model);
         Task<BudgetRequestModel> ApproveBudgetRequest(BudgetRequestModel model, ApproverModel approver);
         Task<BudgetRequestModel> DeclineBudgetRequest(BudgetRequestModel model, ApproverModel approver);
-        Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, int page = 1);
+        Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, string status, int page = 1);
+        Task<List<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 800, int cashierId = 0);
         Task<List<BudgetRequestModel>> SelectPendingBudgetRequest(string location, int page = 1);
         Task<BudgetRequestModel> SelectBudgetRequestsReconcile(string id);
         Task<List<BudgetRequestModel>> GetAllBudgetRequest(string location, int page = 1, int rowCount = 80, int cashierId = 0);
