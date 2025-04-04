@@ -1,4 +1,4 @@
-var baseUrl = 'http://localhost:8020/';
+var baseUrl = 'https://localhost:44372/';
 //var baseUrl = 'http://41.175.5.134:8585/';
 
 

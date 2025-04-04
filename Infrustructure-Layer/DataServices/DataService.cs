@@ -4265,6 +4265,7 @@ namespace Infrustructure_Layer.DataAccess
             {
                 foreach (var item in model.ExpenseModel)
                 {
+                    await LogActivity("Mobile", "Insert Reconciliation Expense: ", brId.ToString(), "Create Budget Request Reconciliation Expense", item.CreatedBy, JsonConvert.SerializeObject(item));
                     await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
                                          new
                                          {
@@ -4637,13 +4638,38 @@ namespace Infrustructure_Layer.DataAccess
 
             return await SelectBudgetRequestById(model.Id);
         }
-        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, int page)
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, string status, int page)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAll,
                               new
                               {
                                   Location = location,
+                                  Status = status,
                                   Page = page
+                              }, connectionStringName, true);
+            var response = await AssignBudgetRequestChildElements(results);
+            return response;
+        }
+
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestRegional(string location, string status, int page)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllRegional,
+                              new
+                              {
+                                  Location = location,
+                                  Status = status,
+                                  Page = page
+                              }, connectionStringName, true);
+            var response = await AssignBudgetRequestChildElements(results);
+            return response;
+        }
+
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestGlobal()
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllGlobal,
+                              new
+                              {
+                                  
                               }, connectionStringName, true);
             var response = await AssignBudgetRequestChildElements(results);
             return response;

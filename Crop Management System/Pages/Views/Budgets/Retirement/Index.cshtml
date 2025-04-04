@@ -1,0 +1,353 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Budgets.Retirement.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="main-content">
+
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="card-title m-0 me-2">Statistics</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch(null)" style="cursor: pointer;">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-primary rounded shadow">
+                                    <i class="mdi mdi-cash-multiple mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Total</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="total"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Partially Approved')" style="cursor: pointer;">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-warning rounded shadow">
+                                    <i class="mdi mdi-cash-sync mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Incomplete</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="partiallyApproved"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Approved')" style="cursor: pointer;">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-success rounded shadow">
+                                    <i class="mdi mdi-cash-check mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Complete</div>
+                                <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="approved"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Declined')" style="cursor: pointer;">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-danger rounded shadow">
+                                    <i class="mdi mdi-cash-remove mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Value</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="declined"></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- database table -->
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            
+            <div class="form-group" contenteditable="false">
+                <div class="row">
+                    <div class="col-4">
+                        <div class="form-floating form-floating-outline mb-4">
+                            <input type="text" class="form-control searchBudgetRequest" id="searchBudgetRequest" placeholder="Budget Request Code" />
+                            <label for="searchBudgetRequest">Budget Request Code</label>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" class="btn btn-primary" onclick="getAllBudgetRequests()">Search</button>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="table-responsive" style="width: 100%; overflow-x: auto;">
+                <table class="table" id="dataTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="white-space: nowrap;">DocNo</th>
+                            <th style="white-space: nowrap;">Date</th>
+                            <th style="white-space: nowrap;">UnitPrice</th>
+                            <th style="white-space: nowrap;">Farmers</th>
+                            <th style="white-space: nowrap;">Chiefdom</th>
+                            <th style="white-space: nowrap;">Depot</th>
+                            <th style="white-space: nowrap;">Cashier</th>
+                            <th style="white-space: nowrap;">Quantity</th>
+                            <th style="white-space: nowrap;">GRNQty</th>
+                            <th style="white-space: nowrap;">GRNNo</th>
+                            <th style="white-space: nowrap;">CropCost</th>
+                            <th style="white-space: nowrap;">TransportCost</th>
+                            <th style="white-space: nowrap;">OtherCosts</th>
+                            <th style="white-space: nowrap;">TotalCost</th>
+                            <th style="width: 120px; position: sticky; right: 0;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                </table>
+                <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+@* Budget Request Modal *@
+<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <input type="hidden" id="id" value="0" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Budget Request</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeBudgetModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" contenteditable="false">
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Doc No</div>
+                            <div class="modal-value" id="docNo"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Date</div>
+                            <div class="modal-value" id="date"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Unit Price</div>
+                            <div class="modal-value" id="unitPrice"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Farmers</div>
+                            <div class="modal-value" id="farmers"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Chiefdom</div>
+                            <div class="modal-value" id="chiefdom"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Depot</div>
+                            <div class="modal-value" id="depot"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Cashier</div>
+                            <div class="modal-value" id="cashier"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Quantity</div>
+                            <div class="modal-value" id="quantity"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">GRN Quantity</div>
+                            <div class="modal-value" id="grnQty"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">GRN No</div>
+                            <div class="modal-value" id="grnNo"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Expenses</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Cost</div>
+                            <div class="modal-value" id="cropCost"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Transport Cost</div>
+                            <div class="modal-value" id="transportCost"></div>
+                        </div>
+                        <div class="col-12" id="expenses"></div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Total Cost</div>
+                            <div class="modal-value" id="totalCost"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
+                <button id="btnRetire" type="button" class="btn btn-primary" onclick="retire()">
+                    Retire
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var filterByStatus = null;
+    var response = null;
+    
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        if (!["Admin", "Accountant", "Chief Operations Officer", "Regional Business Manager"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        $('.data-loader-spinner').removeClass('d-none');
+        document.addEventListener("DOMContentLoaded", function () {
+            filterByChangeListener();
+        });
+        await getAllBudgetRequestForRetirement();
+        $('#table').DataTable();
+        $('.data-loader-spinner').addClass('d-none');
+    });
+    
+    async function setFilterAndFetch(status) {
+        $("#dataTableSpinner").removeClass('d-none');
+        filterByStatus = status;
+        await getAllBudgetRequestForRetirement()
+        $("#dataTableSpinner").addClass('d-none');
+    }
+  
+    async function getAllBudgetRequestForRetirement() {
+        var requestCode = document.getElementById("searchBudgetRequest").value;
+        var location = getCookie("district");
+        console.log(location);
+
+        try {
+            response = null;
+            response = await makeGetRequest(baseUrl + `getBudgetRequestsReconcile?id=${requestCode}`);
+            if (response != null) {
+                var dataListBudget = response.results;
+                // Initialize DataTable only once
+                var table = $('#dataTable').DataTable({
+                    "order": [[0, "desc"]],
+                    "bDestroy": true,
+                    "drawCallback": function (settings) {
+                        var api = this.api();
+                    }
+                });
+
+                // Clear any existing data in the table
+                table.clear();
+
+                // Add new rows to the DataTable
+                    response.results.forEach(dataList => {
+                    table.row.add([
+                        dataList.docNo,
+                        dataList.date,
+                        dataList.unitPrice,
+                        dataList.farmers,
+                        dataList.chiefdom,
+                        dataList.depot,
+                        dataList.cashier,
+                        dataList.quantity,
+                        dataList.grnQty,
+                        dataList.grnNo,
+                        dataList.cropCost,
+                        dataList.transportCost,
+                        dataList.otherCosts,
+                        dataList.totalCost,
+                        `<div class="d-none justify-content-around">
+                            <button class="btn bg-transparent text-info" onclick="View('${dataList.id}')">View</button>
+                            <button class="btn bg-transparent text-info" onclick="Retire('${dataList.id}')">Retire</button>
+                        </div>`
+                    ]);
+                });
+
+                // Draw the updated table with new data
+                table.draw();
+            }
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+
+    // Function to populate modal with data when "View" button is clicked
+    function View(id) {
+        // Find the clicked data object using the id
+        var dataList = response.results.find(item => item.id === id); // Assuming dataList has unique 'id'
+
+        if (dataList) {
+            document.getElementById('docNo').innerText = dataList.docNo || '';
+            document.getElementById('date').innerText = dataList.date || '';
+            document.getElementById('unitPrice').innerText = dataList.unitPrice || '';
+            document.getElementById('farmers').innerText = dataList.farmers || '';
+            document.getElementById('chiefdom').innerText = dataList.chiefdom || '';
+            document.getElementById('depot').innerText = dataList.depot || '';
+            document.getElementById('cashier').innerText = dataList.cashier || '';
+            document.getElementById('grnQty').innerText = dataList.grnQty || '';
+            document.getElementById('grnNo').innerText = dataList.grnNo || '';
+            document.getElementById('cropCost').innerText = dataList.cropCost || '';
+            document.getElementById('transportCost').innerText = dataList.transportCost || '';
+            document.getElementById('totalCost').innerText = dataList.totalCost || '';
+            document.getElementById('quantity').innerText = dataList.quantity || '';
+            var totalDSACost = dataList.expenses.reduce(function (sum, expense) {
+                return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
+            }, 0);
+            var totalExpenses = dataList.cropCost + dataList.transportCost + totalDSACost;
+            var costPerKg = totalExpenses / dataList.quantity;
+            
+            var expensesContainer = $('#expenses');
+            expensesContainer.empty();
+
+            $.each(dataList.expenses, function (index, expense) {
+                var gridContainer = $('<div class="row" style="margin: 0px;"></div>');
+
+                var gridItem1 = $('<div class="col-sm-6 col-md-4 col-lg-3">');
+                gridItem1.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
+                gridItem1.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
+                gridItem1.append('</div>');
+
+                gridContainer.append(gridItem1);
+
+                expensesContainer.append(gridContainer);
+            });
+
+            // Show the modal
+            $('#budgetModal').modal('show');
+        }
+    }
+
+    function retire(id) {
+        window.location.href = `/Views/Budgets/Retirement/Create/${id}`;
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
+    }
+    
+    async function view(id) {
+        $("#reportModal").modal("show");
+    }
+
+</script>

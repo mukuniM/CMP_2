@@ -119,6 +119,8 @@ namespace Infrustructure_Layer.Services
         public string BudgetRequestGet = baseValue + "BudgetRequestGet";
         public string BudgetRequestReconciliationGet = baseValue + "BudgetRequestReconciliationGet";
         public string BudgetRequestsGetAll = baseValue + "BudgetRequestsGetAll";
+        public string BudgetRequestsGetAllRegional = baseValue + "BudgetRequestsGetAllRegional";
+        public string BudgetRequestsGetAllGlobal = baseValue + "BudgetRequestsGetAllGlobal";
         public string BudgetRequestsGetPending = baseValue + "BudgetRequestsGetPending";
         public string BudgetRequestsGetReconcile = baseValue + "BudgetRequestsGetReconcile";
         public string GetAllBudgetRequests = baseValue + "GetAllBudgetRequests";

@@ -89,7 +89,7 @@
         <div class="border border-info rounded p-3">
             <div class="row">
                 <div class="col-md-4">
-                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i></label>
+                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
                     <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
                 </div>
             </div>
@@ -242,6 +242,10 @@
         $('#table').DataTable();
         $('.data-loader-spinner').addClass('d-none');
     });
+
+    async function budgetRequestChangeListener() {
+        await getAllBudgetRequestAdjustments();
+    }
     
     async function setFilterAndFetch(status) {
         $("#dataTableSpinner").removeClass('d-none');
@@ -287,8 +291,9 @@
     }
 
     async function getAllBudgetRequestAdjustments() {
+        var search = document.getElementById("budgetRequestCode").value;
         try {
-            var response = await makeGetRequest(baseUrl + `getAllBudgetRequestAdjustments?location=${userLocation}&page=1`);
+            var response = await makeGetRequest(baseUrl + `getAllBudgetRequestAdjustments?budget=${search}`);
             
             if (response != null) {
                 var results = response.results;

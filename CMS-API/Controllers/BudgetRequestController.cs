@@ -393,6 +393,44 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("getAllBudgetRequestsRegional")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsRegional(string location, string status, int page)
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequestRegional(location, status, page);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "All Budget Request found");
+                }
+                return _response.getResponse(output, "All Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getAllBudgetRequestsGlobal")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsGlobal()
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequestGlobal();
+                if (output != null)
+                {
+                    return _response.getResponse(output, "All Budget Request found");
+                }
+                return _response.getResponse(output, "All Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getPendingBudgetRequests")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getPendingBudgetRequests(string location, int page = 1)
         {

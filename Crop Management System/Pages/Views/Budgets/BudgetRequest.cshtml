@@ -40,7 +40,7 @@
                                 <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="districtSpinner"></span>
                                 <select class="form-control" name="DistrictCode" id="districtCode" onchange="districtChangeListener()" required>
                                 </select>
-                                <input class="visually-hidden" name="DistricName" id="districtName" />
+                                <input class="visually-hidden" name="DistrictName" id="districtName" />
                                 <label for="districtCode">Farmer Service Centre</label>
                             </div>
                             <div class="form-floating form-floating-outline mb-4">
@@ -82,7 +82,7 @@
                                 </select>
                                 <label for="priceType">Price Type</label>
                             </div>*@
-                            <div class="form-floating form-floating-outline mb-4">
+                            <div class="" style="display:none">
                                 <input readonly class="form-control" name="PriceType" id="priceType" required />
                                 <label for="priceType">Price Type</label>
                             </div>
@@ -183,7 +183,7 @@
                 </div>
             </div>
         </div>
-        <button type="button" class="btn btn-primary w-100 mt-5" onclick="submitForm()" id="submitButton" >
+        <button type="button" class="btn btn-primary w-100 mt-5" onclick="showPreviewModal()" id="submitButton" >
             <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
             <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
         </button>
@@ -208,6 +208,120 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeDescriptionModal()">Close</button>
                 <button type="button" class="btn btn-primary" id="saveDescription" data-dismiss="modal">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Budget Request Modal *@
+<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <input type="hidden" id="id" value="0" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Budget Request</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeBudgetModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" contenteditable="false">
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Request Code</div>
+                            <div class="modal-value" id="requestCodeModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Request Description</div>
+                            <div class="modal-value" id="requestDescriptionModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Province Name</div>
+                            <div class="modal-value" id="provinceNameModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Status</div>
+                            <div class="modal-value" id="statusModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">District Name</div>
+                            <div class="modal-value" id="districtNameModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Chiefdom</div>
+                            <div class="modal-value" id="chiefdomNameModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Transporter</div>
+                            <div class="modal-value" id="transporterModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Code</div>
+                            <div class="modal-value" id="cropCodeModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Name</div>
+                            <div class="modal-value" id="cropNameModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Price Type</div>
+                            <div class="modal-value" id="priceTypeModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Kilograms</div>
+                            <div class="modal-value" id="kilogramsModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Unit Price</div>
+                            <div class="modal-value" id="unitPriceModal"></div>
+                        </div>
+                        
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Created By</div>
+                            <div class="modal-value" id="createdByModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Date Created</div>
+                            <div class="modal-value" id="createdOnModal"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Expenses</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Crop Cost</div>
+                            <div class="modal-value" id="cropCostModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Transportation Cost</div>
+                            <div class="modal-value" id="transportCostModal"></div>
+                        </div>
+                        <div class="" id="expensesModal"></div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Totals</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Total Expenses</div>
+                            <div class="modal-value" id="totalExpensesModal"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Cost/KG</div>
+                            <div class="modal-value" id="costKgModal"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
+                <button id="btnEdit" type="button" class="btn btn-primary" onclick="edit()">
+                    Edit
+                </button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>
             </div>
         </div>
     </div>
@@ -365,15 +479,23 @@
     $('#sateliteCode').on('change', function() {
         let selectedOption = $(this).find(':selected'); // Get selected option
         let priceType = selectedOption.data('price-type'); // Retrieve priceType
-
+         let sateliteName = selectedOption.data('satelite-name'); // Retrieve priceType
+        $('#sateliteName').val(sateliteName || '');
         $('#priceType').val(priceType || ''); // Update the priceType input
     });
 
     $('#provinceCode').on('change', function() {
         let selectedOption = $(this).find(':selected'); // Get selected option
         let priceType = selectedOption.data('location-group'); // Retrieve priceType
-
+        let provinceName = selectedOption.data('province-name'); // Retrieve priceType
+        $('#provinceName').val(provinceName || '');
         $('#locationGroup').val(priceType || ''); // Update the priceType input
+    });
+
+    $('#sateliteCode').on('change', function() {
+        let selectedOption = $(this).find(':selected'); // Get selected option
+        let sateliteName = selectedOption.data('satelite-name'); // Retrieve priceType
+        $('#sateliteName').val(sateliteName || '');
     });
 
     async function getCashiers() {
@@ -418,7 +540,8 @@
                     $('#provinceCode').append($('<option>', {
                         value: dataList.location.trim(),
                         text: dataList.name.trim(),
-                            'data-location-group': dataList.locationgroup
+                            'data-location-group': dataList.locationgroup,
+                            'province-name': dataList.name.trim()
                     }));
                 });
 
@@ -469,7 +592,8 @@
                 response.results.forEach(dataList => {
                     $('#warehouseCode').append($('<option>', {
                         value: dataList.location.trim(),
-                        text: dataList.name.trim()
+                        text: dataList.name.trim(),
+                        'warehouse-name': dataList.name.trim()
                     }));
                 });
             }
@@ -481,7 +605,8 @@
                     $('#sateliteCode').append($('<option>', {
                         value: dataList.location.trim(),
                         text: dataList.name.trim(),
-                        'data-price-type': dataList.pricingname.trim()
+                        'data-price-type': dataList.pricingname.trim(),
+                        'satelite-name': dataList.name.trim()
                     }));
                 });
                 await sateliteChangeListener();
@@ -504,6 +629,7 @@
                     $('#districtCode').append($('<option>', {
                         value: dataList.location.trim(),
                         text: dataList.name.trim(),
+                        'district-name': dataList.name.trim()
                     }));
                 });
 
@@ -592,13 +718,13 @@
         var expenses = [];
 
         $('.formFields').each(function () {
-    var description = $(this).find('.dsaDescription').val(); // Now finds the correct input
-    var amount = parseFloat($(this).find('.dsaCost').val()) || 0; // Now finds the correct input
+            var description = $(this).find('.dsaDescription').val(); // Now finds the correct input
+            var amount = parseFloat($(this).find('.dsaCost').val()) || 0; // Now finds the correct input
 
-    if (description && amount > 0) {
-        expenses.push({ dsaDescription: description, dsaCost: amount });
-    }
-});
+            if (description && amount > 0) {
+                expenses.push({ dsaDescription: description, dsaCost: amount });
+            }
+        });
 
         // Collect form data
         var formData = $('#formData').serializeArray().reduce(function (obj, item) {
@@ -678,5 +804,85 @@
         var unitPrice = parseFloat(document.getElementById('unitPrice').value) || 0;
         var cropCost = kilograms * unitPrice;
         document.getElementById('cropCost').value = cropCost.toFixed(2);
+    }
+
+    function showPreviewModal(){
+        var expenses = [];
+
+        $('.formFields').each(function () {
+            var description = $(this).find('.dsaDescription').val(); // Now finds the correct input
+            var amount = parseFloat($(this).find('.dsaCost').val()) || 0; // Now finds the correct input
+
+            if (description && amount > 0) {
+                expenses.push({ dsaDescription: description, dsaCost: amount });
+            }
+        });
+
+        $('#requestCodeModal').html("New");
+        $('#requestDescriptionModal').html(document.getElementById('requestDescription').value);
+        $('#provinceNameModal').html(document.getElementById('provinceName').value);
+        $('#statusModal').html("Created");
+        $('#districtNameModal').html(document.getElementById('districtName').value);
+        $('#chiefdomNameModal').html(document.getElementById('sateliteName').value);
+        $('#transporterModal').html(document.getElementById('transporter').value);
+        $('#transportCostModal').html(converToMoneyFormat(document.getElementById('transportCost').value));
+        $('#cropCodeModal').html(document.getElementById('cropCode').value);
+        $('#cropNameModal').html(document.getElementById('cropName').value);
+        $('#priceTypeModal').html(document.getElementById('priceType').value);
+        var kilograms = parseFloat(document.getElementById('kilograms').value) || 0;
+        var unitPrice = parseFloat(converToMoneyFormat(document.getElementById('unitPrice').value)) || 0;
+        var cropCost = parseFloat(document.getElementById('cropCost').value);
+        var transportCost = parseFloat(document.getElementById('transportCost').value);
+        // Calculate total sum of dsaCost
+        var totalDSACost = expenses.reduce(function (sum, expense) {
+            return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
+        }, 0);
+        var totalExpenses = cropCost + transportCost + totalDSACost;
+        var costPerKg = totalExpenses / kilograms;
+        $('#kilogramsModal').html(kilograms);
+        $('#unitPriceModal').html(converToMoneyFormat(unitPrice));
+        $('#cropCostModal').html(converToMoneyFormat(document.getElementById('cropCost').value));
+        $('#createdOnModal').html("New");
+        $('#createdByModal').html(userName);
+
+        $('#totalExpensesModal').html(converToMoneyFormat(totalExpenses));
+        $('#costKgModal').html(converToMoneyFormat(costPerKg));
+
+        var expensesContainer = $('#expensesModal');
+        expensesContainer.empty();
+
+        $.each(expenses, function (index, expense) {
+            var gridContainer = $('<div class="row" style="margin: 0px;"></div>');
+
+            var gridItem1 = $('<div class="col-sm-6 col-md-4 col-lg-3">');
+            gridItem1.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
+            gridItem1.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
+            gridItem1.append('</div>');
+
+            gridContainer.append(gridItem1);
+
+            expensesContainer.append(gridContainer);
+        });
+
+
+        var modalFooter = $('.modal-footer');
+        modalFooter.empty();
+
+        // Check if edit button is needed
+
+        var SubmitButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="submitForm();">Submit</button>');
+        modalFooter.append(SubmitButton);
+
+
+        // Add close button to modal footer
+
+        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
+        modalFooter.append(closeButton);
+
+        $('#budgetModal').modal('show');
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
     }
 </script>

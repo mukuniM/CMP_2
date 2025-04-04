@@ -298,18 +298,31 @@
                                     <div data-i18n="New Request">Create New Request</div>
                                 </a>
                             </li>
-                            
-                            <li id="view-pending-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/PendingBudgetRequests" class="nav-link">
-                                    <div data-i18n="View Pending Requests">View Pending Requests</div>
-                                </a>
-                            </li>
 
                             <li id="view-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequests" class="nav-link">
-                                    <div data-i18n="View Requests">View All Requests</div>
+                                    <div data-i18n="View Requests">View Budget Requests</div>
                                 </a>
                             </li>
+
+                            <li id="view-regional-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestsRegional" class="nav-link">
+                                    <div data-i18n="View Regional Requests">View Regional Requests</div>
+                                </a>
+                            </li>
+
+                            <li id="view-global-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestsAll" class="nav-link">
+                                    <div data-i18n="View All Requests">View All Requests</div>
+                                </a>
+                            </li>
+
+                            <li id="view-budget-request-adjustment-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestAdjustmentList" class="nav-link">
+                                    <div data-i18n="View Adjustments">View Adjustments</div>
+                                </a>
+                            </li>
+
                             <li id="retire-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/RetireRequest" class="nav-link">
                                     <div data-i18n="Retire Request">Retire Budget Request</div>
@@ -637,6 +650,18 @@
 
             if (hasPermissions("CAN_VIEW_BUDGET_REQUESTS")) {
                 document.getElementById('view-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_VIEW_BUDGET_REQUESTS_ADJUSTMENTS")) {
+                document.getElementById('view-budget-request-adjustment-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_VIEW_REGIONAL_BUDGET_REQUESTS")) {
+                document.getElementById('view-regional-budget-request-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_VIEW_GLOBAL_BUDGET_REQUESTS")) {
+                document.getElementById('view-global-budget-request-division').style.display = 'block';
             }
 
             if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS")) {

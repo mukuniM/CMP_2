@@ -4,6 +4,7 @@ using CMS_API.Services;
 using Domain_Layer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -82,10 +83,13 @@ namespace CMS_API.Controllers
                 {
                     try
                     {
+
                         var locationData = await _db.NetLocationGet(modelData.FromLoc);
                         if (locationData != null)
                         {
                             var output = await _db.LOCreate(modelData);
+                            await _db.LogActivity("Mobile", $"Success: '{output}' passed", modelData.DocNo, "Create Loading Order", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+
                             jsonResponseArray.Add(new ResponseModel
                             {
                                 error = false,
@@ -94,6 +98,7 @@ namespace CMS_API.Controllers
                         }
                         else
                         {
+                            await _db.LogActivity("Mobile", $"Invalid location '{modelData.FromLoc}' passed", modelData.DocNo, "Create Loading Order", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
                             jsonResponseArray.Add(new ResponseModel
                             {
                                 error = true,
@@ -103,6 +108,8 @@ namespace CMS_API.Controllers
                     }
                     catch (Exception e)
                     {
+                        await _db.LogActivity("Mobile", $"Exception: '{e.Message}' passed", modelData.DocNo, "Create Loading Order", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+
                         jsonResponseArray.Add(new ResponseModel
                         {
                             error = true,
@@ -114,6 +121,8 @@ namespace CMS_API.Controllers
             }
             catch (Exception e)
             {
+                await _db.LogActivity("Mobile", $"Exception '{e.Message}'", "Unknown", "Create Loading Order", "Unknown", JsonConvert.SerializeObject(model));
+
                 return _response.errorResponse(e.Message);
             }
         }
