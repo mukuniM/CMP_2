@@ -50,7 +50,17 @@
     <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-
+    <style>
+        .modal-footer-budget {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 1rem;
+            border-top: 1px solid #dee2e6;
+            background-color: #f8f9fa; /* Optional */
+            
+        }
+    </style>
     <style>
         .section {
             margin-bottom: 30px;
@@ -610,7 +620,7 @@
         // Retrieve the cookie value
         var permissions = localStorage.getItem("permissions");
 
-        console.log(permissions); // Log the retrieved cookie string
+        //console.log(permissions); // Log the retrieved cookie string
 
         if (permissions) {
             // Parse the string back into an array of objects
@@ -618,7 +628,7 @@
 
             // Check if any object in the array has the name matching the provided permission
             const check = permissionsArray.some(perm => perm.name === permission);
-            console.log(check);
+            //console.log(check);
             return check;
         }
 

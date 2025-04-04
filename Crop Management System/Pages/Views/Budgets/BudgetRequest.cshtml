@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Budget Request Form";
 }
-
 <div class="flex-grow-1 main-content">
 
     <div class="my-2">
@@ -19,7 +18,7 @@
         </div>
     </div>
     <!-- Basic Layout -->
-    <form id="formData" enctype="multipart/form-data">
+    <form id="formData" enctype="multipart/form-data" onsubmit="return false;">
         <div class="row g-2">
             <div class="col-sm-12 col-md-6">
                 <div class="card mb-0">
@@ -183,11 +182,12 @@
                 </div>
             </div>
         </div>
-        <button type="button" class="btn btn-primary w-100 mt-5" onclick="showPreviewModal()" id="submitButton" >
+        
+    </form>
+    <button type="button" class="btn btn-primary w-100 mt-5" data-toggle="modal" type="button" data-target="#budgetModal" onclick="showPreviewModal()" id="submitButton" >
             <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
             <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
         </button>
-    </form>
 </div>
 
 <!-- Description Modal -->
@@ -196,7 +196,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="descriptionModelLabel">Enter Description</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeDescriptionModal()">
+                <button type="button" class="close" data-dismiss="modal" data-target="#descriptionModal" aria-label="Close" onclick="closeDescriptionModal()">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -206,22 +206,22 @@
                 </select>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeDescriptionModal()">Close</button>
-                <button type="button" class="btn btn-primary" id="saveDescription" data-dismiss="modal">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" data-target="#descriptionModal" onclick="closeDescriptionModal()">Close</button>
+                <button type="button" class="btn btn-primary" id="saveDescription" data-dismiss="modal" data-target="#descriptionModal">Save changes</button>
             </div>
         </div>
     </div>
 </div>
 
 @* Budget Request Modal *@
-<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+<div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="budgetModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
             <input type="hidden" id="id" value="0" />
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Budget Request</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeBudgetModal()">
+                <h5 class="modal-title" id="budgetModalLabel">Budget Request</h5>
+                <button type="button" class="close" data-dismiss="modal" data-target="#budgetModal" aria-label="Close" onclick="closeBudgetModal()">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -317,11 +317,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
-                <button id="btnEdit" type="button" class="btn btn-primary" onclick="edit()">
-                    Edit
-                </button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" data-target="#budgetModal" onclick="closeBudgetModal();">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" data-target="#budgetModal" onclick="submitForm();">Submit</button>
             </div>
         </div>
     </div>
@@ -330,7 +327,7 @@
 
 <script>
     var x = 2; // Initial field counter (starting from 2)
-    var maxFields = 5; // Maximum number of fields
+    var maxFields = 500; // Maximum number of fields
     var wrapper; // Fields wrapper
     var addButton; // Add button ID
     $(document).ready(async function () {
@@ -379,12 +376,12 @@
             var description = $('#descriptionInput').val(); // Get description from input field
             if (description != '') { // Check if description is not empty
                 var fieldHTML = '<div class="formFields" id="formFields' + x + '">' +
-    '<div class="form-floating form-floating-outline mb-4">' +
-    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="DSADescription' + x + '" value="' + description + '" />' +
-    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
-    '<label for="dsaCost' + x + '">' + description + '</label>' +
-    '</div>' +
-    '</div>';
+                    '<div class="form-floating form-floating-outline mb-4">' +
+                    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" />' +
+                    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
+                    '<label for="dsaCost' + x + '">' + description + '</label>' +
+                    '</div>' +
+                    '</div>';
                 x++; // Increment field counter
                 $(wrapper).append(fieldHTML); // Add field HTML
                 $('#descriptionModal').modal('hide'); // Hide modal popup
@@ -396,10 +393,10 @@
         });
 
         // Event listener for form submission
-        $('#formData').on('submit', function (event) {
-            event.preventDefault(); // Prevent default form submission
+        /*$('#formData').on('submit', function (event) {
+            event.preventDefault(); Prevent default form submission
             submitForm();
-        });
+        }); */
     });
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -453,6 +450,8 @@
     function closeDescriptionModal() {
         document.getElementById("descriptionInput").value = "";
         document.getElementById("descriptionInput").selectedIndex = 0;
+        $("#budgetModal").modal("hide");
+        $("#descriptionModal").modal("hide");
     }
 
 
@@ -501,7 +500,7 @@
     async function getCashiers() {
             // Clear existing options before adding new ones
         $('#cashier').empty();
-        var locationValue = document.getElementById("sateliteCode").value;
+        var locationValue = document.getElementById("districtCode").value;
         await makeGetRequest(baseUrl + `getCashiersByLocation?location=${locationValue}`).then(response => {
             if (response && response.results) {
                 response.results.forEach(dataList => {
@@ -830,7 +829,7 @@
         $('#cropNameModal').html(document.getElementById('cropName').value);
         $('#priceTypeModal').html(document.getElementById('priceType').value);
         var kilograms = parseFloat(document.getElementById('kilograms').value) || 0;
-        var unitPrice = parseFloat(converToMoneyFormat(document.getElementById('unitPrice').value)) || 0;
+        var unitPrice = parseFloat(document.getElementById('unitPrice').value) || 0;
         var cropCost = parseFloat(document.getElementById('cropCost').value);
         var transportCost = parseFloat(document.getElementById('transportCost').value);
         // Calculate total sum of dsaCost
@@ -864,25 +863,11 @@
             expensesContainer.append(gridContainer);
         });
 
-
-        var modalFooter = $('.modal-footer');
-        modalFooter.empty();
-
-        // Check if edit button is needed
-
-        var SubmitButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="submitForm();">Submit</button>');
-        modalFooter.append(SubmitButton);
-
-
-        // Add close button to modal footer
-
-        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
-        modalFooter.append(closeButton);
-
         $('#budgetModal').modal('show');
     }
 
     function closeBudgetModal() {
         $("#budgetModal").modal("hide");
+        $("#descriptionModal").modal("hide");
     }
 </script>

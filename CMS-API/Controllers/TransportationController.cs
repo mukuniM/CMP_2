@@ -89,12 +89,23 @@ namespace CMS_API.Controllers
                         {
                             var output = await _db.LOCreate(modelData);
                             await _db.LogActivity("Mobile", $"Success: '{output}' passed", modelData.DocNo, "Create Loading Order", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
-
-                            jsonResponseArray.Add(new ResponseModel
+                            if(output == -1)
                             {
-                                error = false,
-                                results = output
-                            });
+                                jsonResponseArray.Add(new ResponseModel
+                                {
+                                    error = true,
+                                    errorMessage = "Total Transferred Quantity Exceeds Budget Quantity",
+                                    results = output
+                                });
+                            } else
+                            {
+                                jsonResponseArray.Add(new ResponseModel
+                                {
+                                    error = false,
+                                    results = output
+                                });
+                            }
+                                
                         }
                         else
                         {

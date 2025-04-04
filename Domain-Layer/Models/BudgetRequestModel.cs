@@ -108,6 +108,28 @@ namespace Domain_Layer.Models
         public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
     }
 
+    public class BudgetRequestRetirementModel
+    {
+        public int Id { get; set; }
+        public string RequestCode { get; set; }
+        public string ChiefdomName { get; set; }
+        public float TransporterCost { get; set; }
+        public float Farmers { get; set; }
+        public string BulkingPoint { get; set; }
+        public string CashierName { get; set; }
+        public string GRNNo { get; set; }
+        public float GRNQty { get; set; }
+        public float UnitPrice { get; set; }
+        public float CropCost { get; set; }
+        public float TransportCost { get; set; }
+        public float Quantity { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
+        public string BudgetRequestExpenseModelJson { get; set; }
+        public List<GRNModel> GoodsReceivedNoteModel { get; set; }
+        public string GoodsReceivedNoteModelJson { get; set; }
+    }
+
     public class BudgetRequestReconcileModel
     {
         public string BRNNo { get; set; } // BRN Number

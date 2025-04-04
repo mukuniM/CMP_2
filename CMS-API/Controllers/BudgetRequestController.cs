@@ -468,6 +468,25 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("getBudgetRequestsForRetirement")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestRetirementModel>>> getBudgetRequestsForRetirement(string code)
+        {
+            try
+            {
+                var output = await _db.SelectBudgetRequestsForRetirement(code);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Pending Budget Request found");
+                }
+                return _response.getResponse(output, "Pending Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         //getAll
         [HttpGet]
         [Route("BudgetRequestsByLocation")]

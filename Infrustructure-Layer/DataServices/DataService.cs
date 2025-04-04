@@ -4727,6 +4727,43 @@ namespace Infrustructure_Layer.DataAccess
             return results;
         }
 
+        public async Task<List<BudgetRequestRetirementModel>> SelectBudgetRequestsForRetirement(string code)
+        {
+            List<BudgetRequestRetirementModel> results = await _db.LoadDataAsync<BudgetRequestRetirementModel, dynamic>(_sp.GetAllBudgetRequestRetirements,
+                              new
+                              {
+                                  Code = code
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
+
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.GoodsReceivedNoteModelJson))
+                {
+                    request.GoodsReceivedNoteModel = DeserializeGoodsReceivedNoteModelList(request.GoodsReceivedNoteModelJson);
+                }
+                else
+                {
+                    request.GoodsReceivedNoteModel = new List<GRNModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
         public async Task<List<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 250, int cashierId = 0)
         {
             List<BudgetRequestReconciliationModel> results = await _db.LoadDataAsync<BudgetRequestReconciliationModel, dynamic>(_sp.BudgetRequestsReconciliationGetByLocation,
@@ -4769,6 +4806,21 @@ namespace Infrustructure_Layer.DataAccess
             {
                 Console.WriteLine($"Error deserializing JSON: {ex.Message}");
                 return new List<BudgetRequestExpenseModel>();
+            }
+        }
+        private List<GRNModel> DeserializeGoodsReceivedNoteModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<GRNModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<GRNModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<GRNModel>();
             }
         }
 

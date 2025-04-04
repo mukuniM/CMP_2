@@ -482,7 +482,7 @@
 
     async function getAllBudgetRequests() {
         var sateliteElement = document.getElementById("sateliteId").value;
-        var userLocation = getCookie("userLocation");
+        var userLocation = getCookie("province");
         //var status = document.getElementById("status").value;
         try {
             var response = await makeGetRequest(baseUrl + `getAllBudgetRequestsRegional?location=${userLocation}&status=0&page=1`);
@@ -1077,7 +1077,7 @@
     }
 
     function redirectToCreatePage() {
-        window.location.href = '/Views/Budgets/';
+        window.location.href = '/Views/Budgets/BudgetRequest';
     }
 
 </script>

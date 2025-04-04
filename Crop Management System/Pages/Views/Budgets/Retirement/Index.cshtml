@@ -91,7 +91,7 @@
                         </div>
                     </div>
                     <div class="col-4">
-                        <button type="button" class="btn btn-primary" onclick="getAllBudgetRequests()">Search</button>
+                        <button type="button" class="btn btn-primary" onclick="getAllBudgetRequestForRetirement()">Search</button>
                     </div>
                 </div>
             </div>
@@ -108,13 +108,11 @@
                             <th style="white-space: nowrap;">Depot</th>
                             <th style="white-space: nowrap;">Cashier</th>
                             <th style="white-space: nowrap;">Quantity</th>
-                            <th style="white-space: nowrap;">GRNQty</th>
-                            <th style="white-space: nowrap;">GRNNo</th>
                             <th style="white-space: nowrap;">CropCost</th>
                             <th style="white-space: nowrap;">TransportCost</th>
                             <th style="white-space: nowrap;">OtherCosts</th>
                             <th style="white-space: nowrap;">TotalCost</th>
-                            <th style="width: 120px; position: sticky; right: 0;">Actions</th>
+                            <th style="white-space: nowrap;">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="tableData" class="table-border-bottom-0"></tbody>
@@ -144,6 +142,7 @@
                         <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="modal-label">Doc No</div>
                             <div class="modal-value" id="docNo"></div>
+                            <div class="hidden" id="docId"></div>
                         </div>
                         <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="modal-label">Date</div>
@@ -204,7 +203,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
-                <button id="btnRetire" type="button" class="btn btn-primary" onclick="retire()">
+                <button id="btnRetire" type="button" class="btn btn-primary" onclick="Retire(null)">
                     Retire
                 </button>
             </div>
@@ -216,6 +215,8 @@
 <script>
     var filterByStatus = null;
     var response = null;
+        // Declare a global variable
+    var budgetRequestsData = [];
     
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
@@ -237,90 +238,116 @@
         await getAllBudgetRequestForRetirement()
         $("#dataTableSpinner").addClass('d-none');
     }
-  
-    async function getAllBudgetRequestForRetirement() {
+
+        async function getAllBudgetRequestForRetirement() {
         var requestCode = document.getElementById("searchBudgetRequest").value;
         var location = getCookie("district");
-        console.log(location);
+        console.log("Location:", location);
 
         try {
-            response = null;
-            response = await makeGetRequest(baseUrl + `getBudgetRequestsReconcile?id=${requestCode}`);
-            if (response != null) {
-                var dataListBudget = response.results;
-                // Initialize DataTable only once
-                var table = $('#dataTable').DataTable({
-                    "order": [[0, "desc"]],
-                    "bDestroy": true,
-                    "drawCallback": function (settings) {
-                        var api = this.api();
-                    }
-                });
+            let response = await makeGetRequest(baseUrl + `getBudgetRequestsForRetirement?code=${requestCode}`);
 
-                // Clear any existing data in the table
-                table.clear();
-
-                // Add new rows to the DataTable
-                    response.results.forEach(dataList => {
-                    table.row.add([
-                        dataList.docNo,
-                        dataList.date,
-                        dataList.unitPrice,
-                        dataList.farmers,
-                        dataList.chiefdom,
-                        dataList.depot,
-                        dataList.cashier,
-                        dataList.quantity,
-                        dataList.grnQty,
-                        dataList.grnNo,
-                        dataList.cropCost,
-                        dataList.transportCost,
-                        dataList.otherCosts,
-                        dataList.totalCost,
-                        `<div class="d-none justify-content-around">
-                            <button class="btn bg-transparent text-info" onclick="View('${dataList.id}')">View</button>
-                            <button class="btn bg-transparent text-info" onclick="Retire('${dataList.id}')">Retire</button>
-                        </div>`
-                    ]);
-                });
-
-                // Draw the updated table with new data
-                table.draw();
+            if (!response || !response.results || response.results.length === 0) {
+                console.warn("No data received for budget requests.");
+                budgetRequestsData = []; // Clear previous data
+                return;
             }
+
+            // Store response globally for access in other functions
+            budgetRequestsData = response.results;
+
+            var table = $('#dataTable').DataTable({
+                "order": [[0, "desc"]],
+                "bDestroy": true,
+                "autoWidth": false,
+                "drawCallback": function () {
+                    $('.btn-view').off('click').on('click', function () {
+                        View($(this).data('id'));
+                    });
+
+                    $('.btn-retire').off('click').on('click', function () {
+                        Retire($(this).data('id'));
+                    });
+                }
+            });
+
+            // Clear any existing data in the table
+            table.clear();
+
+            // Loop through the results and add rows
+            budgetRequestsData.forEach(dataList => {
+                console.log("Processing:", dataList);
+
+                let cropCost = parseFloat(dataList.cropCost) || 0;
+                let transportCost = parseFloat(dataList.transportCost) || 0;
+                let quantity = parseFloat(dataList.quantity) || 1; // Avoid division by zero
+
+                let totalDSACost = (dataList.budgetRequestExpenseModel || []).reduce((sum, expense) => {
+                    return sum + (parseFloat(expense.dsaCost) || 0);
+                }, 0);
+
+                let totalExpenses = cropCost + transportCost + totalDSACost;
+                let costPerKg = totalExpenses / quantity;
+
+                table.row.add([
+                    dataList.requestCode,
+                    dataList.createdOn,
+                    dataList.unitPrice,
+                    dataList.farmers,
+                    dataList.chiefdomName,
+                    dataList.bulkingPoint,
+                    dataList.cashierName,
+                    dataList.quantity,
+                    cropCost.toFixed(2),
+                    transportCost.toFixed(2),
+                    totalDSACost.toFixed(2),
+                    totalExpenses.toFixed(2),
+                    `<div class="justify-content-around">
+                        <button type="button" class="btn bg-primary text-info btn-view" data-id=${dataList.id}>View</button>
+                        <button type="button" class="btn bg-primary text-info btn-retire" data-id=${dataList.id}>Retire</button>
+                    </div>`
+                ]);
+            });
+
+            // Draw the updated table with new data
+            table.draw();
+
         } catch (error) {
-            console.error("Error:", error);
+            console.error("Error fetching budget requests:", error);
         }
     }
 
     // Function to populate modal with data when "View" button is clicked
     function View(id) {
+        console.log(budgetRequestsData);
+        document.getElementById("docId").value = id;
         // Find the clicked data object using the id
-        var dataList = response.results.find(item => item.id === id); // Assuming dataList has unique 'id'
+        var dataList = budgetRequestsData.find(item => item.id === id); // Assuming dataList has unique 'id'
 
         if (dataList) {
-            document.getElementById('docNo').innerText = dataList.docNo || '';
-            document.getElementById('date').innerText = dataList.date || '';
+            document.getElementById('docNo').innerText = dataList.requestCode || '';
+            document.getElementById('date').innerText = dataList.createdOn || '';
             document.getElementById('unitPrice').innerText = dataList.unitPrice || '';
             document.getElementById('farmers').innerText = dataList.farmers || '';
-            document.getElementById('chiefdom').innerText = dataList.chiefdom || '';
-            document.getElementById('depot').innerText = dataList.depot || '';
-            document.getElementById('cashier').innerText = dataList.cashier || '';
+            document.getElementById('chiefdom').innerText = dataList.chiefdomName || '';
+            document.getElementById('depot').innerText = dataList.bulkingPoint || '';
+            document.getElementById('cashier').innerText = dataList.cashierName || '';
             document.getElementById('grnQty').innerText = dataList.grnQty || '';
             document.getElementById('grnNo').innerText = dataList.grnNo || '';
             document.getElementById('cropCost').innerText = dataList.cropCost || '';
             document.getElementById('transportCost').innerText = dataList.transportCost || '';
-            document.getElementById('totalCost').innerText = dataList.totalCost || '';
             document.getElementById('quantity').innerText = dataList.quantity || '';
-            var totalDSACost = dataList.expenses.reduce(function (sum, expense) {
+            var totalDSACost = dataList.budgetRequestExpenseModel.reduce(function (sum, expense) {
                 return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
             }, 0);
-            var totalExpenses = dataList.cropCost + dataList.transportCost + totalDSACost;
-            var costPerKg = totalExpenses / dataList.quantity;
+            var totalExpenses = parseFloat(dataList.cropCost) + parseFloat(dataList.transportCost) + totalDSACost;
+            var costPerKg = totalExpenses / parseFloat(dataList.quantity);
+            document.getElementById('totalCost').innerText = totalExpenses || '';
             
             var expensesContainer = $('#expenses');
             expensesContainer.empty();
 
-            $.each(dataList.expenses, function (index, expense) {
+            $.each(dataList.budgetRequestExpenseModel, function (index, expense) {
                 var gridContainer = $('<div class="row" style="margin: 0px;"></div>');
 
                 var gridItem1 = $('<div class="col-sm-6 col-md-4 col-lg-3">');
@@ -338,8 +365,10 @@
         }
     }
 
-    function retire(id) {
-        window.location.href = `/Views/Budgets/Retirement/Create/${id}`;
+    function Retire(id) {
+        var docId = document.getElementById("docId").value;
+        console.log(docId);
+        window.location.href = `/Views/Budgets/RetireRequest?budgetRequestId=${docId}`;
     }
 
     function closeBudgetModal() {

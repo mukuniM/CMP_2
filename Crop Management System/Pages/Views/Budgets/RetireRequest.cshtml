@@ -18,10 +18,53 @@
                 <h4 class="">Budget Retirement Request</h4>
             </div>
         </div>
+        <div class="card p-3">
+
+            <div class="form-group" contenteditable="false">
+                <div class="row">
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Request Code</div>
+                        <div class="modal-value" id="requestCode"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Request Description</div>
+                        <div class="modal-value" id="requestDescription"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Province Name</div>
+                        <div class="modal-value" id="provinceName"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">District Name</div>
+                        <div class="modal-value" id="districtName"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Chiefdom</div>
+                        <div class="modal-value" id="chiefdomName"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Transporter</div>
+                        <div class="modal-value" id="transporter"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Crop Code</div>
+                        <div class="modal-value" id="cropCode"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Crop Name</div>
+                        <div class="modal-value" id="cropName"></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="modal-label">Kilograms</div>
+                        <div class="modal-value" id="kilograms"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- Basic Layout -->
         <form id="formData" enctype="multipart/form-data">
-            <div class="row">
-                <div class="col-xl">
+            <div class="row g-2">
+                <div class="col-sm-12 col-md-6">
                     <div class="card mb-3">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">Request Information: <span id="requestCode"></span> </h5>
@@ -139,6 +182,29 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="card mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">GRN Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table" id="grnTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="white-space: nowrap;">DocNo</th>
+                                        <th style="white-space: nowrap;">Quantity</th>
+                                        <th style="white-space: nowrap;">Bags</th>
+                                        <th style="white-space: nowrap;">Driver</th>
+                                        <th style="white-space: nowrap;">Vehicle</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    <!-- Rows will be inserted dynamically here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
             <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
                 <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1"></span>RETIRE BUDGET
@@ -186,8 +252,27 @@
     async function getBudgetRequestById(id) {
         $("#pageSpinner").removeClass('d-none');
         await makeGetRequest(baseUrl + "getBudgetRequestById/?id=" + id).then(async response => {
-            console.log("getBudgetRequestById", response.results);
+            //console.log("getBudgetRequestById", response.results);
             if (response.results) {
+                // Update budget request details
+                console.log(response.results);
+                await makeGetRequest(baseUrl + "getBudgetRequestsForRetirement/?code=" + response.results['requestCode']).then(async responseRetire => {
+                    if(responseRetire.results){
+                        response.results['goodsReceivedNoteModel'] = responseRetire.results;
+                    }
+                });
+                document.getElementById('requestCode').innerText = response.results['requestCode'];
+                document.getElementById('requestDescription').innerText = response.results['requestDescription'];
+                document.getElementById('provinceName').innerText = response.results['provinceName'];
+                document.getElementById('districtName').innerText = response.results['districtName'];
+                document.getElementById('chiefdomName').innerText = response.results['chiefdomName'];
+                document.getElementById('transporter').innerText = response.results['transporter'];
+                document.getElementById('cropCode').innerText = response.results['cropCode'];
+                document.getElementById('cropName').innerText = response.results['cropName'];
+                document.getElementById('kilograms').innerText = response.results['kilograms'];
+                console.log(response.results);
+                populateGRNTable(response);
+                
                 $("#requestCode").html(response.results['requestCode']);
                 $("#requestCodeInput").val(response.results['requestCode']);
                 $("#cropCost").html(response.results['cropCost'].toFixed(2));
@@ -224,6 +309,38 @@
             } 
         });
         $("#pageSpinner").addClass('d-none');
+    }
+
+    function populateGRNTable(response) {
+        let tableBody = document.querySelector("#grnTable tbody");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let goodsReceivedNoteModel = response.results['goodsReceivedNoteModel'];
+        console.log(goodsReceivedNoteModel);
+        if (response.results.goodsReceivedNoteModel && response.results.goodsReceivedNoteModel.length > 0) {
+                response.results.goodsReceivedNoteModel.forEach((grn, index) => {
+                    console.log(`GoodsReceivedNote ${index + 1}:`, grn);
+
+                    if (grn.goodsReceivedNoteModel && grn.goodsReceivedNoteModel.length > 0) {
+                        grn.goodsReceivedNoteModel.forEach((nestedGrn, nestedIndex) => {
+                             let row = document.createElement("tr");
+                            // Accumulate total quantity procured
+                            row.innerHTML = `
+                                <td>${nestedGrn.docNo}</td>
+                                <td>${nestedGrn.qtyReceived}</td>
+                                <td>${nestedGrn.bagsReceived}</td>
+                                <td>${nestedGrn.driver}</td>
+                                <td>${nestedGrn.vehicle}</td>
+                            `;
+
+                            tableBody.appendChild(row);
+                        });
+                    }else {
+                        tableBody.innerHTML = `<tr><td colspan="3">No data available</td></tr>`;
+                    }
+                });
+            }
+         
     }
 
     // Function to submit form data

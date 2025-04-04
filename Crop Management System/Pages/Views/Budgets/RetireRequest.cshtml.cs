@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Application_Layer.Interfaces;
 using Crop_Management_System.Services;
+using Domain_Layer.Models;
 using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -17,7 +18,7 @@ namespace Crop_Management_System.Pages.Views.Budgets
         private readonly IDataService _db;
 
         [BindProperty(SupportsGet = true)]
-        public int budgetRequestId { get; set; }
+        public string budgetRequestId { get; set; }
         public bool updateData { get; set; } = false;
         public int userId { get; set; }
         public Domain_Layer.Models.BudgetRequestModel Data { get; set; }  
@@ -27,16 +28,9 @@ namespace Crop_Management_System.Pages.Views.Budgets
             this._db = _db;
         }
 
-        public void OnGet()
+        public void OnGet(string budgetRequestId)
         {
-            if (budgetRequestId > 0)
-            {
-                updateData = true;
-            }
-            else
-            {
-                updateData = false;
-            }
+            updateData = !string.IsNullOrEmpty(budgetRequestId);
         }
 
         

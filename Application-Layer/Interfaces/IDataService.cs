@@ -105,6 +105,7 @@ namespace Application_Layer.Interfaces
         Task<List<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 800, int cashierId = 0);
         Task<List<BudgetRequestModel>> SelectPendingBudgetRequest(string location, int page = 1);
         Task<BudgetRequestModel> SelectBudgetRequestsReconcile(string id);
+        Task<List<BudgetRequestRetirementModel>> SelectBudgetRequestsForRetirement(string code);
         Task<List<BudgetRequestModel>> GetAllBudgetRequest(string location, int page = 1, int rowCount = 80, int cashierId = 0);
         Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(string location, int page = 1, int rowCount = 80, int cashierId = 0);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestReport(string location, string filterBy);
