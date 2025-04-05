@@ -96,7 +96,7 @@
                 </div>
             </div>
             <hr />
-            <div class="table-responsive" style="width: 100%; overflow-x: auto;">
+            <div class="table" style="max-width: 100%; overflow-x: auto;">
                 <table class="table" id="dataTable">
                     <thead class="table-light">
                         <tr>
@@ -172,15 +172,7 @@
                             <div class="modal-label">Quantity</div>
                             <div class="modal-value" id="quantity"></div>
                         </div>
-                        <div class="col-sm-6 col-md-4 col-lg-3">
-                            <div class="modal-label">GRN Quantity</div>
-                            <div class="modal-value" id="grnQty"></div>
-                        </div>
-                        <div class="col-sm-6 col-md-4 col-lg-3">
-                            <div class="modal-label">GRN No</div>
-                            <div class="modal-value" id="grnNo"></div>
-                        </div>
-
+                        
                         <div class="col-12">
                             <div class="modal-title mt-2" style="font-weight: bold;">Expenses</div>
                             <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
@@ -193,7 +185,9 @@
                             <div class="modal-label">Transport Cost</div>
                             <div class="modal-value" id="transportCost"></div>
                         </div>
-                        <div class="col-12" id="expenses"></div>
+
+                        <div id="expenses"></div>
+
                         <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="modal-label">Total Cost</div>
                             <div class="modal-value" id="totalCost"></div>
@@ -290,21 +284,21 @@
                 let costPerKg = totalExpenses / quantity;
 
                 table.row.add([
-                    dataList.requestCode,
-                    dataList.createdOn,
-                    dataList.unitPrice,
-                    dataList.farmers,
-                    dataList.chiefdomName,
-                    dataList.bulkingPoint,
-                    dataList.cashierName,
-                    dataList.quantity,
-                    cropCost.toFixed(2),
-                    transportCost.toFixed(2),
-                    totalDSACost.toFixed(2),
-                    totalExpenses.toFixed(2),
-                    `<div class="justify-content-around">
-                        <button type="button" class="btn bg-primary text-info btn-view" data-id=${dataList.id}>View</button>
-                        <button type="button" class="btn bg-primary text-info btn-retire" data-id=${dataList.id}>Retire</button>
+                    `<label class="small"><b>${dataList.requestCode}</b></label>`,
+                    `<label class="small"><b>${new Date(dataList.createdOn).toLocaleDateString('en-GB')}</b></label> <br />`,
+                    `<label class="small"><b>${dataList.unitPrice}</b></label>`,
+                    `<label class="small"><b>${dataList.farmers}</b></label>`,
+                    `<label class="small"><b>${dataList.chiefdomName}</b></label>`,
+                    `<label class="small"><b>${dataList.bulkingPoint}</b></label>`,
+                    `<label class="small"><b>${dataList.cashierName}</b></label>`,
+                    `<label class="small"><b>${dataList.quantity}</b></label>`,
+                    `<label class="small"><b>${cropCost?.toFixed(2) || "0.00"}</b></label>`,
+                    `<label class="small"><b>${transportCost?.toFixed(2) || "0.00"}</b></label>`,
+                    `<label class="small"><b>${totalDSACost?.toFixed(2) || "0.00"}</b></label>`,
+                    `<label class="small"><b>${totalExpenses?.toFixed(2) || "0.00"}</b></label>`,
+                    `<div class="d-flex justify-content-between">
+                        <button type="button" class="float-left btn btn-sm btn-primary btn-view" data-id=${dataList.id}><i class="fas fa-eye"></i></button>
+                        <button type="button" class="float-right btn btn-sm btn-warning btn-retire" data-id=${dataList.id}><i class="fas fa-clipboard-check"></i></button>
                     </div>`
                 ]);
             });
@@ -319,46 +313,45 @@
 
     // Function to populate modal with data when "View" button is clicked
     function View(id) {
-        console.log(budgetRequestsData);
+        
         document.getElementById("docId").value = id;
         // Find the clicked data object using the id
         var dataList = budgetRequestsData.find(item => item.id === id); // Assuming dataList has unique 'id'
-
+        console.log(dataList);
         if (dataList) {
             document.getElementById('docNo').innerText = dataList.requestCode || '';
-            document.getElementById('date').innerText = dataList.createdOn || '';
+            document.getElementById('date').innerText = new Date(dataList.createdOn).toLocaleDateString('en-GB');
             document.getElementById('unitPrice').innerText = dataList.unitPrice || '';
             document.getElementById('farmers').innerText = dataList.farmers || '';
             document.getElementById('chiefdom').innerText = dataList.chiefdomName || '';
             document.getElementById('depot').innerText = dataList.bulkingPoint || '';
             document.getElementById('cashier').innerText = dataList.cashierName || '';
-            document.getElementById('grnQty').innerText = dataList.grnQty || '';
-            document.getElementById('grnNo').innerText = dataList.grnNo || '';
-            document.getElementById('cropCost').innerText = dataList.cropCost || '';
-            document.getElementById('transportCost').innerText = dataList.transportCost || '';
+            document.getElementById('cropCost').innerText = converToMoneyFormat(dataList.cropCost || 0);
+            document.getElementById('transportCost').innerText = converToMoneyFormat(dataList.transportCost || 0);
             document.getElementById('quantity').innerText = dataList.quantity || '';
             var totalDSACost = dataList.budgetRequestExpenseModel.reduce(function (sum, expense) {
                 return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
             }, 0);
             var totalExpenses = parseFloat(dataList.cropCost) + parseFloat(dataList.transportCost) + totalDSACost;
             var costPerKg = totalExpenses / parseFloat(dataList.quantity);
-            document.getElementById('totalCost').innerText = totalExpenses || '';
+            document.getElementById('totalCost').innerText = converToMoneyFormat(totalExpenses || 0);
             
             var expensesContainer = $('#expenses');
             expensesContainer.empty();
 
+            var gridContainer = $('<div class="row gx-0" style="margin: 0px;"></div>');
+
             $.each(dataList.budgetRequestExpenseModel, function (index, expense) {
-                var gridContainer = $('<div class="row" style="margin: 0px;"></div>');
+                var gridItem = $('<div class="col-sm-6 col-md-4 col-lg-3">');
+                gridItem.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
+                gridItem.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
 
-                var gridItem1 = $('<div class="col-sm-6 col-md-4 col-lg-3">');
-                gridItem1.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
-                gridItem1.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
-                gridItem1.append('</div>');
-
-                gridContainer.append(gridItem1);
-
-                expensesContainer.append(gridContainer);
+                gridContainer.append(gridItem);
             });
+
+            // Append the full row once after the loop
+            expensesContainer.append(gridContainer);
+
 
             // Show the modal
             $('#budgetModal').modal('show');

@@ -340,5 +340,9 @@ namespace Infrustructure_Layer.Services
 
         //Logs
         public string LogActivityCreate = baseValue + "LogActivityCreate";
+        public string LogsGetAll = baseValue + "LogsGetAll";
+
+        //Stocks
+        public string StockMovementGet = baseValue + "StockMovementGet";
     }
 }

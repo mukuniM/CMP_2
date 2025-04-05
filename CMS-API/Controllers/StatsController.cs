@@ -51,6 +51,21 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("getAllLogs")]
+        public async Task<ActionResult<List<LogsModel>>> LogsGetAll(string source, string action)
+        {
+            try
+            {
+                var output = await _db.LogsGetAll(source, action);
+                return _response.getResponse(output, "Logs found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpPost]
         [Route("getDashboardStatsWeeklyOverview")]
         public async Task<ActionResult<List<DashboardWeeklyStatsModel>>> DashboardStatsWeeklyOverview()

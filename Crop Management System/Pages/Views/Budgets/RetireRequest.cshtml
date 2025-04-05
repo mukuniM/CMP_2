@@ -63,146 +63,60 @@
         </div>
         <!-- Basic Layout -->
         <form id="formData" enctype="multipart/form-data">
-            <div class="row g-2">
-                <div class="col-sm-12 col-md-6">
-                    <div class="card mb-3">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">Request Information: <span id="requestCode"></span> </h5>
-                            <input class="visually-hidden" name="Id" id="id" type="number" value="1" />
-                            <input class="visually-hidden" name="RequestCode" id="requestCodeInput" />
-                            <input class="visually-hidden" name="Status" id="status" value="Retired" />
-                            <input class="visually-hidden" name="ModifiedBy" id="modifiedBy" value="ADMIN" />
-                            <input class="visually-hidden" name="ModifiedOn" id="modifiedOn" />
-                            <input class="visually-hidden" name="WorkFlowMasterId" id="workFlowMasterId" type="number" value="0" />
-                            <input class="visually-hidden" name="WorkFlowStatus" id="WorkFlowStatus" value="Retired" />
-                            <input class="visually-hidden" name="CurrentApproverGroup" id="currentApproverGroup" type="number" value="0" />
-                            <input class="visually-hidden" name="UserId" id="userId" type="number" />
-                            <input class="visually-hidden" name="UserName" id="userName" />
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <h6>Budget</h6>
-                                    <div class="field pb-2">
-                                        <div class="label">Crop Cost</div>
-                                        <div class="value">ZMW <span id="cropCost"></span></div>
-                                    </div>
-                                    <div class="field py-4">
-                                        <div class="label">Transport Cost</div>
-                                        <div class="value">ZMW <span id="transportCost"></span></div>
-                                    </div>
-                                    <div class="d-none field pb-4" id="dsaCost1">
-                                        <div class="label"></div>
-                                        <div class="value">ZMW <span id="value1"></span></div>
-                                    </div>
-                                    <div class="d-none field pb-4" id="dsaCost2">
-                                        <div class="label"></div>
-                                        <div class="value">ZMW <span id="value2"></span></div>
-                                    </div>
-                                    <div class="d-none field pb-4" id="dsaCost3">
-                                        <div class="label"></div>
-                                        <div class="value">ZMW <span id="value3"></span></div>
-                                    </div>
-                                    <div class="d-none field pb-4" id="dsaCost4">
-                                        <div class="label"></div>
-                                        <div class="value">ZMW <span id="value4"></span></div>
-                                    </div>
-                                    <div class="d-none field pb-4" id="dsaCost5">
-                                        <div class="label"></div>
-                                        <div class="value">ZMW <span id="value5"></span></div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-3 actual-fields">
-                                    <h6>Actual</h6>
-                                    <div class="field">
-                                        <div class="form-floating form-floating-outline mb-4">
-                                            <input type="number" class="form-control" name="CropCost" id="cropCostActual" placeholder="0" onchange="calculateVariant('cropCost')" />
-                                            <label for="cropCostActual">Crop Cost Actual</label>
-                                        </div>
-                                    </div>
-                                    <div class="field">
-                                        <div class="form-floating form-floating-outline mb-4">
-                                            <input type="number" class="form-control" name="TransportCost" id="transportCostActual" placeholder="0" onchange="calculateVariant('transportCost')" />
-                                            <label for="transportCostActual">Transport Cost Actual</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-3">
-                                    <h6>Variance</h6>
-                                    <div class="field pb-2">
-                                        <div class="label">Crop Cost</div>
-                                        <div class="value" id="cropCostVariant"></div>
-                                    </div>
-                                    <div class="field py-4">
-                                        <div class="label">Transport Cost</div>
-                                        <div class="value" id="transportCostVariant"></div>
-                                    </div>
-                                    <div class="field pb-4 d-none dsaCost1">
-                                        <div class="label dsaCost1"></div>
-                                        <div class="value" id="dsaCost1Variant"></div>
-                                    </div>
-
-                                    <div class="field pb-4 d-none dsaCost2">
-                                        <div class="label dsaCost2"></div>
-                                        <div class="value" id="dsaCost2Variant"></div>
-                                    </div>
-
-                                    <div class="field pb-4 d-none dsaCost3">
-                                        <div class="label dsaCost3"></div>
-                                        <div class="value" id="dsaCost3Variant"></div>
-                                    </div>
-
-                                    <div class="field pb-4 d-none dsaCost4">
-                                        <div class="label dsaCost4"></div>
-                                        <div class="value" id="dsaCost4Variant"></div>
-                                    </div>
-
-                                    <div class="field pb-4 d-none dsaCost5">
-                                        <div class="label dsaCost5"></div>
-                                        <div class="value" id="dsaCost5Variant"></div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-3 comment-fields">
-                                    <h6>Comments</h6>
-                                    <div class="field">
-                                        <div class="form-floating form-floating-outline mb-4">
-                                            <textarea rows="3" type="text" class="form-control" name="CropCostComment" id="cropCostComment" placeholder="Crop Cost Comments"></textarea>
-                                            <label for="cropCostComments">Crop Cost Comments</label>
-                                        </div>
-                                    </div>
-                                    <div class="field">
-                                        <div class="form-floating form-floating-outline mb-4">
-                                            <textarea rows="3" type="text" class="form-control" name="TransportCostComment" id="transportCostComment" placeholder="Transport Cost Comments"></textarea>
-                                            <label for="transportCostComments">Transport Cost Comments</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
+            <div class="">
+                <div class="card mb-3 mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Request Information: <span id="requestCode"></span> </h5>
+                        <input class="visually-hidden" name="Id" id="id" type="number" value="1" />
+                        <input class="visually-hidden" name="RequestCode" id="requestCodeInput" />
+                        <input class="visually-hidden" name="Status" id="status" value="Retired" />
+                        <input class="visually-hidden" name="ModifiedBy" id="modifiedBy" value="ADMIN" />
+                        <input class="visually-hidden" name="ModifiedOn" id="modifiedOn" />
+                        <input class="visually-hidden" name="WorkFlowMasterId" id="workFlowMasterId" type="number" value="0" />
+                        <input class="visually-hidden" name="WorkFlowStatus" id="WorkFlowStatus" value="Retired" />
+                        <input class="visually-hidden" name="CurrentApproverGroup" id="currentApproverGroup" type="number" value="0" />
+                        <input class="visually-hidden" name="UserId" id="userId" type="number" />
+                        <input class="visually-hidden" name="UserName" id="userName" />
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="expenseTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="white-space: nowrap;">Description</th>
+                                    <th style="white-space: nowrap;">Cost</th>
+                                    <th style="white-space: nowrap;">Actual</th>                                                
+                                    <th style="white-space: nowrap;">Variance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Rows will be inserted dynamically here -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="col-sm-12 col-md-6">
-                    <div class="card mb-0">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">GRN Details</h5>
-                        </div>
-                        <div class="card-body">
-                            <table class="table" id="grnTable">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th style="white-space: nowrap;">DocNo</th>
-                                        <th style="white-space: nowrap;">Quantity</th>
-                                        <th style="white-space: nowrap;">Bags</th>
-                                        <th style="white-space: nowrap;">Driver</th>
-                                        <th style="white-space: nowrap;">Vehicle</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-border-bottom-0">
-                                    <!-- Rows will be inserted dynamically here -->
-                                </tbody>
-                            </table>
-                        </div>
+            </div>
+            <div class="">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">GRN Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="grnTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="white-space: nowrap;">DocNo</th>
+                                    <th style="white-space: nowrap;">Quantity</th>
+                                    <th style="white-space: nowrap;">Bags</th>
+                                    <th style="white-space: nowrap;">UnitPrice</th>
+                                    <th style="white-space: nowrap;">Value</th>
+                                    <th style="white-space: nowrap;">Driver</th>
+                                    <th style="white-space: nowrap;">Vehicle</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Rows will be inserted dynamically here -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -272,6 +186,7 @@
                 document.getElementById('kilograms').innerText = response.results['kilograms'];
                 console.log(response.results);
                 populateGRNTable(response);
+                populateExpenseTable(response);
                 
                 $("#requestCode").html(response.results['requestCode']);
                 $("#requestCodeInput").val(response.results['requestCode']);
@@ -329,6 +244,8 @@
                                 <td>${nestedGrn.docNo}</td>
                                 <td>${nestedGrn.qtyReceived}</td>
                                 <td>${nestedGrn.bagsReceived}</td>
+                                <td>${nestedGrn.unitPrice}</td>
+                                <td>${nestedGrn.qtyReceived * nestedGrn.unitPrice}</td>
                                 <td>${nestedGrn.driver}</td>
                                 <td>${nestedGrn.vehicle}</td>
                             `;
@@ -341,6 +258,36 @@
                 });
             }
          
+    }
+
+    function populateExpenseTable(response) {
+        let tableBody = document.querySelector("#expenseTable tbody");
+        let totalQuantityCell = document.getElementById("totalQuantity");
+        let balanceQuantityCell = document.getElementById("balanceQuantity");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let model = response.results['budgetRequestExpenseModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (model && model.length > 0) {
+            model.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                    <td>${item.dsaDescription}</td>
+                    <td>${item.dsaCost}</td>
+                    <td>-</td>
+                    <td>-</td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="4">No data available</td></tr>`;
+        }
+
     }
 
     // Function to submit form data

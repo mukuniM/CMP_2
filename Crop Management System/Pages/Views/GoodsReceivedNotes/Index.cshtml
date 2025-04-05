@@ -135,7 +135,13 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>Date</th>
-                                    <th>Document</th>
+                                    <th>BudgetCode</th>
+                                    <th>GRNRef</th>
+                                    <th>LORef</th>
+                                    <th>Crop</th>
+                                    <th>Quantity</th>
+                                    <th>Variance</th>
+                                    <th>Warehouse</th>
                                     <th>Complete</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -502,12 +508,25 @@
                         "order": [[0, "desc"]],
                         "bDestroy": true
                     }).row.add([
-                        dataList.entryDate,
+                        `<label class="small"><b>${new Date(dataList.entryDate).toLocaleDateString('en-GB')}</b></label> <br />
+                         `,
+                        `<label class="small"><b>${dataList.budgetReq}</b></label> <br />
+                         `,
                         `<label class="small"><b>${dataList.docNo}</b></label> <br />
                          `,
+                         `<label class="small"><b>${dataList.loNo}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.itemDesc}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.qtyReceived}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.qtyVariance}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.warehouseName}</b></label> <br />
+                         `,
                         `<label class="small"><b>${highlightStatus(dataList.complete)}</b></label>`,
-                        `${highlightGrnStatus(dataList.status, i)}`,
-                        `<div class="d-flex justify-content-between">
+                        `<label class="small"><b>${highlightGrnStatus(dataList.status, i)}</b></label>`,
+                        `<div class="flex justify-content-between">
                             <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
                                 <i class="fas fa-eye"></i>
                             </a>

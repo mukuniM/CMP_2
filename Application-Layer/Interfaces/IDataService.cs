@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using static Domain_Layer.Models.StatsModel;
+using static Domain_Layer.Models.StocksModel;
 
 namespace Application_Layer.Interfaces
 {
@@ -218,7 +219,8 @@ namespace Application_Layer.Interfaces
         Task<AdminsModel> AdminsGetByNrc(string Nrc);
         Task<List<AdminsModel>> AdminsGetAll();
 
-        //stats 
+        //stats
+        Task<List<LogsModel>> LogsGetAll(string source, string action);
         Task<DashboardStatsModel> DashboardStats(StatsFilterModel model);
         Task<List<DashboardWeeklyStatsModel>> DashboardStatsWeeklyOverview();
         Task<List<FarmerDistribution>> GenderDistribution();
@@ -335,5 +337,8 @@ namespace Application_Layer.Interfaces
 
         //Logs
         Task<int> LogActivity(string source, string description, string referenceNo, string action, string createdBy, string data);
+
+        // STOCKS
+        Task<List<StockModel>> StockMovementGet(string code);
     }
 }

@@ -11,6 +11,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using static Domain_Layer.Models.StatsModel;
+using static Domain_Layer.Models.StocksModel;
 
 namespace Infrustructure_Layer.DataAccess
 {
@@ -4940,6 +4941,18 @@ namespace Infrustructure_Layer.DataAccess
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGet,
                                     new { Id }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response.FirstOrDefault();
         }
@@ -5124,6 +5137,34 @@ namespace Infrustructure_Layer.DataAccess
 
             return output;
         }
+
+        // LOGS
+        public async Task<List<LogsModel>> LogsGetAll(string source, string action)
+        {
+            List<LogsModel> output = new List<LogsModel>();
+            output = await _db.LoadDataAsync<LogsModel, dynamic>(_sp.LogsGetAll,
+                                                 new
+                                                 { 
+                                                    source = source,
+                                                    action = action
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
+        // STOCKS
+        public async Task<List<StockModel>> StockMovementGet(string code)
+        {
+            List<StockModel> output = new List<StockModel>();
+            output = await _db.LoadDataAsync<StockModel, dynamic>(_sp.StockMovementGet,
+                                                 new
+                                                 { Code = code },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
     }
 
 }

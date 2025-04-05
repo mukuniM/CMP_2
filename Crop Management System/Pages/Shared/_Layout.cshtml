@@ -50,17 +50,7 @@
     <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-    <style>
-        .modal-footer-budget {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding: 1rem;
-            border-top: 1px solid #dee2e6;
-            background-color: #f8f9fa; /* Optional */
-            
-        }
-    </style>
+    
     <style>
         .section {
             margin-bottom: 30px;
@@ -453,6 +443,16 @@
                                 </a>
                             </li>
                         </ul>
+                    </li>
+                    <li id="stock-movement-division" class="nav-item" style="display:none">
+                        <a href="/Views/Stocks/Index" class="nav-link">
+                            <div data-i18n="StockMovement">Stock Movement</div>
+                        </a>
+                    </li>
+                    <li id="logs-division" class="nav-item" style="display:none">
+                        <a href="/Views/Logs/Index" class="nav-link">
+                            <div data-i18n="Logs">Logs</div>
+                        </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav flex-row align-items-center ms-auto">

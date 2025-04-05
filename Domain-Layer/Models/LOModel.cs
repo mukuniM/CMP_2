@@ -12,6 +12,8 @@ namespace Domain_Layer.Models
         public string BudgetReq { get; set; }
         public string WarehouseCode { get; set; }
         public string WarehouseName { get; set; }
+        public string BulkingPoint { get; set; }
+        public string Cashier { get; set; }
         public string FromLoc { get; set; }
         public string FromLocName { get; set; }
         public string ToLoc { get; set; }
