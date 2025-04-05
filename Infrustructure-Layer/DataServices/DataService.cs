@@ -5154,12 +5154,23 @@ namespace Infrustructure_Layer.DataAccess
         }
 
         // STOCKS
-        public async Task<List<StockModel>> StockMovementGet(string code)
+        public async Task<List<StockModel>> StockMovementGet(TransactionFilter model)
         {
             List<StockModel> output = new List<StockModel>();
             output = await _db.LoadDataAsync<StockModel, dynamic>(_sp.StockMovementGet,
                                                  new
-                                                 { Code = code },
+                                                 {
+                                                     shouldFilter = model.shouldFilter,
+                                                     dateFilter = model.dateFilter,
+                                                     budgetFilter = model.budgetFilter,
+                                                     locationFilter = model.locationFilter,
+                                                     startIndex = model.StartIndex,
+                                                     batchSize = model.BatchSize,
+                                                     startDate = model.StartDate,
+                                                     endDate = model.EndDate,
+                                                     location = model.location,
+                                                     budget = model.budget
+                                                 },
                                                  connectionStringName,
                                                  true);
             return output;

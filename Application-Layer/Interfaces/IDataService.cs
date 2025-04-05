@@ -339,6 +339,6 @@ namespace Application_Layer.Interfaces
         Task<int> LogActivity(string source, string description, string referenceNo, string action, string createdBy, string data);
 
         // STOCKS
-        Task<List<StockModel>> StockMovementGet(string code);
+        Task<List<StockModel>> StockMovementGet(TransactionFilter model);
     }
 }

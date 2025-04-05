@@ -34,8 +34,10 @@ namespace Domain_Layer.Models
         public bool shouldFilter { get; set; } = false;
         public bool dateFilter { get; set; } = false;
         public bool nrcFilter { get; set; } = false;
+        public bool budgetFilter { get; set; } = false;
         public bool locationFilter { get; set; } = false;
         public string location { get; set; } = null;
+        public string budget { get; set; } = null;
         public string nrc { get; set; } = null;
         public int StartIndex { get; set; } = 0;
         public int BatchSize { get; set; } = 10;

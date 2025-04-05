@@ -86,7 +86,7 @@
                         </div>
                     </div>
                     <div class="col">
-                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Pending')" style="cursor: pointer;">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Created')" style="cursor: pointer;">
                             <div class="avatar">
                                 <div class="avatar-initial bg-danger rounded shadow">
                                     <i class="mdi mdi-cash-remove mdi-24px"></i>
@@ -481,7 +481,7 @@
     }
 
     async function getAllBudgetRequests() {
-        var sateliteElement = document.getElementById("sateliteId").value;
+        //var sateliteElement = document.getElementById("sateliteId").value;
         var userLocation = getCookie("province");
         //var status = document.getElementById("status").value;
         try {

@@ -22,13 +22,13 @@ namespace CMS_API.Controllers
             _db = db;
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("getStockMovement")]
-        public async Task<ActionResult<List<StockModel>>> StockMovementGet(string code)
+        public async Task<ActionResult<List<StockModel>>> StockMovementGet([FromBody] TransactionFilter model)
         {
             try
             {
-                var output = await _db.StockMovementGet(code);
+                var output = await _db.StockMovementGet(model);
                 return _response.getResponse(output, "Stock Movement Found");
             }
             catch (Exception e)
