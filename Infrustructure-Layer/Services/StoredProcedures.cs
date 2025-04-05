@@ -344,5 +344,6 @@ namespace Infrustructure_Layer.Services
 
         //Stocks
         public string StockMovementGet = baseValue + "StockMovementGet";
+        public string StockTakeGet = baseValue + "StockTakeGet";
     }
 }

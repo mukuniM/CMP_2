@@ -36,5 +36,20 @@ namespace CMS_API.Controllers
                 return _response.errorResponse(e.Message);
             }
         }
+
+        [HttpPost]
+        [Route("getStockTake")]
+        public async Task<ActionResult<List<StockModel>>> StockTakeGet([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.StockTakeGet(model);
+                return _response.getResponse(output, "Stock Take Found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
     }
 }

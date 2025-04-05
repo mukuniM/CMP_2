@@ -1692,6 +1692,7 @@ namespace Infrustructure_Layer.DataAccess
                                                      BudgetReq = model.BudgetReq,
                                                      EntryDate = model.EntryDate,
                                                      FarmerId = model.FarmerId,
+                                                     FarmerUniqueId = model.FarmerUniqueId,
                                                      FarmerName = model.FarmerName,
                                                      FarmerPhone = model.FarmerPhone,
                                                      Province = model.Province,
@@ -1745,8 +1746,8 @@ namespace Infrustructure_Layer.DataAccess
             }
             else
             {
-                return 0;
-                // throw new ArgumentException($"PRCN '{model.sTranNo}' already exists");
+                //return 0;
+                throw new ArgumentException($"BRN '{model.DocNo}' already exists");
             }
         }
 
@@ -2897,6 +2898,7 @@ namespace Infrustructure_Layer.DataAccess
                                                  DocNo = model.DocNo,
                                                  EntryDate = model.EntryDate,
                                                  BudgetReq = model.BudgetReq,
+                                                 BulkingPoint = model.BulkingPoint,
                                                  FromLoc = model.FromLoc,
                                                  FromLocName = model.FromLocName,
                                                  ToLoc = model.ToLoc,
@@ -5158,6 +5160,28 @@ namespace Infrustructure_Layer.DataAccess
         {
             List<StockModel> output = new List<StockModel>();
             output = await _db.LoadDataAsync<StockModel, dynamic>(_sp.StockMovementGet,
+                                                 new
+                                                 {
+                                                     shouldFilter = model.shouldFilter,
+                                                     dateFilter = model.dateFilter,
+                                                     budgetFilter = model.budgetFilter,
+                                                     locationFilter = model.locationFilter,
+                                                     startIndex = model.StartIndex,
+                                                     batchSize = model.BatchSize,
+                                                     startDate = model.StartDate,
+                                                     endDate = model.EndDate,
+                                                     location = model.location,
+                                                     budget = model.budget
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
+        public async Task<List<StockModel>> StockTakeGet(TransactionFilter model)
+        {
+            List<StockModel> output = new List<StockModel>();
+            output = await _db.LoadDataAsync<StockModel, dynamic>(_sp.StockTakeGet,
                                                  new
                                                  {
                                                      shouldFilter = model.shouldFilter,

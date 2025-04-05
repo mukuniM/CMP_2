@@ -1,0 +1,237 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Help.IndexModel
+@{ 
+    ViewData["Title"] = "Logs";
+}
+
+<div class="">
+    <div class="flex-grow-1 main-content">
+        <div class="my-2">
+            <ol class="list-unstyled">
+                <li class="active">
+                    <a href="@Url.Page("/Views/Logs")" class="ml-1 mr-1">Logs</a> /
+                    <span class="">Logs</span>
+                </li>
+            </ol>
+
+            <div class="">
+                <h4 class="">Logs</h4>
+            </div>
+        </div>
+        @* Location Filter *@
+        <div class="mb-2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="card-title m-0 me-2">Filter</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="filter" class="border border-info rounded p-3">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="font-weight-bold">Source <i class="icofont-dotted-down"></i></label>
+                                <select class="form-control " name="source" id="source">
+                                    <option value="Mobile">Mobile</option>
+                                    <option value="Web">Web</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="font-weight-bold">Action <i class="icofont-dotted-down"></i></label>
+                                <select class="form-control " name="action" id="action">
+                                    <option value="Farmer">Farmer Module</option>
+                                    <option value="Bulking">Bulking Module</option>
+                                    <option value="Loading">Loading Module</option>
+                                    <option value="Goods">GRN Module</option>
+                                    <option value="Budget">Budget Module</option>
+                                    <option value="Users">Users Module</option>
+                                    <option value="Transport">Logistics Module</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4">
+                                <button type="button" class="btn btn-primary" onclick="getAllLogs()">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- database table -->
+        <div class="mb-2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="card-title m-0 me-2">Logs</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="">
+                        <div class="table-responsive text-wrap">
+                            <table class="table" id="dataTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Source</th>
+                                        <th>Reference</th>
+                                        <th>Action</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+        
+        if (!["Admin", "Monitoring and Evaluation", "Regional Business Manager", "Coordniator"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+
+    });
+    
+    async function getAllLogs() {
+        $("#pageSpinner").removeClass('d-none');
+        var source = document.getElementById("source").value;
+        var action = document.getElementById("action").value;
+        await makeGetRequest(baseUrl + "getAllLogs/?source=" + source + "&action=" + action).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+
+                    $('#dataTable').DataTable({
+                        "order": [[0, "desc"]],
+                        "bDestroy": true
+                    }).row.add([
+                        `<label class="small"><b>${dataList.logDateTime}</b></label> <br />
+                         `,
+                        `<label class="small"><b>${dataList.source}</b></label> <br />
+                         `,
+                        `<label class="small"><b>${dataList.reference}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.action}</b></label> <br />
+                         `,
+                         `<label class="small"><b>${dataList.description}</b></label> <br />
+                         `
+                    ]).draw();
+                }
+            } 
+        });
+        $("#pageSpinner").addClass('d-none');
+    }
+
+    function populateGRNTable(response) {
+        let tableBody = document.querySelector("#grnTable tbody");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let goodsReceivedNoteModel = response.results['goodsReceivedNoteModel'];
+        console.log(goodsReceivedNoteModel);
+        if (response.results.goodsReceivedNoteModel && response.results.goodsReceivedNoteModel.length > 0) {
+                response.results.goodsReceivedNoteModel.forEach((grn, index) => {
+                    console.log(`GoodsReceivedNote ${index + 1}:`, grn);
+
+                    if (grn.goodsReceivedNoteModel && grn.goodsReceivedNoteModel.length > 0) {
+                        grn.goodsReceivedNoteModel.forEach((nestedGrn, nestedIndex) => {
+                             let row = document.createElement("tr");
+                            // Accumulate total quantity procured
+                            row.innerHTML = `
+                                <td>${nestedGrn.docNo}</td>
+                                <td>${nestedGrn.qtyReceived}</td>
+                                <td>${nestedGrn.bagsReceived}</td>
+                                <td>${nestedGrn.unitPrice}</td>
+                                <td>${nestedGrn.qtyReceived * nestedGrn.unitPrice}</td>
+                                <td>${nestedGrn.driver}</td>
+                                <td>${nestedGrn.vehicle}</td>
+                            `;
+
+                            tableBody.appendChild(row);
+                        });
+                    }else {
+                        tableBody.innerHTML = `<tr><td colspan="3">No data available</td></tr>`;
+                    }
+                });
+            }
+         
+    }
+
+    function populateExpenseTable(response) {
+        let tableBody = document.querySelector("#expenseTable tbody");
+        let totalQuantityCell = document.getElementById("totalQuantity");
+        let balanceQuantityCell = document.getElementById("balanceQuantity");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let model = response.results['budgetRequestExpenseModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (model && model.length > 0) {
+            model.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                    <td>${item.dsaDescription}</td>
+                    <td>${item.dsaCost}</td>
+                    <td>-</td>
+                    <td>-</td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="4">No data available</td></tr>`;
+        }
+
+    }
+
+    // Function to submit form data
+    async function submitForm() {
+        $("#btnSpinner").removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        await retireBudgetRequest(formData);
+    }
+
+    async function retireBudgetRequest(formData) {
+        await makePostRequest(formData, baseUrl + "retireBudgetRequest").then(async response => {
+            console.log(response);
+            if (response.error) {
+                console.log(response.errorMessage);
+                alert("Exception: " + response.errorMessage);
+                $("#btnSpinner").addClass('d-none');
+            } else {
+                var id = response.results;
+                alert("Budget Request has been Retired Successfully!");
+                window.location.href = '/Views/Budgets/BudgetRequests';
+            }
+        });
+    }
+
+    function calculateVariant(field) {
+        var budgetted = 0;
+        if (field.includes('dsa')) {
+            budgetted = parseFloat(document.getElementById(field.replace('dsaCost', 'value')).innerHTML) || 0;
+        } else {
+            budgetted = parseFloat(document.getElementById(field).innerHTML) || 0;
+        }
+        var actual = parseFloat(document.getElementById(field + 'Actual').value) || 0;
+        document.getElementById(field + 'Variant').innerHTML = converToMoneyFormat(budgetted - actual);
+    }
+</script>

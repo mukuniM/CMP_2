@@ -13,6 +13,10 @@ namespace Domain_Layer.Models
             public string Type { get; set; }
             public float Bags { get; set; }
             public float Quantity { get; set; }
+            public string ItemDesc { get; set; }
+            public string ItemNo { get; set; }
+            public string StockUnit { get; set; }
+            public string BudgetReq { get; set; }
         }
 
     }

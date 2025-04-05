@@ -340,5 +340,6 @@ namespace Application_Layer.Interfaces
 
         // STOCKS
         Task<List<StockModel>> StockMovementGet(TransactionFilter model);
+        Task<List<StockModel>> StockTakeGet(TransactionFilter model);
     }
 }

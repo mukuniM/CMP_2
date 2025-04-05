@@ -1,0 +1,215 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Stocks.StockTakeIndexModel
+@{
+    ViewData["Title"] = "Stock Take";
+}
+
+<div class="main-content">
+
+    <!-- database table -->
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            
+            <div class="form-group" contenteditable="false">
+                <div class="row">
+                    <div class="col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="form-floating form-floating-outline mb-4">
+                            <input type="text" class="form-control searchWarehouse" id="searchWarehouse" placeholder="Warehouse Name/Code" />
+                            <label for="searchWarehouse">Warehouse Name/Code</label>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="form-floating form-floating-outline mb-4">
+                            <label for="date">
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <input id="date" type="date" class="form-control date" value="" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-4">
+                        <button type="button" class="btn btn-primary" onclick="getStockMovement()">Search</button>
+                    </div>
+                </div>
+            
+            </div>
+            <hr />
+            <div class="table" style="max-width: 100%; overflow-x: auto;">
+                <table class="table" id="dataTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="white-space: nowrap;">ItemCode</th>
+                            <th style="white-space: nowrap;">ItemDescription</th>
+                            <th style="white-space: nowrap;">StockUnit</th>
+                            <th style="white-space: nowrap;">Quantity</th>
+                            <th style="white-space: nowrap;">Bags</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                </table>
+                <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var filterByStatus = null;
+    var response = null;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 20;
+        // Declare a global variable
+    var budgetRequestsData = [];
+    
+    $(document).ready(async function () {
+        $('#date').val(getDateValue(today));
+        $('#date').val(getDateValue(today));
+        var userRole = getCookie("userRole");
+        if (!["Admin", "Warehouse Supervisor", "Regional Business Manager", "Monitoring and Evaluation"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        $('.data-loader-spinner').removeClass('d-none');
+      
+        await getStockMovement();
+        $('#table').DataTable();
+        $('.data-loader-spinner').addClass('d-none');
+    });
+    
+    
+    async function getStockMovement() {
+        var location = document.getElementById("searchWarehouse").value;
+        var date = $('#date').val();
+
+        let budgetFilter = false;
+        let locationFilter = true;
+        let dateFilter = true;
+        let shouldFilter = true;
+        if (location === null || location === undefined || location.toString().trim() === '') {
+            locationFilter = false;
+        }
+        
+        var formData = {
+            "startDate": date,
+            "endDate": date,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "budgetFilter": budgetFilter,
+            "location": location,
+            "budget": null,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+        
+        try {
+            let response = await await makePostRequest(formData, baseUrl + `getStockTake`).then(response => {
+                if (!response || !response.results || response.results.length === 0) {
+                    console.warn("No data received for budget requests.");
+                    budgetRequestsData = []; // Clear previous data
+                    return;
+                }
+
+                // Store response globally for access in other functions
+                budgetRequestsData = response.results;
+
+                var table = $('#dataTable').DataTable({
+                    "order": [[0, "desc"]],
+                    "bDestroy": true,
+                    "autoWidth": false,
+                    "drawCallback": function () {
+
+                    }
+                });
+
+                // Clear any existing data in the table
+                table.clear();
+
+                // Loop through the results and add rows
+                budgetRequestsData.forEach(dataList => {
+                    console.log("Processing:", dataList);
+
+                    table.row.add([
+                        `<label class="small"><b>${dataList.itemNo}</b></label>`,
+                        `<label class="small"><b>${dataList.itemDesc}</b></label>`,
+                        `<label class="small"><b>${dataList.stockUnit}</b></label>`,
+                        `<label class="small"><b>${dataList.quantity}</b></label>`,
+                        `<label class="small"><b>${dataList.bags}</b></label>`
+                    ]);
+                });
+
+                // Draw the updated table with new data
+                table.draw();
+
+            });  
+        } catch (error) {
+            console.error("Error fetching budget requests:", error);
+        }
+    }
+
+    // Function to populate modal with data when "View" button is clicked
+    function View(id) {
+        
+        document.getElementById("docId").value = id;
+        // Find the clicked data object using the id
+        var dataList = budgetRequestsData.find(item => item.id === id); // Assuming dataList has unique 'id'
+        console.log(dataList);
+        if (dataList) {
+            document.getElementById('docNo').innerText = dataList.requestCode || '';
+            document.getElementById('date').innerText = new Date(dataList.createdOn).toLocaleDateString('en-GB');
+            document.getElementById('unitPrice').innerText = dataList.unitPrice || '';
+            document.getElementById('farmers').innerText = dataList.farmers || '';
+            document.getElementById('chiefdom').innerText = dataList.chiefdomName || '';
+            document.getElementById('depot').innerText = dataList.bulkingPoint || '';
+            document.getElementById('cashier').innerText = dataList.cashierName || '';
+            document.getElementById('cropCost').innerText = converToMoneyFormat(dataList.cropCost || 0);
+            document.getElementById('transportCost').innerText = converToMoneyFormat(dataList.transportCost || 0);
+            document.getElementById('quantity').innerText = dataList.quantity || '';
+            var totalDSACost = dataList.budgetRequestExpenseModel.reduce(function (sum, expense) {
+                return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
+            }, 0);
+            var totalExpenses = parseFloat(dataList.cropCost) + parseFloat(dataList.transportCost) + totalDSACost;
+            var costPerKg = totalExpenses / parseFloat(dataList.quantity);
+            document.getElementById('totalCost').innerText = converToMoneyFormat(totalExpenses || 0);
+            
+            var expensesContainer = $('#expenses');
+            expensesContainer.empty();
+
+            var gridContainer = $('<div class="row gx-0" style="margin: 0px;"></div>');
+
+            $.each(dataList.budgetRequestExpenseModel, function (index, expense) {
+                var gridItem = $('<div class="col-sm-6 col-md-4 col-lg-3">');
+                gridItem.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
+                gridItem.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
+
+                gridContainer.append(gridItem);
+            });
+
+            // Append the full row once after the loop
+            expensesContainer.append(gridContainer);
+
+
+            // Show the modal
+            $('#budgetModal').modal('show');
+        }
+    }
+
+    function Retire(id) {
+        var docId = document.getElementById("docId").value;
+        console.log(docId);
+        window.location.href = `/Views/Budgets/RetireRequest?budgetRequestId=${docId}`;
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
+    }
+    
+    async function view(id) {
+        $("#reportModal").modal("show");
+    }
+
+</script>

@@ -51,6 +51,16 @@ namespace CMS_API.Controllers
                             });
                             await _db.LogActivity("Mobile", "Success: " + output, modelData.DocNo, "Create Bulking Receipt Note", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
                         }
+                        /*else if (output == -1)
+                        {
+                            jsonResponseArray.Add(new ResponseModel
+                            {
+                                error = true,
+                                errorMessage = "BRN Exists: " + modelData.DocNo;
+                                results = -1
+                            });
+                            await _db.LogActivity("Mobile", "Success: " + output, modelData.DocNo, "Create Bulking Receipt Note", modelData.CreatedBy, JsonConvert.SerializeObject(modelData));
+                        } */
                         else
                         {
                             jsonResponseArray.Add(new ResponseModel

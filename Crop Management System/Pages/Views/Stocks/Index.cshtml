@@ -58,6 +58,9 @@
                         <tr>
                             <th style="white-space: nowrap;">Date</th>
                             <th style="white-space: nowrap;">DocNo</th>
+                            <th style="white-space: nowrap;">Budget</th>
+                            <th style="white-space: nowrap;">Warehouse</th>
+                            <th style="white-space: nowrap;">Crop</th>
                             <th style="white-space: nowrap;">Type</th>
                             <th style="white-space: nowrap;">Bags</th>
                             <th style="white-space: nowrap;">Quantity</th>
@@ -157,6 +160,9 @@
                     table.row.add([
                         `<label class="small"><b>${new Date(dataList.entryDate).toLocaleDateString('en-GB')}</b></label> <br />`,
                         `<label class="small"><b>${dataList.docNo}</b></label>`,
+                        `<label class="small"><b>${dataList.budgetReq}</b></label>`,
+                        `<label class="small"><b>${dataList.warehouseName}</b></label>`,
+                        `<label class="small"><b>${dataList.itemDesc}</b></label>`,
                         `<label class="small"><b>${dataList.type}</b></label>`,
                         `<label class="small"><b>${dataList.bags}</b></label>`,
                         `<label class="small"><b>${dataList.quantity}</b></label>`
