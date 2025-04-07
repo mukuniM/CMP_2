@@ -55,6 +55,7 @@ namespace Domain_Layer.Models
         public int Source { get; set; } = 1;
         public int Synced { get; set; } = 1;
         public string Status { get; set; } = "Pending";
+        public string CropQualityStatus { get; set; }
         public string LORefNo { get; set; }
     }
 }

@@ -97,7 +97,7 @@ namespace Application_Layer.Interfaces
         Task<BudgetRequestModel> UpdateBudgetRequest(BudgetRequestModel model);
         Task<List<BudgetRequestModel>> GetAutoApprovedBudgetRequestsFromDatabase();
         Task<BudgetRequestModel> AssignBudgetRequest(BudgetRequestModel model);
-        Task<BudgetRequestModel> RetireBudgetRequest(BudgetRequestModel model);
+        Task<BudgetRequestRetirementModel> RetireBudgetRequest(BudgetRequestRetirementModel model);
         Task<BudgetRequestModel> ApproveBudgetRequest(BudgetRequestModel model, ApproverModel approver);
         Task<BudgetRequestModel> DeclineBudgetRequest(BudgetRequestModel model, ApproverModel approver);
         Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, string status, int page = 1);
@@ -115,8 +115,11 @@ namespace Application_Layer.Interfaces
         Task<List<FarmerIndicator>> GetAllFarmerIndicatorsReport();
         Task<List<TruckLoadModel>> GetAllTruckLoads(string location, int page = 1, int rowCount = 80);
         Task<BudgetRequestModel> SelectBudgetRequestById(int Id);
+        Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementList(string code, int user);
+        Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsList(string code);
         Task<BudgetRequestModel> SelectBudgetRequestByReference(string ReferenceNumber);
         Task<string> SelectNextBudgetRequestCode();
+        Task<BudgetRequestAdjustmentModel> InsertBudgetRequestAdjustment(BudgetRequestAdjustmentModel model);
 
         //BudgetRequestApproval
         Task<BudgetRequestApprovalModel> SelectBudgetRequestApprovalById(int Id);
@@ -341,5 +344,11 @@ namespace Application_Layer.Interfaces
         // STOCKS
         Task<List<StockModel>> StockMovementGet(TransactionFilter model);
         Task<List<StockModel>> StockTakeGet(TransactionFilter model);
+
+
+        Task<BudgetRequestModel> SelectBudgetRequestToAdjust(int Id);
+        Task<int> NetWarehouseCreate(netPurLocationModel model);
+        Task<int> NetWarehouseUpdate(netPurLocationModel model);
+
     }
 }

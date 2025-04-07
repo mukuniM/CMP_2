@@ -167,11 +167,6 @@
                     </div>
                     <div class="card-body">
                         <div id="formFields">
-                            @*<div class="form-floating form-floating-outline mb-4">
-                            <input class="visually-hidden" name="DSACost1Description" value="Senior Lead Farmer DSA" />
-                            <input type="number" class="form-control" name="DSACost1" id="dsaCost1" placeholder="0" />
-                            <label for="dsaCost1">Senior Lead Farmer DSA</label>
-                            </div>*@
                             <div class="form-floating form-floating-outline mb-4">
                                 <input type="number" class="visually-hidden" name="LineTotal" value="0" />
                                 <input type="number" class="visually-hidden" name="LineVat" value="0" />
@@ -366,9 +361,7 @@
 
         // Add field on click
         $(addButton).click(function () {
-            if (x <= maxFields) { // Check maximum number of input fields
-                $('#descriptionModal').modal('show'); // Show modal popup
-            }
+             $('#descriptionModal').modal('show'); // Show modal popup
         });
 
         // Save description button click event
@@ -376,12 +369,13 @@
             var description = $('#descriptionInput').val(); // Get description from input field
             if (description != '') { // Check if description is not empty
                 var fieldHTML = '<div class="formFields" id="formFields' + x + '">' +
-                    '<div class="form-floating form-floating-outline mb-4">' +
-                    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" />' +
-                    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
-                    '<label for="dsaCost' + x + '">' + description + '</label>' +
-                    '</div>' +
-                    '</div>';
+    '<div class="form-floating form-floating-outline mb-4">' +
+    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" value="' + description + '" />' +
+    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
+    '<label for="dsaCost' + x + '">' + description + '</label>' +
+    '</div>' +
+    '</div>';
+
                 x++; // Increment field counter
                 $(wrapper).append(fieldHTML); // Add field HTML
                 $('#descriptionModal').modal('hide'); // Hide modal popup
@@ -714,17 +708,16 @@
         $("#btnIcon").addClass('d-none');
         document.getElementById('submitButton').disabled = true;
 
-        var expenses = [];
+            var expenses = [];
 
-        $('.formFields').each(function () {
-            var description = $(this).find('.dsaDescription').val(); // Now finds the correct input
-            var amount = parseFloat($(this).find('.dsaCost').val()) || 0; // Now finds the correct input
+    $('.formFields').each(function () {
+        var description = $(this).find('.dsaDescription').val();
+        var amount = parseFloat($(this).find('.dsaCost').val()) || 0;
 
-            if (description && amount > 0) {
-                expenses.push({ dsaDescription: description, dsaCost: amount });
-            }
-        });
-
+        if (description && amount > 0) {
+            expenses.push({ dsaDescription: description, dsaCost: amount });
+        }
+    });
         // Collect form data
         var formData = $('#formData').serializeArray().reduce(function (obj, item) {
             obj[item.name] = item.value;
@@ -816,7 +809,7 @@
                 expenses.push({ dsaDescription: description, dsaCost: amount });
             }
         });
-
+        console.log(expenses);
         $('#requestCodeModal').html("New");
         $('#requestDescriptionModal').html(document.getElementById('requestDescription').value);
         $('#provinceNameModal').html(document.getElementById('provinceName').value);

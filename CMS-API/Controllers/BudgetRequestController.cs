@@ -27,6 +27,30 @@ namespace CMS_API.Controllers
             _db = db;
         }
 
+        [HttpPost]
+        [Route("createBudgetRequestAdjustment")]
+        public async Task<ActionResult<BudgetRequestAdjustmentModel>> createBudgetRequestAdjustment(BudgetRequestAdjustmentModel model)
+        {
+            try
+            {
+                var output = await _db.InsertBudgetRequestAdjustment(model);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Successfully created Budget Request");
+                }
+                else
+                {
+                    return _response.getResponse(output, "Error while creating Budget Request");
+
+                }
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+
         //create
         [HttpPost]
         [Route("createBudgetRequest")]
@@ -154,14 +178,14 @@ namespace CMS_API.Controllers
         //create
         [HttpPost]
         [Route("retireBudgetRequest")]
-        public async Task<ActionResult<BudgetRequestModel>> retireBudgetRequest([FromBody] BudgetRequestModel model)
+        public async Task<ActionResult<BudgetRequestRetirementModel>> retireBudgetRequest([FromBody] BudgetRequestRetirementModel model)
         {
             try
             {
                 var output = await _db.RetireBudgetRequest(model);
                 if (output != null)
                 {
-                    return _response.getResponse(output, "Successfull retiring Budget Request");
+                    return _response.getResponse(output, "Successfully retired Budget Request");
                 }
                 else
                 {
@@ -213,6 +237,44 @@ namespace CMS_API.Controllers
                     return _response.getResponse(output, "Budget Request found");
                 }
                 return _response.getResponse(output, "Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getBudgetRetirementList")]
+        public async Task<ActionResult<BudgetRequestRetirementModel>> GetBudgetRequestRetirementList(string code, int user)
+        {
+            try
+            {
+                var output = await _db.SelectBudgetRetirementList(code, user);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Retirement found");
+                }
+                return _response.getResponse(output, "Budget Retirement not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getAllBudgetRequestAdjustments")]
+        public async Task<ActionResult<BudgetRequestAdjustmentModel>> GetAllBudgetRequestAdjustmentsList(string budget)
+        {
+            try
+            {
+                var output = await _db.SelectBudgetAdjustmentsList(budget);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Retirement found");
+                }
+                return _response.getResponse(output, "Budget Retirement not found");
             }
             catch (Exception e)
             {

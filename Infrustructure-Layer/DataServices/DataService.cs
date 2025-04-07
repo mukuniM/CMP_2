@@ -4,9 +4,11 @@ using Domain_Layer.Models;
 using Hangfire;
 using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -19,6 +21,7 @@ namespace Infrustructure_Layer.DataAccess
     public class DataService : IDataService
     {
         private readonly IDataAccess _db;
+        private readonly IConfiguration _configuration;
         private const string connectionStringName = "SqlDb";
         private const string connectionStringNameSrpos = "SqlDbSrpos";
         private const string SYSADMIN = "Admin";
@@ -27,9 +30,10 @@ namespace Infrustructure_Layer.DataAccess
         private readonly string[] keywords = { "declined", "decline", "denied", "deny", "reject", "rejected" };
 
 
-        public DataService(IDataAccess db)
+        public DataService(IDataAccess db, IConfiguration configuration)
         {
             _db = db;
+            _configuration = configuration;
         }
 
         public async Task<int> RolesCreate(RolesModel model)
@@ -701,14 +705,14 @@ namespace Infrustructure_Layer.DataAccess
                 // Get user permissions
                 var permissionsModel = await PermissionsGet(data.RoleId);
 
-                
+
                 if (agiModel != null)
                 {
                     var agmModel = await SelectApprovalGroupMasterByCode(agiModel.ApprovalGroupMasterCode);
                     data.ApprovalGroup = agmModel.Id;
                     data.ApprovalGroupName = agmModel.Description;
                 }
-                if(permissionsModel != null)
+                if (permissionsModel != null)
                     data.PermissionsModel = permissionsModel;
                 if (status != null)
                     data.AccountStatus = status;
@@ -768,7 +772,7 @@ namespace Infrustructure_Layer.DataAccess
                                                  connectionStringName,
                                                  true);
 
-            
+
             return output;
         }
 
@@ -3086,7 +3090,8 @@ namespace Infrustructure_Layer.DataAccess
                                                  CreatedOn = model.CreatedOn,
                                                  ModifiedBy = model.ModifiedBy,
                                                  ModifiedOn = model.ModifiedOn,
-                                                 Status = model.Status
+                                                 Status = model.Status,
+                                                 CropQualityStatus = model.CropQualityStatus
                                              },
                                              connectionStringName,
                                              true);
@@ -4263,27 +4268,47 @@ namespace Infrustructure_Layer.DataAccess
                                            model.ModifiedOn,
                                            model.Status
                                        }, connectionStringName, true);
-            
+
             if (brId > 0)
             {
-                foreach (var item in model.ExpenseModel)
+                // Insert Budget Request Expenses
+                if (model.ExpenseModel != null && model.ExpenseModel.Any())
                 {
-                    await LogActivity("Mobile", "Insert Reconciliation Expense: ", brId.ToString(), "Create Budget Request Reconciliation Expense", item.CreatedBy, JsonConvert.SerializeObject(item));
+                    foreach (var item in model.ExpenseModel)
+                    {
+                        await LogActivity("Mobile", "Insert Reconciliation Expense: ", brId.ToString(), "Create Budget Request Reconciliation Expense", item.CreatedBy, JsonConvert.SerializeObject(item));
+                        await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
+                                             new
+                                             {
+                                                 ReferenceId = brId,
+                                                 BudgetRequestCode = model.RequestCode,
+                                                 DSADescription = item.DSADescription,
+                                                 DSACost = item.DSACost,
+                                                 CreatedBy = item.CreatedBy,
+                                                 CreatedOn = item.CreatedOn,
+                                                 ModifiedBy = item.ModifiedBy,
+                                                 ModifiedOn = item.ModifiedOn,
+                                                 Status = item.Status
+                                             }, connectionStringName, true);
+
+                    }
+                } else
+                {
                     await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
                                          new
                                          {
                                              ReferenceId = brId,
                                              BudgetRequestCode = model.RequestCode,
-                                             DSADescription = item.DSADescription,
-                                             DSACost = item.DSACost,
-                                             CreatedBy = item.CreatedBy,
-                                             CreatedOn = item.CreatedOn,
-                                             ModifiedBy = item.ModifiedBy,
-                                             ModifiedOn = item.ModifiedOn,
-                                             Status = item.Status
+                                             DSADescription = "Description",
+                                             DSACost = 0,
+                                             CreatedBy = model.CreatedBy,
+                                             CreatedOn = model.CreatedOn,
+                                             ModifiedBy = model.ModifiedBy,
+                                             ModifiedOn = model.ModifiedOn,
+                                             Status = model.Status
                                          }, connectionStringName, true);
-
                 }
+                
             }
 
             return brId;
@@ -4319,7 +4344,7 @@ namespace Infrustructure_Layer.DataAccess
                                        }, connectionStringName, true);
             if (brId > 0)
             {
-                foreach(var item in model.ExpenseModel)
+                foreach (var item in model.ExpenseModel)
                 {
                     await _db.SaveDataAsync(_sp.BudgetRequestReconciliationExpenseCreate,
                                          new
@@ -4431,33 +4456,24 @@ namespace Infrustructure_Layer.DataAccess
             return await SelectBudgetRequestById(brId);
         }
 
-        public async Task<BudgetRequestModel> RetireBudgetRequest(BudgetRequestModel model)
+        public async Task<BudgetRequestRetirementModel> RetireBudgetRequest(BudgetRequestRetirementModel model)
         {
-            var user = await UsersGet(model.UserId);
-            model.Username = user != null ? $"{user.FirstName} {user.LastName}" : SYSADMIN;
-
-            await _db.SaveDataAsync(_sp.BudgetRequestRetire,
+            int brId = await _db.SaveDataAsync(_sp.BudgetRequestRetire,
                                        new
                                        {
-                                           BudgetRequestId = model.Id,
+                                           BudgetRequestId = model.BudgetRequestId,
                                            RequestCode = model.RequestCode,
                                            ReferenceNumber = model.RequestCode,
-                                           TransportCost = model.TransportCost,
-                                           TransportCostComment = model.TransportCostComment,
+                                           Comment = model.Comment,
+                                           CreatedBy = model.CreatedBy,
+                                           CreatedId = model.UserId,
+                                           BudgetTotal = model.BudgetTotal,
+                                           RetiredTotal = model.RetiredTotal,
+                                           VarianceTotal = model.VarianceTotal,
                                            CropCost = model.CropCost,
-                                           CropCostComment = model.CropCostComment,
-                                           DSACost1 = model.DSACost1,
-                                           DSACost1Comment = model.DSACost1Comment,
-                                           DSACost2 = model.DSACost2,
-                                           DSACost2Comment = model.DSACost2Comment,
-                                           DSACost3 = model.DSACost3,
-                                           DSACost3Comment = model.DSACost3Comment,
-                                           DSACost4 = model.DSACost4,
-                                           DSACost4Comment = model.DSACost4Comment,
-                                           DSACost5 = model.DSACost5,
-                                           DSACost5Comment = model.DSACost5Comment
+                                           TransportCost = model.TransportCost,
                                        }, connectionStringName, true);
-            if (model.Id > 0)
+            if (brId > 0)
             {
                 await _db.SaveDataAsync(_sp.BudgetRequestApprovalCreate,
                                          new
@@ -4466,7 +4482,7 @@ namespace Infrustructure_Layer.DataAccess
                                              model.WorkFlowMasterId,
                                              WorkflowItemId = 0,
                                              WorkFlowStatus = "Retired",
-                                             BudgetRequestId = model.Id,
+                                             BudgetRequestId = model.BudgetRequestId,
                                              ApprovalGroupId = 0,
                                              ApproverName = string.Empty,
                                              DeclinerName = string.Empty,
@@ -4474,8 +4490,21 @@ namespace Infrustructure_Layer.DataAccess
                                              NextStepSuccess = 0,
                                              NextStepFailure = 0,
                                              CurrentStep = 0,
-                                             CreatedBy = model.Username,
+                                             CreatedBy = model.CreatedBy,
                                          }, connectionStringName, true);
+
+                foreach (var item in model.BudgetRequestRetirementExpenseModel)
+                {
+                    await _db.SaveDataAsync(_sp.BudgetRequestRetirementExpenseCreate,
+                                         new
+                                         {
+                                             BudgetRequestId = brId,
+                                             DSADescription = item.DSADescription,
+                                             DSACost = item.DSACost,
+                                             CreatedBy = model.CreatedBy
+                                         }, connectionStringName, true);
+
+                }
             }
 
             return model;
@@ -4672,7 +4701,7 @@ namespace Infrustructure_Layer.DataAccess
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllGlobal,
                               new
                               {
-                                  
+
                               }, connectionStringName, true);
             var response = await AssignBudgetRequestChildElements(results);
             return response;
@@ -4713,7 +4742,7 @@ namespace Infrustructure_Layer.DataAccess
                                   CashierId = cashierId
                               },
                               connectionStringName, true);
-            
+
             // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
             foreach (var request in results)
             {
@@ -4764,6 +4793,30 @@ namespace Infrustructure_Layer.DataAccess
                 }
             }
 
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestAdjustmentModelJson))
+                {
+                    request.BudgetRequestAdjustmentModel = DeserializeBudgetRequestAdjustmentModelList(request.BudgetRequestAdjustmentModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestAdjustmentModel = new List<BudgetRequestRetirementAdjustmentModel>(); // Ensure it's not null
+                }
+            }
+
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestReconciliationModelJson))
+                {
+                    request.BudgetRequestReconciliationModel = DeserializeBudgetRequestReconciliationModelList(request.BudgetRequestReconciliationModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestReconciliationModel = new List<BudgetRequestRetirementReconciliationModel>(); // Ensure it's not null
+                }
+            }
+
             return results;
         }
 
@@ -4811,6 +4864,23 @@ namespace Infrustructure_Layer.DataAccess
                 return new List<BudgetRequestExpenseModel>();
             }
         }
+
+        private List<BudgetRequestProcurementModel> DeserializeBudgetRequestProcurementModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<BudgetRequestProcurementModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<BudgetRequestProcurementModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<BudgetRequestProcurementModel>();
+            }
+        }
+
         private List<GRNModel> DeserializeGoodsReceivedNoteModelList(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
@@ -4824,6 +4894,38 @@ namespace Infrustructure_Layer.DataAccess
             {
                 Console.WriteLine($"Error deserializing JSON: {ex.Message}");
                 return new List<GRNModel>();
+            }
+        }
+
+        private List<BudgetRequestRetirementAdjustmentModel> DeserializeBudgetRequestAdjustmentModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<BudgetRequestRetirementAdjustmentModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<BudgetRequestRetirementAdjustmentModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<BudgetRequestRetirementAdjustmentModel>();
+            }
+        }
+
+        private List<BudgetRequestRetirementReconciliationModel> DeserializeBudgetRequestReconciliationModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<BudgetRequestRetirementReconciliationModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<BudgetRequestRetirementReconciliationModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<BudgetRequestRetirementReconciliationModel>();
             }
         }
 
@@ -4939,6 +5041,73 @@ namespace Infrustructure_Layer.DataAccess
             return results;
         }
 
+        public async Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementList(string code, int userId)
+        {
+            List<BudgetRequestRetirementModel> results = await _db.LoadDataAsync<BudgetRequestRetirementModel, dynamic>(_sp.BudgetRequestRetirementList,
+                              new
+                              {
+                                  Code = code,
+                                  UserId = userId
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestRetirementExpenseModelJson))
+                {
+                    request.BudgetRequestRetirementExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestRetirementExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestRetirementExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
+        public async Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsList(string code)
+        {
+            List<BudgetRequestAdjustmentModel> results = await _db.LoadDataAsync<BudgetRequestAdjustmentModel, dynamic>(_sp.BudgetRequestAdjustmentList,
+                              new
+                              {
+                                  Code = code
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestAdjustmentItemJson))
+                {
+                    request.BudgetRequestAdjustmentItemModel = DeserializeBudgetRequestAdjustmentExpenseModelList(request.BudgetRequestAdjustmentItemJson);
+                }
+                else
+                {
+                    request.BudgetRequestAdjustmentItemModel = new List<BudgetRequestAdjustmentItemModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
+        private List<BudgetRequestAdjustmentItemModel> DeserializeBudgetRequestAdjustmentExpenseModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<BudgetRequestAdjustmentItemModel>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<BudgetRequestAdjustmentItemModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<BudgetRequestAdjustmentItemModel>();
+            }
+        }
+
         public async Task<BudgetRequestModel> SelectBudgetRequestById(int Id)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGet,
@@ -4953,6 +5122,15 @@ namespace Infrustructure_Layer.DataAccess
                 else
                 {
                     request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+
+                if (!string.IsNullOrEmpty(request.BudgetRequestProcurementModelJson))
+                {
+                    request.BudgetRequestProcurementModel = DeserializeBudgetRequestProcurementModelList(request.BudgetRequestProcurementModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestProcurementModel = new List<BudgetRequestProcurementModel>(); // Ensure it's not null
                 }
             }
             var response = await AssignBudgetRequestChildElements(results);
@@ -5146,9 +5324,9 @@ namespace Infrustructure_Layer.DataAccess
             List<LogsModel> output = new List<LogsModel>();
             output = await _db.LoadDataAsync<LogsModel, dynamic>(_sp.LogsGetAll,
                                                  new
-                                                 { 
-                                                    source = source,
-                                                    action = action
+                                                 {
+                                                     source = source,
+                                                     action = action
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -5200,6 +5378,157 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
-    }
 
+        public async Task<BudgetRequestModel> SelectBudgetRequestToAdjust(int Id)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestGet,
+                                    new { Id }, connectionStringName, true);
+            results.FirstOrDefault().BudgetRequestProcurementModel = await _db.LoadDataAsync<BudgetRequestProcurementModel, dynamic>(_sp.BudgetRequestProcurementGet,
+                                    new { Id }, connectionStringName, true);
+            return results.FirstOrDefault();
+        }
+
+        public async Task<BudgetRequestAdjustmentModel> SelectBudgetRequestAdjustmentById(int Id)
+        {
+            List<BudgetRequestAdjustmentModel> results = await _db.LoadDataAsync<BudgetRequestAdjustmentModel, dynamic>(_sp.BudgetRequestAdjustmentGet,
+                                    new { Id }, connectionStringName, true);
+            results.FirstOrDefault().BudgetRequestProcurementModel = await _db.LoadDataAsync<BudgetRequestProcurementModel, dynamic>(_sp.BudgetRequestAdjustmentItemGet,
+                                                new { Id }, connectionStringName, true);
+            return results.FirstOrDefault();
+        }
+
+
+        public async Task<BudgetRequestAdjustmentModel> InsertBudgetRequestAdjustment(BudgetRequestAdjustmentModel model)
+        {
+            var connectionString = _configuration.GetConnectionString("SqlDb");
+
+            using (var connection = new SqlConnection(connectionString))
+            {
+                await connection.OpenAsync();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        string BRPrefix = $"{model.BudgetRequestCode}/{model.CropName.ToUpper()[0]}/ADJ/";
+                        var results = await _db.LoadDataAsync<string, dynamic>(_sp.BudgetRequestAdjustmentGetLastRequestCode,
+                                            new { BRPrefix }, connectionStringName, true);
+                        string lastReferenceNumber = results.Count == 0 ? $"{BRPrefix}000" : results.FirstOrDefault();
+                        string numericPart = lastReferenceNumber.Replace(BRPrefix, "");
+                        int numericValue = int.Parse(numericPart);
+                        numericValue++;
+                        string nextNumericPart = numericValue.ToString("D3");
+                        string nextReferenceNumber = BRPrefix + nextNumericPart;
+
+                        model.ReferenceNumber = nextReferenceNumber;
+
+                        // Insert Budget Request
+                        int brId = await _db.SaveDataAsync(_sp.BudgetRequestAdjustmentCreate,
+                                            new
+                                            {
+                                                model.ReferenceNumber,
+                                                model.BudgetRequestId,
+                                                model.BudgetRequestCode,
+                                                model.CropName,
+                                                model.CropCode,
+                                                model.CurrentUnitPrice,
+                                                model.NewUnitPrice,
+                                                model.ProvinceCode,
+                                                model.ProvinceName,
+                                                model.DistrictCode,
+                                                model.DistrictName,
+                                                model.SateliteCode,
+                                                model.SateliteName,
+                                                model.PriceType,
+                                                model.Description,
+                                                model.CreatedBy
+                                            }, connectionStringName, true);
+
+                        if (brId <= 0)
+                        {
+                            throw new Exception("Failed to insert Budget Request Adjustment.");
+                        }
+
+                        // Insert Budget Request Expenses
+                        if (model.BudgetRequestProcurementModel != null && model.BudgetRequestProcurementModel.Any())
+                        {
+                            foreach (var expense in model.BudgetRequestProcurementModel)
+                            {
+                                await _db.SaveDataAsync(_sp.BudgetRequestAdjustmentItemCreate,
+                                                new
+                                                {
+                                                    BudgetRequestAdjustmentId = brId,
+                                                    UnitPrice = model.CurrentUnitPrice,
+                                                    QuantityProcured = expense.QuantityProcured,
+                                                    CreatedBy = model.CreatedBy
+                                                }, connectionStringName, true);
+                            }
+                        } else
+                        {
+                            await _db.SaveDataAsync(_sp.BudgetRequestAdjustmentItemCreate,
+                                                new
+                                                {
+                                                    BudgetRequestAdjustmentId = brId,
+                                                    UnitPrice = model.CurrentUnitPrice,
+                                                    QuantityProcured = 0,
+                                                    CreatedBy = model.CreatedBy
+                                                }, connectionStringName, true);
+                        }
+                            // Commit transaction if everything succeeds
+                            transaction.Commit();
+
+                        return await SelectBudgetRequestAdjustmentById(brId);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback in case of failure
+                        transaction.Rollback();
+                        throw new Exception("Transaction failed: " + ex.Message);
+                    }
+                }
+            }
+
+        }
+
+        public async Task<int> NetWarehouseCreate(netPurLocationModel model)
+        {
+            int output = 0;
+            output = await _db.SaveDataAsync(_sp.NetWarehouseCreate,
+                                             new
+                                             {
+                                                 LOCATION = model.LOCATION,
+                                                 TYPE = "W",
+                                                 NAME = model.NAME,
+                                                 PROVINCE = model.PROVINCE,
+                                                 DISTRICT = model.DISTRICT,
+                                                 FSC = model.DISTRICT,
+                                                 CHIEFDOM = model.LOCATION,
+                                                 GITLOC = model.LOCATION + "GT"
+                                             },
+                                             connectionStringName,
+                                             true);
+            return output;
+        }
+
+        public async Task<int> NetWarehouseUpdate(netPurLocationModel model)
+        {
+            int output = 0;
+            output = await _db.SaveDataAsync(_sp.NetWarehouseUpdate,
+                                             new
+                                             {
+                                                 Id = model.Id,
+                                                 LOCATION = model.LOCATION,
+                                                 TYPE = "W",
+                                                 NAME = model.NAME,
+                                                 PROVINCE = model.PROVINCE,
+                                                 DISTRICT = model.DISTRICT,
+                                                 FSC = model.DISTRICT,
+                                                 CHIEFDOM = model.LOCATION,
+                                                 GITLOC = model.LOCATION + "GT"
+                                             },
+                                             connectionStringName,
+                                             true);
+            return output;
+        }
+
+    }
 }

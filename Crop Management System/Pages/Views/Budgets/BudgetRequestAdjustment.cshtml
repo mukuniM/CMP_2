@@ -61,9 +61,16 @@
                         <input class="visually-hidden" name="Id" id="id" type="number" value="0" />
                         <input class="visually-hidden" name="Status" id="status" value="Pending" />
                         <input class="visually-hidden" name="ReferenceNumber" id="referenceNumber" />
-                        <input class="visually-hidden" name="RequestCode" id="requestCode" />
+                        <input class="visually-hidden" name="BudgetRequestCode" id="budgetRequestCode" />
+                        <input class="visually-hidden" name="BudgetRequestId" id="budgetRequestId" />
+                        <input class="visually-hidden" name="cropCode" id="cropCode" />
+                        <input class="visually-hidden" name="createdBy" id="createdBy" />
                     </div>
                     <div class="card-body">
+                        <div class="form-floating form-floating-outline mb-4">
+                            <input type="text" class="form-control requestCode" name="requestCode" id="requestCode" placeholder="0" onchange="getData()" />
+                            <label for="requestCode">Budget Request Code <span id="requestCodeError" class="error"></span>Enter Budget Request Code</label>
+                        </div>
                         <div>
                             <div class="form-floating form-floating-outline mb-4">
                                 <textarea style="min-height: 110px;" class="form-control" name="RequestDescription" id="requestDescription"></textarea>
@@ -170,12 +177,47 @@
         });
     });
 
+    async function getData() {
+        var docNo = document.getElementById('requestCode').value;
+        await makeGetRequest(baseUrl + "getBudgetRequestByReference/?referenceNumber=" + docNo).then(async response => {
+            console.log(response);
+            if (response != null) {
+                if (response.results !== null) {
+                    var dataList = response.results;
+                    await getBudgetRequestById(dataList.id);
+                } else {
+                    document.getElementById('fromLoc').value = '';
+                    document.getElementById('fromLocName').value = '';
+                    document.getElementById('toLoc').value = '';
+                    document.getElementById('toLocName').value = '';
+                    document.getElementById('itemDesc').value = '';
+                    document.getElementById('itemNo').value = '';
+                    document.getElementById('bagsLoaded').value = '';
+                    document.getElementById('qtyLoaded').value = '';
+                    document.getElementById('transporterName').value = '';
+                    document.getElementById('transporterCode').value = '';
+                    document.getElementById('driver').value = '';
+                    document.getElementById('id').value = '';
+                    document.getElementById('vehicle').value = '';
+                    document.getElementById('budgetReq').value = '';
+                    document.getElementById('unitPrice').value = '';
+                    document.getElementById('itemUnit').value = '';
+                    document.getElementById('itemUnitWeight').value = '';
+                    alert("Budget Not Found");
+                }
+
+            }
+        });
+    }
+
     async function getBudgetRequestById(id) {
         $("#pageSpinner").removeClass('d-none');
         await makeGetRequest(baseUrl + "getBudgetRequestById/?id=" + id).then(async response => {
             console.log("getBudgetRequestToAdjust", response.results);
             if (response.results) {
                 $("#requestCode").val(response.results['requestCode']);
+                $("#budgetRequestCode").val(response.results['requestCode']);
+                $("#budgetRequestId").val(response.results['id']);
                 $("#referenceNumber").val(response.results['referenceNumber']);
                 $("#status").val(response.results['status']);
                 $("#provinceCode").val(response.results['provinceCode']);
@@ -186,6 +228,7 @@
                 $("#sateliteName").val(response.results['chiefdomName']);
                 $("#currentUnitPrice").val(response.results['unitPrice']);
                 $("#cropName").val(response.results['cropName']);
+                $("#cropCode").val(response.results['cropCode']);
                 $("#priceType").val(response.results['priceType']);
                 populateProcurementTable(response);
             }
@@ -198,9 +241,10 @@
         let totalQuantityCell = document.getElementById("totalQuantity");
         let balanceQuantityCell = document.getElementById("balanceQuantity");
         tableBody.innerHTML = ""; // Clear previous data if needed
-
+        console.log("Procurement");
+        
         let budgetRequestProcurmentModel = response.results['budgetRequestProcurementModel'];
-
+        console.log(response.results);
         let totalQuantityProcured = 0;
 
         if (budgetRequestProcurmentModel && budgetRequestProcurmentModel.length > 0) {
@@ -234,6 +278,9 @@
         if (response.error) {
             console.log(response.errorMessage);
             alert(response.errorMessage);
+            $("#btnSpinner").addClass('d-none');
+            $("#btnIcon").removeClass('d-none');
+            document.getElementById('submitButton').disabled = false;
         } else {
             var id = response.results;
             alert("Budget Adjustment has been created Successfully!");

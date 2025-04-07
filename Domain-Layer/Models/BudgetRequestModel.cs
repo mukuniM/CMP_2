@@ -105,13 +105,70 @@ namespace Domain_Layer.Models
         public float QtyLoadedBalance { get; set; }
         public int CashierStatus { get; set; }
         public string BudgetRequestExpenseModelJson { get; set; }
+        public string BudgetRequestProcurementModelJson { get; set; }
         public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
+        public List<BudgetRequestProcurementModel> BudgetRequestProcurementModel { get; set; }
+       
+
     }
+
+    public class BudgetRequestProcurementModel
+    {
+        public int BudgetRequestId { get; set; }
+        public float UnitPrice { get; set; }
+        public float QuantityProcured { get; set; }
+        public float QuantityBalance { get; set; }
+
+    }
+
+    public class BudgetRequestAdjustmentModel
+    {
+        public int Id { get; set; }
+        public string ReferenceNumber { get; set; }
+        public int BudgetRequestId { get; set; }
+        public string BudgetRequestCode { get; set; }
+        public string CropName { get; set; }
+        public string CropCode { get; set; }
+        public float CurrentUnitPrice { get; set; }
+        public float NewUnitPrice { get; set; }
+        public string ProvinceCode { get; set; }
+        public string ProvinceName { get; set; }
+        public string DistrictCode { get; set; }
+        public string DistrictName { get; set; }
+        public string ChiefdomCode { get; set; }
+        public string ChiefdomName { get; set; }
+        public string SateliteCode { get; set; }
+        public string SateliteName { get; set; }
+        public string PriceType { get; set; }
+        public string Description { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public string Status { get; set; }
+        public string BudgetRequestAdjustmentItemJson { get; set; }
+        public List<BudgetRequestAdjustmentItemModel> BudgetRequestAdjustmentItemModel { get; set; }
+        public List<BudgetRequestProcurementModel> BudgetRequestProcurementModel { get; set; }
+    }
+
+    public class BudgetRequestAdjustmentItemModel
+    {
+        public int Id { get; set; }
+        public int BudgetRequestAdjustmentId { get; set; }
+        public float UnitPrice { get; set; }
+        public float QuantityProcured { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public string Status { get; set; }
+    }
+
 
     public class BudgetRequestRetirementModel
     {
         public int Id { get; set; }
+        public int BudgetRequestId { get; set; }
+        public int WorkFlowMasterId { get; set; }
         public string RequestCode { get; set; }
+        public string ReferenceNumber { get; set; }
+        public string Comment { get; set; }
         public string ChiefdomName { get; set; }
         public float TransporterCost { get; set; }
         public float Farmers { get; set; }
@@ -120,14 +177,41 @@ namespace Domain_Layer.Models
         public string GRNNo { get; set; }
         public float GRNQty { get; set; }
         public float UnitPrice { get; set; }
+        public float BudgetTotal { get; set; }
+        public float RetiredTotal { get; set; }
+        public float VarianceTotal { get; set; }
         public float CropCost { get; set; }
         public float TransportCost { get; set; }
         public float Quantity { get; set; }
         public DateTime CreatedOn { get; set; }
+        public List<BudgetRequestExpenseModel> BudgetRequestRetirementExpenseModel { get; set; }
+        public string BudgetRequestRetirementExpenseModelJson { get; set; }
         public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
         public string BudgetRequestExpenseModelJson { get; set; }
         public List<GRNModel> GoodsReceivedNoteModel { get; set; }
         public string GoodsReceivedNoteModelJson { get; set; }
+        public List<BudgetRequestRetirementAdjustmentModel> BudgetRequestAdjustmentModel { get; set; }
+        public string BudgetRequestAdjustmentModelJson { get; set; }
+        public List<BudgetRequestRetirementReconciliationModel> BudgetRequestReconciliationModel { get; set; }
+        public string BudgetRequestReconciliationModelJson { get; set; }
+        public string CreatedBy { get; set; }
+        public int UserId { get; set; }
+    }
+
+    public class BudgetRequestRetirementAdjustmentModel
+    {
+        public string ReferenceNumber { get; set; }
+        public float CurrentUnitPrice { get; set; }
+        public float NewUnitPrice { get; set; }
+        public float UnitPrice { get; set; }
+        public float QuantityProcured { get; set; }
+    }
+
+    public class BudgetRequestRetirementReconciliationModel
+    {
+        public string RequestCode { get; set; }
+        public float DSACost { get; set; }
+        public float DSADescription { get; set; }
     }
 
     public class BudgetRequestReconcileModel

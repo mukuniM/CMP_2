@@ -125,6 +125,8 @@ namespace Infrustructure_Layer.Services
         public string BudgetRequestsGetReconcile = baseValue + "BudgetRequestsGetReconcile";
         public string GetAllBudgetRequests = baseValue + "GetAllBudgetRequests";
         public string GetAllBudgetRequestRetirements = baseValue + "GetAllBudgetRequestRetirements";
+        public string BudgetRequestRetirementList = baseValue + "BudgetRequestRetirementList";
+        public string BudgetRequestAdjustmentList = baseValue + "BudgetRequestAdjustmentList";
         public string GetAllBudgetRequestReconciliations = baseValue + "GetAllBudgetRequestReconciliations";
         public string GetAllBudgetRequestsReport = baseValue + "GetAllBudgetRequestsReport";
         public string BudgetRequestsReconciliationGetByLocation = baseValue + "BudgetRequestsReconciliationGetByLocation";
@@ -139,6 +141,7 @@ namespace Infrustructure_Layer.Services
         //BudgetRequestApproval
         public string BudgetRequestApprovalCreate = baseValue + "BudgetRequestApprovalCreate";
         public string BudgetRequestExpenseCreate = baseValue + "BudgetRequestExpenseCreate";
+        public string BudgetRequestRetirementExpenseCreate = baseValue + "BudgetRequestRetirementExpenseCreate";
         public string BudgetRequestApprovalUpdate = baseValue + "BudgetRequestApprovalUpdate";
         public string BudgetRequestApprovalGet = baseValue + "BudgetRequestApprovalGet";
         public string BudgetRequestApprovalGetByBrId = baseValue + "BudgetRequestApprovalGetByBrId";
@@ -345,5 +348,15 @@ namespace Infrustructure_Layer.Services
         //Stocks
         public string StockMovementGet = baseValue + "StockMovementGet";
         public string StockTakeGet = baseValue + "StockTakeGet";
+
+
+        public string NetWarehouseCreate = baseValue + "NetWarehouseCreate";
+        public string NetWarehouseUpdate = baseValue + "NetWarehouseUpdate";
+        public string BudgetRequestAdjustmentGetLastRequestCode = baseValue + "BudgetRequestAdjustmentGetLastRequestCode";
+        public string BudgetRequestAdjustmentGet = baseValue + "BudgetRequestAdjustmentGet";
+        public string BudgetRequestAdjustmentItemGet = baseValue + "BudgetRequestAdjustmentItemGet";
+        public string BudgetRequestProcurementGet = baseValue + "BudgetRequestProcurementGet";
+        public string BudgetRequestAdjustmentCreate = baseValue + "BudgetRequestAdjustmentCreate";
+        public string BudgetRequestAdjustmentItemCreate = baseValue + "BudgetRequestAdjustmentItemCreate";
     }
 }

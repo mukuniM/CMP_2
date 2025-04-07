@@ -52,6 +52,50 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
     
     <style>
+        .filter-section select,
+        .filter-section input,
+        .filter-section label {
+            font-size: 0.85rem;
+        }
+
+        .filter-section h5 {
+            font-size: 0.95rem;
+        }
+
+        .summary-section h5 {
+            font-size: 0.95rem;
+        }
+
+        .top-section {
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+
+        /* Set font size for the ol section within top-section */
+        .top-section ol {
+            font-size: 0.75em;
+        }
+
+        /* Set smaller font size for buttons within top-section */
+        .top-section .btn {
+            font-size: 0.75em;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+
+        .table-section table thead th {
+            font-size: 0.85rem;
+        }
+
+        .table-section table tbody td {
+            font-size: 0.85rem;
+        }
+
+        .table-section table tbody td button {
+            font-size: 0.65rem;
+        }
+    </style>
+    <style>
         .section {
             margin-bottom: 30px;
         }
@@ -150,6 +194,37 @@
     </style>
 
     <style>
+        .dataTables_wrapper .dataTables_paginate {
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .dataTables_paginate .paginate_button {
+            background-color: #f1f1f1; /* Light grey background */
+            color: #333 !important; /* Darker text for readability */
+            border: 1px solid #ccc; /* Light grey border */
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+            .dataTables_paginate .paginate_button:hover {
+                background-color: #e2e2e2; /* Slightly darker on hover */
+                border-color: #bbb;
+            }
+
+            .dataTables_paginate .paginate_button.current {
+                background-color: #d6d6d6 !important; /* Active page */
+                font-weight: bold;
+                border-color: #aaa;
+                color: #000 !important;
+            }
+
+        .dropdown-menu {
+            z-index: 1060 !important;
+        }
 
         .dashcard-container {
             display: flex;
@@ -293,48 +368,69 @@
                             Finance
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+
+                            <!-- Budget Requests Section -->
+                            <li class="dropdown-header text-primary fw-bold px-3">Budget Requests</li>
                             <li id="create-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequest" class="nav-link">
-                                    <div data-i18n="New Request">Create New Request</div>
+                                    <div data-i18n="New Request">Create Request</div>
                                 </a>
                             </li>
-
                             <li id="view-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequests" class="nav-link">
-                                    <div data-i18n="View Requests">View Budget Requests</div>
+                                    <div data-i18n="View Requests">View Requests</div>
                                 </a>
                             </li>
-
                             <li id="view-regional-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequestsRegional" class="nav-link">
                                     <div data-i18n="View Regional Requests">View Regional Requests</div>
                                 </a>
                             </li>
-
                             <li id="view-global-budget-request-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequestsAll" class="nav-link">
                                     <div data-i18n="View All Requests">View All Requests</div>
                                 </a>
                             </li>
 
+                            <li id="reconcile-budget-request-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestsReconciliation" class="nav-link">
+                                    <div data-i18n="Reconcile Request">Reconcile Budget Request</div>
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <!-- Budget Adjustments Section -->
+                            <li class="dropdown-header text-primary fw-bold px-3">Budget Adjustments</li>
+                            <li id="create-budget-request-adjustment-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/BudgetRequestAdjustment" class="nav-link">
+                                    <div data-i18n="View Adjustments">Create Adjustment</div>
+                                </a>
+                            </li>
                             <li id="view-budget-request-adjustment-division" class="nav-item" style="display:none">
                                 <a href="/Views/Budgets/BudgetRequestAdjustmentList" class="nav-link">
                                     <div data-i18n="View Adjustments">View Adjustments</div>
                                 </a>
                             </li>
 
-                            <li id="retire-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/RetireRequest" class="nav-link">
-                                    <div data-i18n="Retire Request">Retire Budget Request</div>
+                            <li><hr class="dropdown-divider"></li>
+
+                            <!-- Budget Retirements Section -->
+                            <li class="dropdown-header text-primary fw-bold px-3">Budget Retirements</li>
+                            <li id="create-retirement-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/Retirement/RetireRequest" class="nav-link">
+                                    <div data-i18n="Create Retirement">Create Retirement</div>
                                 </a>
                             </li>
-                            <li id="reconcile-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestsReconciliation" class="nav-link">
-                                    <div data-i18n="Reconcile Request">Reconcile Budget Request</div>
+                            <li id="view-retirements-division" class="nav-item" style="display:none">
+                                <a href="/Views/Budgets/Retirement" class="nav-link">
+                                    <div data-i18n="View Retirements">View Retirements</div>
                                 </a>
                             </li>
+                            
                         </ul>
                     </li>
+
 
                     <!-- Administration Dropdown -->
                     <li id="systems-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
@@ -687,7 +783,8 @@
             }
 
             if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS")) {
-                document.getElementById('retire-budget-request-division').style.display = 'block';
+                document.getElementById('create-retirement-division').style.display = 'block';
+                document.getElementById('view-retirements-division').style.display = 'block';
             }
 
             if (hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS")) {

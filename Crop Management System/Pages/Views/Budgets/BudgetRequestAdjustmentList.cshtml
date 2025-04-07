@@ -106,8 +106,9 @@
                             <th style="white-space: nowrap;">RefNo</th>
                             <th style="text-align: center; white-space: nowrap;">BudgetCode</th>
                             <th style="text-align: center; white-space: nowrap;">Crop</th>
-                            <th style="text-align: center; white-space: nowrap;">Chiefdom</th>
-                            <th style="text-align: center; white-space: nowrap;">Price</th>
+                            @*<th style="text-align: center; white-space: nowrap;">Chiefdom</th>
+                            <th style="text-align: center; white-space: nowrap;">InitialPrice</th>*@
+                            <th style="text-align: center; white-space: nowrap;">NewPrice</th>
                             <th style="text-align: center; white-space: nowrap;">CreatedBy</th>
                             <th style="text-align: center; white-space: nowrap;">CreatedOn</th>
                             <th style="width: 120px; position: sticky; right: 0;">Actions</th>
@@ -241,6 +242,7 @@
         
         $('#table').DataTable();
         $('.data-loader-spinner').addClass('d-none');
+        await getAllBudgetRequestAdjustments();
     });
 
     async function budgetRequestChangeListener() {
@@ -251,7 +253,7 @@
         $("#dataTableSpinner").removeClass('d-none');
         filterByStatus = status;
         filterByLocation = null;
-        await getAllBudgetRequests();
+        await getAllBudgetRequestAdjustments();
         $("#dataTableSpinner").addClass('d-none');
     }
 
@@ -313,6 +315,16 @@
                     var tdCropName = document.createElement('td');
                     tdCropName.className = 'text-center mx-1';
                     tdCropName.textContent = result.cropName;
+
+                    var tdChiefdomName = document.createElement('td');
+                    tdChiefdomName.className = 'text-center mx-1';
+                    tdChiefdomName.textContent = result.chiefdomName;
+
+                    var tdCurrentUnitPrice = document.createElement('td');
+                    tdCurrentUnitPrice.className = 'text-center mx-1';
+                    tdCurrentUnitPrice.style.whiteSpace = "normal";
+                    tdCurrentUnitPrice.style.maxWidth = "140px";
+                    tdCurrentUnitPrice.textContent = result.currentUnitPrice;
 
                     var tdNewUnitPrice = document.createElement('td');
                     tdNewUnitPrice.className = 'text-center mx-1';
@@ -379,7 +391,7 @@
                         $('#chiefdomName').html(result.chiefdomName);
                         $('#chiefdomCode').html(result.chiefdomCode);
                         $('#priceType').html(result.priceType);
-                        $('#curremtUnitPrice').html(converToMoneyFormat(currentUnitPrice));
+                        $('#currentUnitPrice').html(converToMoneyFormat(currentUnitPrice));
                         $('#newUnitPrice').html(converToMoneyFormat(newUnitPrice));
                         $('#description').html(result.description);
                         $('#createdBy').html(result.createdBy);
@@ -400,7 +412,7 @@
                     });
 
                     dropdownMenu.appendChild(viewLink);
-                    dropdownMenu.appendChild(adjustLink);
+                    //dropdownMenu.appendChild(adjustLink);
                     
                     dropdown.appendChild(dropdownToggle);
                     dropdown.appendChild(dropdownMenu);
@@ -682,7 +694,7 @@
     }
 
     function redirectToCreatePage() {
-        window.location.href = '/Views/Budgets/';
+        window.location.href = '/Views/Budgets/BudgetRequestAdjustment';
     }
 
 </script>

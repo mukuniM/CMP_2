@@ -71,6 +71,7 @@
                         <input class="visually-hidden" name="RequestCode" id="requestCodeInput" />
                         <input class="visually-hidden" name="Status" id="status" value="Retired" />
                         <input class="visually-hidden" name="ModifiedBy" id="modifiedBy" value="ADMIN" />
+                        <input class="visually-hidden" name="CreatedBy" id="createdBy" value="ADMIN" />
                         <input class="visually-hidden" name="ModifiedOn" id="modifiedOn" />
                         <input class="visually-hidden" name="WorkFlowMasterId" id="workFlowMasterId" type="number" value="0" />
                         <input class="visually-hidden" name="WorkFlowStatus" id="WorkFlowStatus" value="Retired" />
@@ -120,6 +121,76 @@
                     </div>
                 </div>
             </div>
+            <div class="">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Adjustments Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="adjustmentTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="white-space: nowrap;">DocNo</th>
+                                    <th style="white-space: nowrap;">CurrentUnit</th>
+                                    <th style="white-space: nowrap;">NewUnit</th>
+                                    <th style="white-space: nowrap;">ProcuredUnit</th>
+                                    <th style="white-space: nowrap;">QuantityProcured</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Rows will be inserted dynamically here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="">
+                <div class="card mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Cashier Budget Closure Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="closureTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="white-space: nowrap;">BudgetCode</th>
+                                    <th style="white-space: nowrap;">DSADescription</th>
+                                    <th style="white-space: nowrap;">DSACost</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Rows will be inserted dynamically here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Additional Expenses</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="formFields">
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input type="number" class="visually-hidden" name="LineTotal" value="0" />
+                                <input type="number" class="visually-hidden" name="LineVat" value="0" />
+                            </div>
+                        </div>
+                        <button id="addMore" class="btn btn-primary align-right" data-toggle="modal" type="button" data-target="#descriptionModal">Add More</button>
+                    </div>
+                </div>
+            </div>
+            <div class="">
+                <div class="card-body">
+                    <div>
+                        <div class="form-floating form-floating-outline mb-4">
+                            <textarea style="min-height: 110px;" class="form-control" name="Comment" id="comment"></textarea>
+                            <label for="comment">Comment</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <button type="button" class="btn btn-primary w-100 mt-4" onclick="submitForm()" id="submitButton">
                 <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1"></span>RETIRE BUDGET
             </button>
@@ -127,8 +198,32 @@
     </div>
 </div>
 
-<script>
+<!-- Description Modal -->
+<div class="modal" id="descriptionModal" role="dialog" aria-labelledby="descriptionModelLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="descriptionModelLabel">Enter Description</h5>
+                <button type="button" class="close" data-dismiss="modal" data-target="#descriptionModal" aria-label="Close" onclick="closeDescriptionModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <select id="descriptionInput" class="form-control">
+                    <option value="">Select a description...</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" data-target="#descriptionModal" onclick="closeDescriptionModal()">Close</button>
+                <button type="button" class="btn btn-primary" id="saveDescription" data-dismiss="modal" data-target="#descriptionModal">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
 
+
+<script>
+    var addButton; // Add button ID
     $(document).ready(async function () {
         var fixedValue = 25;
         var userRole = getCookie("userRole");
@@ -136,6 +231,36 @@
         var userName = getCookie("userName");
         var userApprovalGroup = getCookie("userApprovalGroup");
         var budgetRequestIdValue = @Model.budgetRequestId;
+        
+        addButton = $("#addMore"); // Add button ID
+
+        // Add field on click
+        $(addButton).click(function () {
+            if (x <= maxFields) { // Check maximum number of input fields
+                $('#descriptionModal').modal('show'); // Show modal popup
+            }
+        });
+
+        // Save description button click event
+        $('#saveDescription').click(function () {
+            var description = $('#descriptionInput').val(); // Get description from input field
+            if (description != '') { // Check if description is not empty
+                var fieldHTML = '<div class="formFields" id="formFields' + x + '">' +
+                    '<div class="form-floating form-floating-outline mb-4">' +
+                    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" />' +
+                    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
+                    '<label for="dsaCost' + x + '">' + description + '</label>' +
+                    '</div>' +
+                    '</div>';
+                x++; // Increment field counter
+                $(wrapper).append(fieldHTML); // Add field HTML
+                $('#descriptionModal').modal('hide'); // Hide modal popup
+                $('#descriptionInput').val('');
+
+            } else {
+                alert('Please enter a description.'); // Alert user to enter description if input is empty
+            }
+        });
 
         if (!["Admin", "Accountant"].includes(userRole)) {
             window.location.href = "/Unauthorized";
@@ -145,6 +270,8 @@
             document.getElementById('id').value = budgetRequestIdValue;
             await getBudgetRequestById(budgetRequestIdValue);
         }
+
+
         
         // Set user-related values
         document.getElementById('userId').value = userId || "";
@@ -154,6 +281,7 @@
         // Set current date and time for created and modified dates
         var currentDate = new Date().toISOString();
         document.getElementById('modifiedOn').value = currentDate;
+        document.getElementById('createdBy').value = userName;
 
         
         // Event listener for form submission
@@ -162,6 +290,64 @@
             submitForm();
         });
     });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("descriptionModal").addEventListener("show.bs.modal", function () {
+            loadDescriptionOptions();
+        });
+
+        document.getElementById("saveDescription").addEventListener("click", function () {
+            saveDescription();
+        });
+    });
+
+    function loadDescriptionOptions() {
+        let dropdown = document.getElementById("descriptionInput");
+        dropdown.innerHTML = `<option value="">Select a description...</option>`;
+
+        // **Hardcoded descriptions**
+        let descriptions = [
+            "Cashier Commission",
+            "Warehouse Supervisor Commission",
+            "Senior Lead Farmer Allowance",
+            "Loading",
+            "Off Loading",
+            "Driver DSA",
+            "Cashier DSA",
+            "Others",
+            "Food"
+        ];
+
+        descriptions.forEach(desc => {
+            let option = document.createElement("option");
+            option.value = desc;
+            option.textContent = desc;
+            dropdown.appendChild(option);
+        });
+    }
+
+    function saveDescription() {
+        let dropdownValue = document.getElementById("descriptionInput").value;
+        let inputValue = document.getElementById("descriptionInput").value.trim();
+
+        let selectedDescription = inputValue ? inputValue : dropdownValue;
+
+        if (!selectedDescription) {
+            alert("Please select or enter a description.");
+            return;
+        }
+
+        console.log("Saved Description:", selectedDescription);
+        closeDescriptionModal();
+    }
+
+    function closeDescriptionModal() {
+        document.getElementById("descriptionInput").value = "";
+        document.getElementById("descriptionInput").selectedIndex = 0;
+        $("#budgetModal").modal("hide");
+        $("#descriptionModal").modal("hide");
+    }
+
     
     async function getBudgetRequestById(id) {
         $("#pageSpinner").removeClass('d-none');
@@ -187,6 +373,8 @@
                 console.log(response.results);
                 populateGRNTable(response);
                 populateExpenseTable(response);
+                populateAdjustmentTable(response);
+                populateReconciliationTable(response);
                 
                 $("#requestCode").html(response.results['requestCode']);
                 $("#requestCodeInput").val(response.results['requestCode']);
@@ -280,6 +468,62 @@
                     <td>${item.dsaCost}</td>
                     <td>-</td>
                     <td>-</td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="4">No data available</td></tr>`;
+        }
+
+    }
+
+    function populateAdjustmentTable(response) {
+        let tableBody = document.querySelector("#adjustmentTable tbody");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let model = response.results['budgetRequestAdjustmentModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (model && model.length > 0) {
+            model.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                    <td>${item.referenceNumber}</td>
+                    <td>${item.currentUnitPrice}</td>
+                    <td>${item.newUnitPrice}</td>
+                    <td>${item.unitPrice}</td>
+                    <td>${item.quantityProcured}</td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="4">No data available</td></tr>`;
+        }
+
+    }
+
+    function populateReconciliationTable(response) {
+        let tableBody = document.querySelector("#closureTable tbody");
+        tableBody.innerHTML = ""; // Clear previous data if needed
+
+        let model = response.results['budgetRequestAdjustmentModel'];
+
+        let totalQuantityProcured = 0;
+
+        if (model && model.length > 0) {
+            model.forEach(item => {
+                let row = document.createElement("tr");
+                // Accumulate total quantity procured
+                totalQuantityProcured += item.quantityProcured;
+                row.innerHTML = `
+                    <td>${item.requestCode}</td>
+                    <td>${item.dsaDescription}</td>
+                    <td>${item.dsaCost}</td>
                 `;
 
                 tableBody.appendChild(row);

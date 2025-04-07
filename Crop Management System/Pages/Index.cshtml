@@ -553,14 +553,27 @@
             if (response != null) {
                 var dataList = response.results;
                 console.log(dataList);
-                $('#transNum').html(dataList.transactionsCount);
-                $('#farmNum').html(dataList.farmerCount);
-                $('#deviceNum').html(converToNumberFormat(dataList.totalBags));
-                $('#revenueNum').html(converToMoneyFormat(dataList.revenue));
-                $('#cooperativeNum').html(dataList.cooperativeCount);
-                $('#chiefdomNum').html(dataList.chiefdomCount);
-                $('#subscribedNum').html(dataList.subscribedCount);
-                $('membershipNum').html(dataList.membershipFees);
+                    if (dataList && Object.keys(dataList).length > 0) {
+                        $('#transNum').html(dataList.transactionsCount ?? 0);
+                        $('#farmNum').html(dataList.farmerCount ?? 0);
+                        $('#deviceNum').html(converToNumberFormat(dataList.totalBags ?? 0));
+                        $('#revenueNum').html(converToMoneyFormat(dataList.revenue ?? 0));
+                        $('#cooperativeNum').html(dataList.cooperativeCount ?? 0);
+                        $('#chiefdomNum').html(dataList.chiefdomCount ?? 0);
+                        $('#subscribedNum').html(dataList.subscribedCount ?? 0);
+                        $('#membershipNum').html(dataList.membershipFees ?? 0);
+                    } else {
+                        // Fallback if dataList is null or empty
+                        $('#transNum').html(0);
+                        $('#farmNum').html(0);
+                        $('#deviceNum').html(converToNumberFormat(0));
+                        $('#revenueNum').html(converToMoneyFormat(0));
+                        $('#cooperativeNum').html(0);
+                        $('#chiefdomNum').html(0);
+                        $('#subscribedNum').html(0);
+                        $('#membershipNum').html(0);
+                    }
+
             }
         });
 
