@@ -101,8 +101,11 @@ namespace Application_Layer.Interfaces
         Task<BudgetRequestModel> ApproveBudgetRequest(BudgetRequestModel model, ApproverModel approver);
         Task<BudgetRequestModel> DeclineBudgetRequest(BudgetRequestModel model, ApproverModel approver);
         Task<List<BudgetRequestModel>> SelectAllBudgetRequest(string location, string status, int page = 1);
+        Task<List<BudgetRequestModel>> SelectAllBudgetRequestFiltered(TransactionFilter model);
+        Task<List<BudgetRequestModel>> SelectAllBudgetRequestRegionalFiltered(TransactionFilter model);
         Task<List<BudgetRequestModel>> SelectAllBudgetRequestRegional(string location, string status, int page = 1);
         Task<List<BudgetRequestModel>> SelectAllBudgetRequestGlobal();
+        Task<List<BudgetRequestModel>> SelectAllBudgetRequestGlobalFiltered(TransactionFilter model);
         Task<List<BudgetRequestReconciliationModel>> BudgetRequestsReconciliationGetByLocation(string location, int page = 1, int rowCount = 800, int cashierId = 0);
         Task<List<BudgetRequestModel>> SelectPendingBudgetRequest(string location, int page = 1);
         Task<BudgetRequestModel> SelectBudgetRequestsReconcile(string id);

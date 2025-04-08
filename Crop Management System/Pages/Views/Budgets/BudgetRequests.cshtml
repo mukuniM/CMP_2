@@ -22,6 +22,72 @@
         </div>
     </div>
 
+    <div class="filter-section mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label>Province <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label>
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Farmer Service Centre
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Chiefdom
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Budget Code
+                    </label>
+                    <input class="form-control" name="RequestCode" id="requestCode" onchange="requestCodeChangeListener()" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                @*<div class="col-md-4">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Status
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="Status" id="status" onchange="statusChangeListener()" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Partially Approved">Partial</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Declined">Declined</option>
+                    </select>
+                </div>*@
+            </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getAllBudgetRequests()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="summary-section mb-4">
         <div class="card">
@@ -107,55 +173,6 @@
         </div>
     </div>
 
-    <div class="filter-section mb-4">
-        <h5>Filter</h5>
-        <div class="border border-info rounded p-3">
-            <div class="row">
-                <div class="col-lg-2">
-                    <label>Province <i class="icofont-dotted-down"></i></label>
-                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label>
-                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Farmer Service Centre
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Chiefdom
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control form-control-sm" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        Budget Code
-                    </label>
-                    <input class="form-control" name="RequestCode" id="requestCode" onchange="requestCodeChangeListener()" />
-                </div>
-                @*<div class="col-md-4">
-                    <label class="font-weight-bold">
-                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Status
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control" name="Status" id="status" onchange="statusChangeListener()" required>
-                        <option value="Pending">Pending</option>
-                        <option value="Partially Approved">Partial</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Declined">Declined</option>
-                    </select>
-                </div>*@
-            </div>
-        </div>
-    </div>
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
@@ -185,8 +202,8 @@
 
         </div>
     </div>
-
 </div>
+
 @* Budget Request Modal *@
 <div id="budgetModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -405,12 +422,19 @@
     var firstTimeLoad = true;
     var filterByStatus = null;
     var filterByLocation = null;
+    var filterByDate = null;
+    var filterByBudget = null;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
     var dataTable;
     var responseList = [];
 
     $(document).ready(async function () {
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
         var userRole = getCookie("userRole");
-        if (!["Admin", "Accountant", "Chief Operations Officer", "Regional Business Manager"].includes(userRole)) {
+        if (!["Admin", "Accountant"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
         initializeDatatable();
@@ -420,14 +444,21 @@
         });
 
         await getProvinceData();
-        //await getDashboardStats();
-        //await getAllBudgetRequests();
         filterByChangeListener();
         
         $('.data-loader-spinner').addClass('d-none');
     });
 
-        function initializeDatatable() {
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            getAllBudgetRequests();
+        }
+    });
+
+    function initializeDatatable() {
         dataTable = $('#table').DataTable({
             dom: 'Bfrtip',
             paging: true,
@@ -439,13 +470,13 @@
                     text: 'CSV', action: function (e, dt, node, config) {
                         // Define headers for the Excel file
                             const headers = [
-        'requestCode',
-        'requestDescription',
-        'fscName',
-        'createdDate',
-        'cropName',
-        'cropCost'
-    ];
+                            'requestCode',
+                            'requestDescription',
+                            'fscName',
+                            'createdDate',
+                            'cropName',
+                            'cropCost'
+                        ];
 
                         const csvData = [headers, ...responseList.map(row => Object.values(row))];
                         const csvContent = csvData.map(row => row.join(',')).join('\n');
@@ -462,13 +493,13 @@
                     text: 'EXCEL', action: function (e, dt, node, config) {
                         // Define headers for the Excel file
                                               const headers = [
-        'Request Code',
-        'Description',
-        'Support Center',
-        'Created Date',
-        'Crop Name',
-        'Crop Cost'
-    ];
+                            'Request Code',
+                            'Description',
+                            'Support Center',
+                            'Created Date',
+                            'Crop Name',
+                            'Crop Cost'
+                        ];
                         const csvData = [headers, ...responseList.map(row => Object.values(row))];
                         const csvContent = csvData.map(row => row.join(',')).join('\n');
                         const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -490,14 +521,44 @@
     }
 
     async function getAllBudgetRequests() {
-        var sateliteElement = document.getElementById("sateliteId").value;
-        var status = "0";
+        var status = null;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var location = document.getElementById("sateliteId").value;
+        var budget = document.getElementById("requestCode").value;
+        var locationFilter = false;
+        var budgetFilter = false;
+        var dateFilter = true;
+        var shouldFilter = true;
+
+        if(location != null || location != ''){
+            locationFilter = true;
+        }
+        if(budget != null || budget != ''){
+            budgetFilter = true;
+        }
         if (filterByStatus != null) {
-                    status = filterByStatus;
-                }
+            status = filterByStatus;
+        }
+
         responseList = [];
+
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "budgetFilter": budgetFilter,
+            "location": location,
+            "budget": budget,
+            "status": status,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+
         try {
-            var response = await makeGetRequest(baseUrl + `getAllBudgetRequests?location=${sateliteElement}&status=${status}&page=1`);
+            var response = await makePostRequest(formData, baseUrl + `getAllBudgetRequestsFiltered`);
             if (response != null) {
                 $('#total').html(response.results.length);
                 var partiallyApprovedCount = response.results.filter(function (r) {
@@ -553,7 +614,7 @@
 
                 // Draw the table with the new data
                 dataTable.draw();
-
+                startIndex += batchSize;
             }
         } catch (error) {
             console.error("Error:", error);
@@ -561,70 +622,66 @@
     }
 
     // Function to create the actions dropdown menu
-        function createActionsDropdown(result) {
-
-                let canApprove = false;
-
-                // Check if the workFlowStatus is Approved or Declined
-                var userId = getCookie("userId");
-                console.log(userId);
-                var userApprovalGroup = getCookie("userApprovalGroup");
-                console.log(userApprovalGroup);
-                var userProvince = getCookie("province");
-                var userDistrict = getCookie("district");
-                var userRole = getCookie("userRole");
-                var userRegion = (['C', 'M']).indexOf(userProvince) > -1 ? getRegionFromDistrictCode(userDistrict) : userProvince;
-                console.log(userRegion);
-                console.log(result);
-    if (result.currentApproverGroup === 1 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
-        const province = result.provinceCode;
-        const district = result.districtCode;
-        const region = (['C', 'M']).indexOf(province) > -1 ? getRegionFromDistrictCode(district) : province;
-        if (region === userRegion) {
+    function createActionsDropdown(result) {
+        let canApprove = false;
+        // Check if the workFlowStatus is Approved or Declined
+        var userId = getCookie("userId");
+        console.log(userId);
+        var userApprovalGroup = getCookie("userApprovalGroup");
+        console.log(userApprovalGroup);
+        var userProvince = getCookie("province");
+        var userDistrict = getCookie("district");
+        var userRole = getCookie("userRole");
+        var userRegion = (['C', 'M']).indexOf(userProvince) > -1 ? getRegionFromDistrictCode(userDistrict) : userProvince;
+        console.log(userRegion);
+        console.log(result);
+        if (result.currentApproverGroup === 1 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
+            const province = result.provinceCode;
+            const district = result.districtCode;
+            const region = (['C', 'M']).indexOf(province) > -1 ? getRegionFromDistrictCode(district) : province;
+            if (region === userRegion) {
+                canApprove = true;
+            }
+            canApprove = true;
+        } else if (result.currentApproverGroup === 2 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
             canApprove = true;
         }
-        canApprove = true;
-    } else if (result.currentApproverGroup === 2 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
-        canApprove = true;
-    }
 
         const resultEncoded = encodeURIComponent(JSON.stringify(result));
 
-              return `
-        <div class="dropdown">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                Actions
-            </button>
-            <ul class="dropdown-menu">
-                <li>
-                    <a class="dropdown-item" href="javascript:void(0);" onclick="viewDetails(decodeURIComponent('${resultEncoded}'))">
-                        View
-                    </a>
-                </li>
-                ${result.status === 'Approved' ? `
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
                     <li>
-                        <a class="dropdown-item" href="/Views/Budgets/RetireRequest/${result.id}">Retire Budget</a>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="viewDetails(decodeURIComponent('${resultEncoded}'))">
+                            View
+                        </a>
                     </li>
-                    <li>
-                        <a class="dropdown-item" href="/Views/Budgets/BudgetRequestAdjustment?budgetRequestId=${result.id}">Adjust Budget</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/Views/Budgets/BudgetRequestsReconciliation?budgetRequestId=${result.id}">Reconcile Budget</a>
-                    </li>
-                ` : ''}
-                ${canApprove ? `
-                    <li>
-                        <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'approved')">Approve</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'decline')">Decline</a>
-                    </li>
-                ` : ''}
-            </ul>
-        </div>
-    `;
-
-    }
+                    ${result.status === 'Approved' ? `
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/RetireRequest/${result.id}">Retire Budget</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/BudgetRequestAdjustment?budgetRequestId=${result.id}">Adjust Budget</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/BudgetRequestsReconciliation?budgetRequestId=${result.id}">Reconcile Budget</a>
+                        </li>
+                    ` : ''}
+                    ${canApprove ? `
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'approved')">Approve</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'decline')">Decline</a>
+                        </li>
+                    ` : ''}
+                </ul>
+            </div>`;
+    }   
 
 
     function viewDetails(result) {
@@ -795,63 +852,59 @@
         
     }
 
-    async function statusChangeListener() {
-        await getAllBudgetRequests();
-    }
-
     // Function to handle approval action
-                async function handleApproval(result, status) {
-                       if (typeof result === "string") {
-        result = JSON.parse(result);
-    }
-                    try {
-                        // Show modal
-                        if (status == 'Approve') {
-                            $('#commentModalLabel').innerHTML = "Would you like to enter a comment for this approval?"
-                        } else {
-                            $('#commentModalLabel').innerHTML = "Would you like to elaborate why this was declined?"
-                        }
-                        $('#commentModal').modal('show');
+    async function handleApproval(result, status) {
+        if (typeof result === "string") {
+            result = JSON.parse(result);
+        }
+        
+        try {
+            // Show modal
+            if (status == 'Approve') {
+                $('#commentModalLabel').innerHTML = "Would you like to enter a comment for this approval?"
+            } else {
+                $('#commentModalLabel').innerHTML = "Would you like to elaborate why this was declined?"
+            }
+            $('#commentModal').modal('show');
 
-                        // Listen for submission button click
-                        $('#submitCommentBtn').click(async function () {
-                            // Get comment entered by the user
-                            var comment = $('#commentInput').val();
+            // Listen for submission button click
+            $('#submitCommentBtn').click(async function () {
+                // Get comment entered by the user
+                var comment = $('#commentInput').val();
 
-                            var approveBudgetRequestModel = {
-                                budgetRequest: result,
-                                approver: {
-                                    approverName: getCookie("userName"),
-                                    emailAddress: getCookie("userEmail"),
-                                    approverDate: new Date().toISOString(),
-                                    status: status,
-                                    comment: comment // Assign the comment entered by the user
-                                }
-                            };
-
-                            // Make POST request to approve or decline budget request
-                            var response = await makePostRequest(approveBudgetRequestModel, baseUrl + (status === 'approved' ? "approveBudgetRequest" : "declineBudgetRequest"));
-
-                            if (response != null && response.results) {
-                                console.log(response);
-                                location.reload();
-                                await sendBudgetApproveMail(id.id, userId, status);
-                            }
-
-                            // Hide the modal after submission
-                            $('#commentModal').modal('hide');
-                        });
-
-                        // Listen for cancellation button click
-                        $('#cancelCommentBtn').click(function () {
-                            // Hide the modal
-                            $('#commentModal').modal('hide');
-                        });
-                    } catch (error) {
-                        console.error("Error:", error);
+                var approveBudgetRequestModel = {
+                    budgetRequest: result,
+                    approver: {
+                        approverName: getCookie("userName"),
+                        emailAddress: getCookie("userEmail"),
+                        approverDate: new Date().toISOString(),
+                        status: status,
+                        comment: comment // Assign the comment entered by the user
                     }
+                };
+
+                // Make POST request to approve or decline budget request
+                var response = await makePostRequest(approveBudgetRequestModel, baseUrl + (status === 'approved' ? "approveBudgetRequest" : "declineBudgetRequest"));
+
+                if (response != null && response.results) {
+                    console.log(response);
+                    location.reload();
+                    await sendBudgetApproveMail(id.id, userId, status);
                 }
 
+                // Hide the modal after submission
+                $('#commentModal').modal('hide');
+            });
+
+            // Listen for cancellation button click
+            $('#cancelCommentBtn').click(function () {
+                // Hide the modal
+                $('#commentModal').modal('hide');
+            });
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
 
     function filterByChangeListener() {
         var filterBy = document.getElementById("FilterBy").value;

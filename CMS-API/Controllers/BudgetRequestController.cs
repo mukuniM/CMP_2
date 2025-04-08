@@ -455,6 +455,63 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("getAllBudgetRequestsFiltered")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequestFiltered(model);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "All Budget Request found");
+                }
+                return _response.getResponse(output, "All Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getAllBudgetRequestsRegional")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsRegionalFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequestRegionalFiltered(model);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "All Budget Request found");
+                }
+                return _response.getResponse(output, "All Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getAllBudgetRequestsGlobal")]
+        public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsGlobalFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.SelectAllBudgetRequestGlobalFiltered(model);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "All Budget Request found");
+                }
+                return _response.getResponse(output, "All Budget Request not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getAllBudgetRequestsRegional")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsRegional(string location, string status, int page)
         {

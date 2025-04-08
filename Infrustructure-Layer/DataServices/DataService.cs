@@ -4683,6 +4683,48 @@ namespace Infrustructure_Layer.DataAccess
             return response;
         }
 
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestFiltered(TransactionFilter model)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllFiltered,
+                              new
+                              {
+                                shouldFilter = model.shouldFilter,
+                                dateFilter = model.dateFilter,
+                                budgetFilter = model.budgetFilter,
+                                locationFilter = model.locationFilter,
+                                startIndex = model.StartIndex,
+                                batchSize = model.BatchSize,
+                                startDate = model.StartDate,
+                                endDate = model.EndDate,
+                                location = model.location,
+                                budget = model.budget,
+                                status = model.Status
+                              }, connectionStringName, true);
+            var response = await AssignBudgetRequestChildElements(results);
+            return response;
+        }
+
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestRegionalFiltered(TransactionFilter model)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllRegionalFiltered,
+                              new
+                              {
+                                  shouldFilter = model.shouldFilter,
+                                dateFilter = model.dateFilter,
+                                budgetFilter = model.budgetFilter,
+                                locationFilter = model.locationFilter,
+                                startIndex = model.StartIndex,
+                                batchSize = model.BatchSize,
+                                startDate = model.StartDate,
+                                endDate = model.EndDate,
+                                location = model.location,
+                                budget = model.budget,
+                                status = model.Status
+                              }, connectionStringName, true);
+            var response = await AssignBudgetRequestChildElements(results);
+            return response;
+        }
+
         public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestRegional(string location, string status, int page)
         {
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllRegional,
@@ -4691,6 +4733,27 @@ namespace Infrustructure_Layer.DataAccess
                                   Location = location,
                                   Status = status,
                                   Page = page
+                              }, connectionStringName, true);
+            var response = await AssignBudgetRequestChildElements(results);
+            return response;
+        }
+
+        public async Task<List<BudgetRequestModel>> SelectAllBudgetRequestGlobalFiltered(TransactionFilter model)
+        {
+            List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllGlobalFiltered,
+                              new
+                              {
+                                    shouldFilter = model.shouldFilter,
+                                dateFilter = model.dateFilter,
+                                budgetFilter = model.budgetFilter,
+                                locationFilter = model.locationFilter,
+                                startIndex = model.StartIndex,
+                                batchSize = model.BatchSize,
+                                startDate = model.StartDate,
+                                endDate = model.EndDate,
+                                location = model.location,
+                                budget = model.budget,
+                                status = model.Status
                               }, connectionStringName, true);
             var response = await AssignBudgetRequestChildElements(results);
             return response;
