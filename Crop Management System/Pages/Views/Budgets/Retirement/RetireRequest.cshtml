@@ -6,7 +6,38 @@
 
 <div class="main-content">
 
-    <div class="col-12 mb-4">
+    <div class="filter-section mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Budget Code
+                    </label>
+                    <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getAllBudgetRequestForRetirement()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-section mb-4">
         <div class="card">
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
@@ -37,7 +68,7 @@
                                 </div>
                             </div>
                             <div class="ms-3">
-                                <div class="small mb-1">Incomplete</div>
+                                <div class="small mb-1">Partially&nbsp;Approved&nbsp;</div>
                                 <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
                                 <h5 class="mb-0" id="partiallyApproved"></h5>
                             </div>
@@ -51,7 +82,7 @@
                                 </div>
                             </div>
                             <div class="ms-3">
-                                <div class="small mb-1">Complete</div>
+                                <div class="small mb-1">Approved</div>
                                 <span class="d-none spinner-border  spinner-grow-sm data-loader-spinner"></span>
                                 <h5 class="mb-0" id="approved"></h5>
                             </div>
@@ -65,9 +96,23 @@
                                 </div>
                             </div>
                             <div class="ms-3">
-                                <div class="small mb-1">Value</div>
+                                <div class="small mb-1">Declined</div>
                                 <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
                                 <h5 class="mb-0" id="declined"></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center" onclick="setFilterAndFetch('Created')" style="cursor: pointer;">
+                            <div class="avatar">
+                                <div class="avatar-initial bg-danger rounded shadow">
+                                    <i class="mdi mdi-cash-remove mdi-24px"></i>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <div class="small mb-1">Pending</div>
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner"></span>
+                                <h5 class="mb-0" id="pending"></h5>
                             </div>
                         </div>
                     </div>
@@ -76,26 +121,9 @@
         </div>
     </div>
 
-
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
-            <!--<h5 class="card-header">Loading Orders</h5>-->
-
-            <div class="form-group" contenteditable="false">
-                <div class="row">
-                    <div class="col-4">
-                        <div class="form-floating form-floating-outline mb-4">
-                            <input type="text" class="form-control searchBudgetRequest" id="searchBudgetRequest" placeholder="Budget Request Code" />
-                            <label for="searchBudgetRequest">Budget Request Code</label>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <button type="button" class="btn btn-primary" onclick="getAllBudgetRequestForRetirement()">Search</button>
-                    </div>
-                </div>
-            </div>
-            <hr />
             <div class="table" style="max-width: 100%; overflow-x: auto;">
                 <table class="table" id="dataTable">
                     <thead class="table-light">
@@ -209,11 +237,22 @@
 <script>
     var filterByStatus = null;
     var response = null;
-        // Declare a global variable
+    var userLocation = null;
     var budgetRequestsData = [];
+    var filterByDate = null;
+    var filterByBudget = null;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
 
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
+        var userLocation = getCookie("userLocation");
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
+
         if (!["Admin", "Accountant", "Chief Operations Officer", "Regional Business Manager"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
@@ -221,10 +260,81 @@
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
+        initializeDatatable();
         await getAllBudgetRequestForRetirement();
-        $('#table').DataTable();
         $('.data-loader-spinner').addClass('d-none');
     });
+
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            getAllBudgetRequestForRetirement();
+        }
+    });
+
+    function initializeDatatable() {
+        dataTable = $('#table').DataTable({
+            dom: 'Bfrtip',
+            paging: true,
+            pagingType: "full_numbers",
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
+            buttons: [
+                'copy', {
+                    text: 'CSV', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                            const headers = [
+                            'requestCode',
+                            'requestDescription',
+                            'fscName',
+                            'createdDate',
+                            'cropName',
+                            'cropCost'
+                        ];
+
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'Budgets.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, {
+                    text: 'EXCEL', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                                              const headers = [
+                            'Request Code',
+                            'Description',
+                            'Support Center',
+                            'Created Date',
+                            'Crop Name',
+                            'Crop Cost'
+                        ];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'Budgets.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, 'pdf', 'print'
+            ],
+            "pageLength": 10,
+            "columnDefs": [{ "width": "15%", "targets": 5 }],
+            "order": [[7, "desc"]],
+            "bDestroy": true,
+        });
+    }
 
     async function setFilterAndFetch(status) {
         $("#dataTableSpinner").removeClass('d-none');
