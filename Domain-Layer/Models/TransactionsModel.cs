@@ -39,6 +39,7 @@ namespace Domain_Layer.Models
         public string location { get; set; } = null;
         public string budget { get; set; } = null;
         public string nrc { get; set; } = null;
+        public string Status { get; set; } = null;
         public int StartIndex { get; set; } = 0;
         public int BatchSize { get; set; } = 10;
     }

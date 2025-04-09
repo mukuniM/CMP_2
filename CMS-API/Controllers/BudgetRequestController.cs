@@ -474,7 +474,7 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
-        [Route("getAllBudgetRequestsRegional")]
+        [Route("getAllBudgetRequestsRegionalFiltered")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsRegionalFiltered([FromBody] TransactionFilter model)
         {
             try

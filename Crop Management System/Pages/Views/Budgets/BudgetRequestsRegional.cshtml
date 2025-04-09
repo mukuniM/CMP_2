@@ -395,6 +395,8 @@
     var responseList = [];
 
     $(document).ready(async function () {
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
         var userRole = getCookie("userRole");
         if (!["Admin", "Regional Business Manager"].includes(userRole)) {
             window.location.href = "/Unauthorized";
@@ -600,7 +602,7 @@
         var shouldFilter = true;
         var location = getCookie("province");
         
-        if(budget != null || budget != ''){
+        if(budget != null && budget != ''){
             budgetFilter = true;
         }
         if (filterByStatus != null) {

@@ -155,7 +155,10 @@
                                     <th>BudgetCode</th>
                                     <th>LORef</th>
                                     <th>Crop</th>
-                                    <th>Quantity</th>
+                                    <th>Qty</th>
+                                    <th>QtyVariance</th>
+                                    <th>Bags</th>
+                                    <th>BagsVariance</th>
                                     <th>Satelite</th>
                                     <th>Warehouse</th>
                                     <th>Cashier</th>
@@ -553,23 +556,25 @@
                         "order": [[1, "desc"]],
                         "bDestroy": true
                     }).row.add([
-                            `<label class="small"><b>${new Date(dataList.entryDate).toLocaleDateString('en-GB')}</b></label> <br />
-                             `,
-                                 `<label class="small"><b>${dataList.budgetReq}</b></label>`,
+                        `<label class="small"><b>${new Date(dataList.entryDate).toLocaleDateString('en-GB')}</b></label> <br />`,
+                        `<label class="small"><b>${dataList.budgetReq}</b></label>`,
                         `<label class="small"><b>${dataList.docNo}</b></label>`,
-                                `<label class="small"><b>${dataList.itemDesc}</b></label>`,
-                                    `<label class="small"><b>${dataList.qtyLoaded}</b></label>`,
-                                        `<label class="small"><b>${dataList.bulkingPoint}</b></label>`,
-                                            `<label class="small"><b>${dataList.warehouseName}</b></label>`,
-                                            `<label class="small"><b>${dataList.cashier}</b></label>`,
+                        `<label class="small"><b>${dataList.itemDesc}</b></label>`,
+                        `<label class="small"><b>${dataList.qtyLoaded}</b></label>`,
+                        `<label class="small"><b>${dataList.varianceQtyLoaded}</b></label>`,
+                        `<label class="small"><b>${dataList.bagsLoaded}</b></label>`,
+                        `<label class="small"><b>${dataList.varianceBagsLoaded}</b></label>`,
+                        `<label class="small"><b>${dataList.bulkingPoint}</b></label>`,
+                        `<label class="small"><b>${dataList.warehouseName}</b></label>`,
+                        `<label class="small"><b>${dataList.cashier}</b></label>`,
                         `<label class="small"><b>${highlightStatus(dataList.complete)}</b></label>`,
                         highlightIDTStatus(dataList.status, i),
                         `<div class="d-flex">
-                        <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
-                            <i class="fas fa-eye"></i>
-                        </a>
-                        ${createGRNButton} <!-- Add the Create GRN button here -->
-                    </div>`
+                            <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            ${createGRNButton} <!-- Add the Create GRN button here -->
+                        </div>`
                     ]).draw();
                 }
             }
