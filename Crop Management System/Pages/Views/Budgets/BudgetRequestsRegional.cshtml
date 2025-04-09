@@ -27,12 +27,6 @@
         <div class="border border-info rounded p-3">
             <div class="row">
                 <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        Budget Code
-                    </label>
-                    <input class="form-control" name="RequestCode" id="requestCode" onchange="requestCodeChangeListener()" />
-                </div>
-                <div class="col-lg-2">
                     <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
                     <input id="startDate" type="date" class="form-control" value="" />
                 </div>
@@ -43,6 +37,21 @@
                         <i class="icofont-dotted-down"></i>
                     </label>
                     <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Budget Code
+                    </label>
+                    <input class="form-control" name="RequestCode" id="requestCode" onchange="requestCodeChangeListener()" />
                 </div>
             </div>
             <div class="row g-2">
@@ -596,14 +605,19 @@
         var startDate = $('#startDate').val();
         var endDate = $('#endDate').val();
         var budget = document.getElementById("requestCode").value;
+        var crop = document.getElementById("cropCode").value;
         var locationFilter = true;
         var budgetFilter = false;
+        var cropFilter = false;
         var dateFilter = true;
         var shouldFilter = true;
         var location = getCookie("province");
         
         if(budget != null && budget != ''){
             budgetFilter = true;
+        }
+        if(crop != null && crop != ''){
+            cropFilter = true;
         }
         if (filterByStatus != null) {
             status = filterByStatus;
@@ -618,7 +632,9 @@
             "dateFilter": dateFilter,
             "locationFilter": locationFilter,
             "budgetFilter": budgetFilter,
+            "cropFilter": cropFilter,
             "location": location,
+            "crop": crop,
             "budget": budget,
             "status": status,
             "startIndex": startIndex,
@@ -666,13 +682,13 @@
 
                 responseList.push(result);
                     var row = [
-                        result.requestCode,
-                        result.requestDescription,
-                        result.districtName,
-                        getDateTimeValue(result.createdOn),
-                        result.cropName,
-                        converToMoneyFormat(result.cropCost),
-                        result.workFlowStatus,
+                        `<label class="small"><b>${result.requestCode}</b></label>`,
+                        `<label class="small"><b>${result.requestDescription}</b></label>`,
+                        `<label class="small"><b>${result.districtName}</b></label>`,
+                        `<label class="small"><b>${getDateTimeValue(result.createdOn)}</b></label>`,
+                        `<label class="small"><b>${result.cropName}</b></label>`,
+                        `<label class="small"><b>${converToMoneyFormat(result.cropCost)}</b></label>`,
+                        `<label class="small"><b>${result.workFlowStatus}</b></label>`,
                         createActionsDropdown(result)
                     ];
 

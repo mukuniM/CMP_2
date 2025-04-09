@@ -119,7 +119,9 @@ namespace Application_Layer.Interfaces
         Task<List<TruckLoadModel>> GetAllTruckLoads(string location, int page = 1, int rowCount = 80);
         Task<BudgetRequestModel> SelectBudgetRequestById(int Id);
         Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementList(string code, int user);
+        Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementListFiltered(TransactionFilter model);
         Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsList(string code);
+        Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsListFiltered(TransactionFilter model);
         Task<BudgetRequestModel> SelectBudgetRequestByReference(string ReferenceNumber);
         Task<string> SelectNextBudgetRequestCode();
         Task<BudgetRequestAdjustmentModel> InsertBudgetRequestAdjustment(BudgetRequestAdjustmentModel model);

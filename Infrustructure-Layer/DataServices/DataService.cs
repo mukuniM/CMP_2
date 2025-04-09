@@ -4692,6 +4692,8 @@ namespace Infrustructure_Layer.DataAccess
                                 dateFilter = model.dateFilter,
                                 budgetFilter = model.budgetFilter,
                                 locationFilter = model.locationFilter,
+                                cropFilter = model.cropFilter,
+                                crop = model.crop,
                                 startIndex = model.StartIndex,
                                 batchSize = model.BatchSize,
                                 startDate = model.StartDate,
@@ -4713,6 +4715,8 @@ namespace Infrustructure_Layer.DataAccess
                                 dateFilter = model.dateFilter,
                                 budgetFilter = model.budgetFilter,
                                 locationFilter = model.locationFilter,
+                                cropFilter = model.cropFilter,
+                                crop = model.crop,
                                 startIndex = model.StartIndex,
                                 batchSize = model.BatchSize,
                                 startDate = model.StartDate,
@@ -4743,10 +4747,12 @@ namespace Infrustructure_Layer.DataAccess
             List<BudgetRequestModel> results = await _db.LoadDataAsync<BudgetRequestModel, dynamic>(_sp.BudgetRequestsGetAllGlobalFiltered,
                               new
                               {
-                                    shouldFilter = model.shouldFilter,
+                                shouldFilter = model.shouldFilter,
                                 dateFilter = model.dateFilter,
                                 budgetFilter = model.budgetFilter,
                                 locationFilter = model.locationFilter,
+                                cropFilter = model.cropFilter,
+                                crop = model.crop,
                                 startIndex = model.StartIndex,
                                 batchSize = model.BatchSize,
                                 startDate = model.StartDate,
@@ -5130,12 +5136,86 @@ namespace Infrustructure_Layer.DataAccess
             return results;
         }
 
+        public async Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementListFiltered([FromBody] TransactionFilter model)
+        {
+            List<BudgetRequestRetirementModel> results = await _db.LoadDataAsync<BudgetRequestRetirementModel, dynamic>(_sp.BudgetRequestRetirementListFiltered,
+                              new
+                              {
+                                  shouldFilter = model.shouldFilter,
+                                dateFilter = model.dateFilter,
+                                budgetFilter = model.budgetFilter,
+                                locationFilter = model.locationFilter,
+                                cropFilter = model.cropFilter,
+                                crop = model.crop,
+                                startIndex = model.StartIndex,
+                                batchSize = model.BatchSize,
+                                startDate = model.StartDate,
+                                endDate = model.EndDate,
+                                location = model.location,
+                                budget = model.budget,
+                                status = model.Status
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestRetirementExpenseModelJson))
+                {
+                    request.BudgetRequestRetirementExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestRetirementExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestRetirementExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
         public async Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsList(string code)
         {
             List<BudgetRequestAdjustmentModel> results = await _db.LoadDataAsync<BudgetRequestAdjustmentModel, dynamic>(_sp.BudgetRequestAdjustmentList,
                               new
                               {
                                   Code = code
+                              },
+                              connectionStringName, true);
+
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestAdjustmentItemJson))
+                {
+                    request.BudgetRequestAdjustmentItemModel = DeserializeBudgetRequestAdjustmentExpenseModelList(request.BudgetRequestAdjustmentItemJson);
+                }
+                else
+                {
+                    request.BudgetRequestAdjustmentItemModel = new List<BudgetRequestAdjustmentItemModel>(); // Ensure it's not null
+                }
+            }
+
+            return results;
+        }
+
+        public async Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsListFiltered(TransactionFilter model)
+        {
+            List<BudgetRequestAdjustmentModel> results = await _db.LoadDataAsync<BudgetRequestAdjustmentModel, dynamic>(_sp.BudgetRequestAdjustmentListFiltered,
+                              new
+                              {
+                                  shouldFilter = model.shouldFilter,
+                                dateFilter = model.dateFilter,
+                                budgetFilter = model.budgetFilter,
+                                locationFilter = model.locationFilter,
+                                cropFilter = model.cropFilter,
+                                crop = model.crop,
+                                startIndex = model.StartIndex,
+                                batchSize = model.BatchSize,
+                                startDate = model.StartDate,
+                                endDate = model.EndDate,
+                                location = model.location,
+                                budget = model.budget,
+                                status = model.Status
                               },
                               connectionStringName, true);
 

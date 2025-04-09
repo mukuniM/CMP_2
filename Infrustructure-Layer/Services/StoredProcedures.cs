@@ -130,6 +130,8 @@ namespace Infrustructure_Layer.Services
         public string GetAllBudgetRequestRetirements = baseValue + "GetAllBudgetRequestRetirements";
         public string BudgetRequestRetirementList = baseValue + "BudgetRequestRetirementList";
         public string BudgetRequestAdjustmentList = baseValue + "BudgetRequestAdjustmentList";
+        public string BudgetRequestRetirementListFiltered = baseValue + "BudgetRequestRetirementListFiltered";
+        public string BudgetRequestAdjustmentListFiltered = baseValue + "BudgetRequestAdjustmentListFiltered";
         public string GetAllBudgetRequestReconciliations = baseValue + "GetAllBudgetRequestReconciliations";
         public string GetAllBudgetRequestsReport = baseValue + "GetAllBudgetRequestsReport";
         public string BudgetRequestsReconciliationGetByLocation = baseValue + "BudgetRequestsReconciliationGetByLocation";

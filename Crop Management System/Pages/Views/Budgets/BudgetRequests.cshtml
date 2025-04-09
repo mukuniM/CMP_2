@@ -50,12 +50,6 @@
                     </select>
                 </div>
                 <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        Budget Code
-                    </label>
-                    <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
-                </div>
-                <div class="col-lg-2">
                     <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
                     <input id="startDate" type="date" class="form-control" value="" />
                 </div>
@@ -67,19 +61,21 @@
                     </label>
                     <input id="endDate" type="date" class="form-control" value="" />
                 </div>
-                @*<div class="col-md-4">
-                    <label class="font-weight-bold">
-                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Status
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
                         <i class="icofont-dotted-down"></i>
                     </label>
-                    <select class="form-control" name="Status" id="status" onchange="statusChangeListener()" required>
-                        <option value="Pending">Pending</option>
-                        <option value="Partially Approved">Partial</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Declined">Declined</option>
+                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
                     </select>
-                </div>*@
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Budget Code
+                    </label>
+                    <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
+                </div>
             </div>
             <div class="row g-2">
                 <div class="col-12 top-section">
@@ -424,6 +420,7 @@
     var filterByLocation = null;
     var filterByDate = null;
     var filterByBudget = null;
+    var filterByCrop = null;
     var today = new Date();
     var startIndex = 0;
     var batchSize = 100;
@@ -526,16 +523,21 @@
         var endDate = $('#endDate').val();
         var location = document.getElementById("sateliteId").value;
         var budget = document.getElementById("requestCode").value;
+        var crop = document.getElementById("cropCode").value;
         var locationFilter = false;
         var budgetFilter = false;
+        var cropFilter = false;
         var dateFilter = true;
         var shouldFilter = true;
 
-        if(location != null || location != ''){
+        if(location != null && location != ''){
             locationFilter = true;
         }
-        if(budget != null || budget != ''){
+        if(budget != null && budget != ''){
             budgetFilter = true;
+        }
+        if(crop != null && crop != ''){
+            cropFilter = true;
         }
         if (filterByStatus != null) {
             status = filterByStatus;
@@ -550,8 +552,10 @@
             "dateFilter": dateFilter,
             "locationFilter": locationFilter,
             "budgetFilter": budgetFilter,
+            "cropFilter": cropFilter,
             "location": location,
             "budget": budget,
+            "crop": crop,
             "status": status,
             "startIndex": startIndex,
             "batchSize": batchSize
@@ -598,13 +602,13 @@
 
                 responseList.push(result);
                     var row = [
-                        result.requestCode,
-                        result.requestDescription,
-                        result.districtName,
-                        getDateTimeValue(result.createdOn),
-                        result.cropName,
-                        converToMoneyFormat(result.cropCost),
-                        result.workFlowStatus,
+                        `<label class="small"><b>${result.requestCode}</b></label>`,
+                        `<label class="small"><b>${result.requestDescription}</b></label>`,
+                        `<label class="small"><b>${result.districtName}</b></label>`,
+                        `<label class="small"><b>${getDateTimeValue(result.createdOn)}</b></label>`,
+                        `<label class="small"><b>${result.cropName}</b></label>`,
+                        `<label class="small"><b>${converToMoneyFormat(result.cropCost)}</b></label>`,
+                        `<label class="small"><b>${result.workFlowStatus}</b></label>`,
                         createActionsDropdown(result)
                     ];
 

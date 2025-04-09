@@ -36,7 +36,9 @@ namespace Domain_Layer.Models
         public bool nrcFilter { get; set; } = false;
         public bool budgetFilter { get; set; } = false;
         public bool locationFilter { get; set; } = false;
+        public bool cropFilter { get; set; } = false;
         public string location { get; set; } = null;
+        public string crop { get; set; } = null;
         public string budget { get; set; } = null;
         public string nrc { get; set; } = null;
         public string Status { get; set; } = null;

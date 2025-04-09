@@ -21,10 +21,6 @@
         <div class="border border-info rounded p-3">
             <div class="row g-2">
                 <div class="col-lg-2">
-                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
-                    <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
-                </div>
-                <div class="col-lg-2">
                     <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
                     <input id="startDate" type="date" class="form-control" value="" />
                 </div>
@@ -35,6 +31,19 @@
                         <i class="icofont-dotted-down"></i>
                     </label>
                     <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
+                    <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
                 </div>
             </div>
             <div class="row g-2">
@@ -55,8 +64,8 @@
                             <th style="white-space: nowrap;">RefNo</th>
                             <th style="text-align: center; white-space: nowrap;">BudgetCode</th>
                             <th style="text-align: center; white-space: nowrap;">Crop</th>
-                            @*<th style="text-align: center; white-space: nowrap;">Chiefdom</th>
-                            <th style="text-align: center; white-space: nowrap;">InitialPrice</th>*@
+                            <th style="text-align: center; white-space: nowrap;">Chiefdom</th>
+                            <th style="text-align: center; white-space: nowrap;">InitialPrice</th>
                             <th style="text-align: center; white-space: nowrap;">NewPrice</th>
                             <th style="text-align: center; white-space: nowrap;">CreatedBy</th>
                             <th style="text-align: center; white-space: nowrap;">CreatedOn</th>
@@ -317,155 +326,140 @@
     }
 
     async function getAllBudgetRequestAdjustments() {
-        var search = document.getElementById("budgetRequestCode").value;
+        var status = null;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var location = null;
+        var budget = document.getElementById("budgetRequestCode").value;
+        var crop = document.getElementById("cropCode").value;
+        var locationFilter = false;
+        var budgetFilter = false;
+        var cropFilter = false;
+        var dateFilter = true;
+        var shouldFilter = true;
+
+        if(budget != null && budget != ''){
+            budgetFilter = true;
+        }
+        if(crop != null && crop != ''){
+            cropFilter = true;
+        }
+
+        responseList = [];
+
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "budgetFilter": budgetFilter,
+            "cropFilter": cropFilter,
+            "location": location,
+            "budget": budget,
+            "crop": crop,
+            "status": status,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+
         try {
-            var response = await makeGetRequest(baseUrl + `getAllBudgetRequestAdjustments?budget=${search}`);
-            
+            var response = await makePostRequest(formData, baseUrl + `getAllBudgetRequestAdjustmentsFiltered`);
             if (response != null) {
                 var results = response.results;
-                var tableBody = document.querySelector('#dataTable');
-                tableBody.innerHTML = "";
+
+                // Clear the table before inserting new rows
+                dataTable.clear();
+
+                // Insert the fetched data into the DataTable
                 results.slice().reverse().forEach(result => {
-                    var tr = document.createElement('tr');
+            
+                responseList.push(result);
+                    var row = [
+                        `<label class="small"><b>${result.referenceNumber}</b></label>`,
+                        `<label class="small"><b>${result.requestCode}</b></label>`,
+                        `<label class="small"><b>${result.cropCode}</b></label>`,
+                        `<label class="small"><b>${result.chiefdomName}</b></label>`,
+                        `<label class="small"><b>${converToMoneyFormat(result.currentUnitPrice)}</b></label>`,
+                        `<label class="small"><b>${converToMoneyFormat(result.newUnitPrice)}</b></label>`,
+                        `<label class="small"><b>${result.createdBy}</b></label>`,
+                        `<label class="small"><b>${new Date(result.createdOn).toLocaleDateString('en-GB')}</b></label>`,
+                        createActionsDropdown(result)
+                    ];
 
-                    var tdReferenceNumber = document.createElement('td');
-                    tdReferenceNumber.className = 'text-center mx-1';
-                    tdReferenceNumber.textContent = result.referenceNumber;
-                    
-                    var tdRequestCode = document.createElement('td');
-                    tdRequestCode.className = 'text-center mx-1';
-                    tdRequestCode.textContent = result.budgetRequestCode;
-
-                    var tdCropName = document.createElement('td');
-                    tdCropName.className = 'text-center mx-1';
-                    tdCropName.textContent = result.cropName;
-
-                    var tdChiefdomName = document.createElement('td');
-                    tdChiefdomName.className = 'text-center mx-1';
-                    tdChiefdomName.textContent = result.chiefdomName;
-
-                    var tdCurrentUnitPrice = document.createElement('td');
-                    tdCurrentUnitPrice.className = 'text-center mx-1';
-                    tdCurrentUnitPrice.style.whiteSpace = "normal";
-                    tdCurrentUnitPrice.style.maxWidth = "140px";
-                    tdCurrentUnitPrice.textContent = result.currentUnitPrice;
-
-                    var tdNewUnitPrice = document.createElement('td');
-                    tdNewUnitPrice.className = 'text-center mx-1';
-                    tdNewUnitPrice.style.whiteSpace = "normal";
-                    tdNewUnitPrice.style.maxWidth = "140px";
-                    tdNewUnitPrice.textContent = result.newUnitPrice;
-
-                    var tdCreatedBy = document.createElement('td');
-                    tdCreatedBy.className = 'text-center mx-1';
-                    tdCreatedBy.style.whiteSpace = "normal";
-                    tdCreatedBy.textContent = result.createdBy;
-
-                    var tdCreatedOn = document.createElement('td');
-                    tdCreatedOn.className = 'text-center mx-1 text-nowrap';
-                    tdCreatedOn.textContent = getDateTimeValue(result.createdOn);
-
-                    // Create dropdown container
-                    var dropdown = document.createElement('div');
-                    dropdown.classList.add('dropdown');
-                    dropdown.classList.add('text-center');
-
-                    // Create dropdown toggle button
-                    var dropdownToggle = document.createElement('button');
-                    dropdownToggle.type = 'button';
-                    dropdownToggle.classList.add('btn', 'p-0', 'dropdown-toggle', 'hide-arrow');
-                    dropdownToggle.setAttribute('data-bs-toggle', 'dropdown');
-                    dropdownToggle.innerHTML = '<i class="mdi mdi-dots-vertical"></i>';
-
-                    // Create dropdown menu
-                    var dropdownMenu = document.createElement('div');
-                    dropdownMenu.classList.add('dropdown-menu');
-
-                    // Create table cell for actions
-                    var tdActions = document.createElement('td');
-                    tdActions.style.width = "120px";
-                    tdActions.style.position = "sticky";
-                    tdActions.style.right = "0";
-                    tdActions.style.backgroundColor = "#fff";
-
-                    // Append elements to dropdown
-                    dropdown.appendChild(dropdownToggle);
-                    dropdown.appendChild(dropdownMenu);
-
-                    // Append dropdown to tdActions
-                    tdActions.appendChild(dropdown);
-
-                    var viewLink = createDropdownItem('View', 'javascript:void(0);', 'mdi-eye-outline');
-                    var printLink = createDropdownItem('Print', 'javascript:void(0);', 'mdi-eye-outline');
-                    
-                    printLink.addEventListener('click', function () {
-                        //window.location.href = `/Views/Budgets/BudgetRequestAdjustment/${result.id}`
-                    });
-                    
-                    viewLink.addEventListener('click', function () {
-                        $('#id').val(result.id);
-                        $('#budgetRequestCode').html(result.requestCode);
-                        $('#referenceNumber').html(result.requestDescription);
-                        $('#cropCode').html(result.cropCode);
-                        $('#cropName').html(result.cropName);
-                        $('#provinceName').html(result.provinceName);
-                        $('#provinceCode').html(result.provinceCode);
-                        $('#districtName').html(result.districtName);
-                        $('#districtCode').html(result.districtCode);
-                        $('#chiefdomName').html(result.chiefdomName);
-                        $('#chiefdomCode').html(result.chiefdomCode);
-                        $('#priceType').html(result.priceType);
-                        $('#currentUnitPrice').html(converToMoneyFormat(currentUnitPrice));
-                        $('#newUnitPrice').html(converToMoneyFormat(newUnitPrice));
-                        $('#description').html(result.description);
-                        $('#createdBy').html(result.createdBy);
-                        $('#createdOn').html(getDateTimeValue(result.createdOn));
-                        populateProcurementTable(result.budgetRequestProcurementModel);
-
-                        var modalFooter = $('.modal-footer');
-                        modalFooter.empty();
-
-                        var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>');
-                        modalFooter.append(printButton);
- 
-                        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
-                        modalFooter.append(closeButton); 
-
-                        $('#budgetModal').modal('show');
-
-                    });
-
-                    dropdownMenu.appendChild(viewLink);
-                    //dropdownMenu.appendChild(adjustLink);
-                    
-                    dropdown.appendChild(dropdownToggle);
-                    dropdown.appendChild(dropdownMenu);
-
-                    tdActions.appendChild(dropdown);
-                    
-                    // Function to create dropdown item
-                    function createDropdownItem(label, href, iconClass) {
-                        var link = document.createElement('a');
-                        link.classList.add('dropdown-item');
-                        link.href = href;
-                        link.innerHTML = `<i class="mdi ${iconClass} me-1"></i> ${label}`;
-                        return link;
-                    }
-
-                    tr.appendChild(tdReferenceNumber);
-                    tr.appendChild(tdRequestCode);
-                    tr.appendChild(tdCropName);
-                    tr.appendChild(tdNewUnitPrice);
-                    tr.appendChild(tdCreatedBy);
-                    tr.appendChild(tdCreatedOn);
-                    tr.appendChild(tdActions);
-                    tableBody.appendChild(tr);
-
+                    // Add the row to the table
+                    dataTable.row.add(row);
                 });
+
+                // Draw the table with the new data
+                dataTable.draw();
+                startIndex += batchSize;
             }
         } catch (error) {
             console.error("Error:", error);
         }
+    }
+
+    // Function to create the actions dropdown menu
+    function createActionsDropdown(result) {
+        let canApprove = false;
+        var userProvince = getCookie("province");
+        var userDistrict = getCookie("district");
+        var userRole = getCookie("userRole");
+        
+        const resultEncoded = encodeURIComponent(JSON.stringify(result));
+
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item mdi-eye-outline" href="javascript:void(0);" onclick="viewDetails(decodeURIComponent('${resultEncoded}'))">
+                            View
+                        </a>
+                    </li>
+                </ul>
+            </div>`;
+    }   
+
+
+    function viewDetails(result) {
+        if (typeof result === "string") {
+            result = JSON.parse(result);
+        }
+        console.log(result);
+        var userId = getCookie("userId");
+        $('#id').val(result.id);
+        $('#budgetRequestCode').html(result.requestCode);
+        $('#referenceNumber').html(result.requestDescription);
+        $('#cropCode').html(result.cropCode);
+        $('#cropName').html(result.cropName);
+        $('#provinceName').html(result.provinceName);
+        $('#provinceCode').html(result.provinceCode);
+        $('#districtName').html(result.districtName);
+        $('#districtCode').html(result.districtCode);
+        $('#chiefdomName').html(result.chiefdomName);
+        $('#chiefdomCode').html(result.chiefdomCode);
+        $('#priceType').html(result.priceType);
+        $('#currentUnitPrice').html(converToMoneyFormat(currentUnitPrice));
+        $('#newUnitPrice').html(converToMoneyFormat(newUnitPrice));
+        $('#description').html(result.description);
+        $('#createdBy').html(result.createdBy);
+        $('#createdOn').html(getDateTimeValue(result.createdOn));
+        populateProcurementTable(result.budgetRequestProcurementModel);
+
+        var modalFooter = $('.modal-footer');
+        modalFooter.empty();
+
+        var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>');
+        modalFooter.append(printButton);
+
+        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
+        modalFooter.append(closeButton); 
+
+        $('#budgetModal').modal('show');
     }
 
     

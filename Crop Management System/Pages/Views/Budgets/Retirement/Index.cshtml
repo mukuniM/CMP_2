@@ -21,10 +21,6 @@
         <div class="border border-info rounded p-3">
             <div class="row g-2">
                 <div class="col-lg-2">
-                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
-                    <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
-                </div>
-                <div class="col-lg-2">
                     <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
                     <input id="startDate" type="date" class="form-control" value="" />
                 </div>
@@ -35,6 +31,19 @@
                         <i class="icofont-dotted-down"></i>
                     </label>
                     <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
+                    <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
                 </div>
             </div>
             <div class="row g-2">
@@ -251,41 +260,67 @@
     }
     
     async function getBudgetRetirementList() {
-        var requestCode = document.getElementById("searchBudgetRequest").value;
+        var budget = document.getElementById("budgetRequestCode").value;
         var location = getCookie("district");
         var userId = getCookie("userId");
+        var status = null;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var crop = document.getElementById("cropCode").value;
+        var locationFilter = false;
+        var budgetFilter = false;
+        var cropFilter = false;
+        var dateFilter = true;
+        var shouldFilter = true;
+
+        if(budget != null && budget != ''){
+            budgetFilter = true;
+        }
+        if(crop != null && crop != ''){
+            cropFilter = true;
+        }
+
+        responseList = [];
+
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "budgetFilter": budgetFilter,
+            "cropFilter": cropFilter,
+            "location": location,
+            "budget": budget,
+            "crop": crop,
+            "status": status,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+
 
         try {
-            let response = await makeGetRequest(baseUrl + `getBudgetRetirementList?code=${requestCode}&user=${userId}`);
+            let response = await makePostRequest(formData, baseUrl + `getBudgetRetirementListFiltered`);
 
             if (!response || !response.results || response.results.length === 0) {
                 console.warn("No data received for budget requests.");
                 budgetRequestsData = []; // Clear previous data
+                responseList = [];
                 return;
             }
 
             // Store response globally for access in other functions
             budgetRequestsData = response.results;
+            var results = response.results;
 
-            var table = $('#dataTable').DataTable({
-                "order": [[0, "desc"]],
-                "bDestroy": true,
-                "autoWidth": false,
-                "drawCallback": function () {
-                    $('.btn-view').off('click').on('click', function () {
-                        View($(this).data('id'));
-                    });
-                }
-            });
+            // Clear the table before inserting new rows
+            dataTable.clear();
 
-            // Clear any existing data in the table
-            table.clear();
-
-            // Loop through the results and add rows
-            budgetRequestsData.forEach(dataList => {
-                console.log("Processing:", dataList);
-
-                table.row.add([
+            // Insert the fetched data into the DataTable
+            results.slice().reverse().forEach(result => {
+        
+            responseList.push(result);
+                var row = [
                     `<label class="small"><b>${dataList.referenceNumber}</b></label>`,
                     `<label class="small"><b>${new Date(dataList.createdOn).toLocaleDateString('en-GB')}</b></label> <br />`,
                     `<label class="small"><b>${dataList.requestCode}</b></label>`,
@@ -295,11 +330,15 @@
                     `<div class="d-flex justify-content-between">
                         <button disabled type="hidden" class="float-left btn btn-sm btn-primary btn-view" data-id=${dataList.id}><i class="fas fa-eye"></i></button>
                      </div>`
-                ]);
+                ];
+
+                // Add the row to the table
+                dataTable.row.add(row);
             });
 
-            // Draw the updated table with new data
-            table.draw();
+            // Draw the table with the new data
+            dataTable.draw();
+            startIndex += batchSize;
 
         } catch (error) {
             console.error("Error fetching budget requests:", error);

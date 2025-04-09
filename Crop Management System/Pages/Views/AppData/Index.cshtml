@@ -4,13 +4,16 @@
 }
 
 <div>
-    <h4 class="mt-4">AppData</h4>
-    <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / AppData</li>
-    </ol>
 
-    <div class="mt-4">
-        <button onclick="resetButtons('Create')" class="btn btn-primary w-100" data-toggle="modal" data-target="#modal">Add App Data</button>
+    <div class="top-section d-flex justify-content-between align-items-center">
+        <ol class="list-unstyled text-start mb-0">
+            <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / AppData</li>
+        </ol>
+        <div class="d-flex">
+            <button onclick="resetButtons('Create')" class="btn btn-primary waves-effect waves-light me-2" data-toggle="modal" data-target="#modal">
+                <span class="tf-icons mdi mdi-new-box me-1"></span>Add App Data
+            </button>
+        </div>
     </div>
 
     <!-- database table -->
@@ -21,10 +24,10 @@
                 Current Data
             </div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
+        <div class="table" style="width: 100%; overflow-x: auto;">
+            <div class="table-section">
                 <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
+                    <thead class="table-section table-light">
                         <tr>
                             <th>ID</th>
                             <th>App Version</th>

@@ -263,6 +263,25 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpPost]
+        [Route("getBudgetRetirementListFiltered")]
+        public async Task<ActionResult<BudgetRequestRetirementModel>> GetBudgetRequestRetirementListFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.SelectBudgetRetirementListFiltered(model);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Retirement found");
+                }
+                return _response.getResponse(output, "Budget Retirement not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpGet]
         [Route("getAllBudgetRequestAdjustments")]
         public async Task<ActionResult<BudgetRequestAdjustmentModel>> GetAllBudgetRequestAdjustmentsList(string budget)
@@ -270,6 +289,25 @@ namespace CMS_API.Controllers
             try
             {
                 var output = await _db.SelectBudgetAdjustmentsList(budget);
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Retirement found");
+                }
+                return _response.getResponse(output, "Budget Retirement not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("getAllBudgetRequestAdjustmentsFiltered")]
+        public async Task<ActionResult<BudgetRequestAdjustmentModel>> GetAllBudgetRequestAdjustmentsListFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.SelectBudgetAdjustmentsListFiltered(model);
                 if (output != null)
                 {
                     return _response.getResponse(output, "Budget Retirement found");
@@ -454,7 +492,7 @@ namespace CMS_API.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("getAllBudgetRequestsFiltered")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsFiltered([FromBody] TransactionFilter model)
         {
@@ -473,7 +511,7 @@ namespace CMS_API.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("getAllBudgetRequestsRegionalFiltered")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsRegionalFiltered([FromBody] TransactionFilter model)
         {
@@ -492,8 +530,8 @@ namespace CMS_API.Controllers
             }
         }
 
-        [HttpGet]
-        [Route("getAllBudgetRequestsGlobal")]
+        [HttpPost]
+        [Route("getAllBudgetRequestsGlobalFiltered")]
         public async Task<ActionResult<IEnumerable<BudgetRequestModel>>> getAllBudgetRequestsGlobalFiltered([FromBody] TransactionFilter model)
         {
             try
