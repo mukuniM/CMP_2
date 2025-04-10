@@ -116,8 +116,10 @@
 
 <script>
     var deviceIdValue = ["", "", ""];
+    var userDistrict = null
 
     $(document).ready(async function () { 
+        userDistrict = getCookie("district");
         await getNeededData();
         await getProvinceData();
         //displayMainBody();  
@@ -136,7 +138,7 @@
             }
         });
 
-        await makeGetRequest(baseUrl + `getAllStaff`).then(async response => {
+        await makeGetRequest(baseUrl + `getAllStaffByLocation?location=` + userDistrict).then(async response => {
             if (response != null) {
                 for (i in response.results) {
                     var dataList = response.results[i];

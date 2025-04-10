@@ -178,6 +178,7 @@ namespace Application_Layer.Interfaces
         Task<List<StaffModel>> StaffGetByLocation(string Id);
         Task<StaffModel> StaffGetByNrc(string Id);
         Task<List<StaffModel>> StaffGetAll();
+        Task<List<StaffModel>> StaffGetAllByLocation(string location);
 
         //Transactions
         Task<int> TransactionsCreate(TransactionsModel model);
