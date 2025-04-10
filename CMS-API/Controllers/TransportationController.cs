@@ -4,6 +4,8 @@ using CMS_API.Services;
 using Domain_Layer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.CodeAnalysis;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -461,6 +463,28 @@ namespace CMS_API.Controllers
                         errorMessage = "GRN does not exist"
                     };
                     return Ok(response);
+                }
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("GRNGetByLocationFiltered")]
+        public async Task<ActionResult<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model)
+        {
+            try
+            {
+                try
+                {
+                    var output = await _db.GRNGetByLocationFiltered(model);
+                    return _response.getResponse("GRN Retrieved", "GRN Retrieved");
+                }
+                catch (Exception e)
+                {
+                    return _response.errorResponse(e.Message);
                 }
             }
             catch (Exception e)

@@ -3,20 +3,22 @@
 @{ ViewData["Title"] = "Loading Orders"; }
 
 <div class="main-content">
-    <div class="my-2 text-end">
-        <ol class="list-unstyled">
+    <div class="top-section d-flex justify-content-between align-items-center">
+        <ol class="list-unstyled text-start mb-0">
             <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Loading Orders</li>
         </ol>
-        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
-            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE LOADING ORDER
-        </button>
-        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
-            <span class=""></span>MASTER REPORT
-        </button>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+                <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE
+            </button>
+            <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
+                <span class=""></span>MASTER REPORT
+            </button>
+        </div>
     </div>
 
     @* Location Filter *@
-    <div class="mb-2">
+    <div class="filter-section mb-4">
         <div class="card">
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
@@ -26,12 +28,12 @@
             <div class="card-body">
                 <div id="locationFilter" class="border border-info rounded p-3">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-lg-2">
                             <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
                             <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-lg-2">
                             <label class="font-weight-bold">
                                 <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
                                 District
@@ -40,14 +42,41 @@
                             <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-lg-2">
                             <label class="font-weight-bold">
                                 <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                                Satellite
+                                Chiefdom
                                 <i class="icofont-dotted-down"></i>
                             </label>
                             <select class="form-control" name="sateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
                             </select>
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                            <input id="startDate" type="date" class="form-control" value="" />
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="font-weight-bold">
+                                <span class="d-none spinner-border"></span>
+                                End Date
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <input id="endDate" type="date" class="form-control" value="" />
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="small-font font-weight-bold">
+                                <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                                Crop
+                                <i class="icofont-dotted-down"></i>
+                            </label>
+                            <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
+                            </select>
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="small-font font-weight-bold">
+                                Budget Code
+                            </label>
+                            <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
                         </div>
                     </div>
                 </div>
@@ -55,26 +84,11 @@
         </div>
     </div>
 
-    <div class="mb-2">
+    <div class="summary-section mb-4">
         <div class="card">
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
                     <h5 class="card-title m-0 me-2">Statistics Summary</h5>
-                    @*<div class="dropdown">
-                            <button class="btn p-0"
-                                    type="button"
-                                    id="transactionID"
-                                    data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false">
-                                <i class="mdi mdi-dots-vertical mdi-24px"></i>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="transactionID">
-                                <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
-                                <a class="dropdown-item" href="javascript:void(0);">Share</a>
-                                <a class="dropdown-item" href="javascript:void(0);">Update</a>
-                            </div>
-                        </div>*@
                 </div>
             </div>
             <div class="card-body">
@@ -137,39 +151,32 @@
     </div>
 
     <!-- database table -->
-    <div class="mb-2">
-        <div class="card">
-            <div class="card-header">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h5 class="card-title m-0 me-2">Loading Order List</h5>
-                </div>
-            </div>
-            <div class="card-body">
-                <div class="">
-                    <!--<h5 class="card-header">Loading Orders</h5>-->
-                    <div class="text-nowrap">
-                        <table class="table" id="dataTable">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Date</th>
-                                    <th>BudgetCode</th>
-                                    <th>LORef</th>
-                                    <th>Crop</th>
-                                    <th>Qty</th>
-                                    <th>QtyVariance</th>
-                                    <th>Bags</th>
-                                    <th>BagsVariance</th>
-                                    <th>Satelite</th>
-                                    <th>Warehouse</th>
-                                    <th>Cashier</th>
-                                    <th>Complete</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tableData" class="table-border-bottom-0"></tbody>
-                        </table>
-                    </div>
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <!--<h5 class="card-header">Loading Orders</h5>-->
+            <div class="table" style="width: 100%; overflow-x: auto;">
+                <div class="table-section">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>BudgetCode</th>
+                                <th>LORef</th>
+                                <th>Crop</th>
+                                <th>Qty</th>
+                                <th>QtyVariance</th>
+                                <th>Bags</th>
+                                <th>BagsVariance</th>
+                                <th>Satelite</th>
+                                <th>Warehouse</th>
+                                <th>Cashier</th>
+                                <th>Complete</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -464,14 +471,155 @@
     </div>
 </div>
 <script>
+        var firstTimeLoad = true;
+        var filterByStatus = null;
+        var filterByLocation = null;
+        var filterByDate = null;
+        var filterByBudget = null;
+        var filterByCrop = null;
+        var today = new Date();
+        var startIndex = 0;
+        var batchSize = 100;
+        var dataTable;
+        var responseList = [];
+
     $(document).ready(async function () {
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(today));
+        $('.data-loader-spinner').removeClass('d-none');
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
         await getProvinceData();
         filterByChangeListener();
+        $('.data-loader-spinner').addClass('d-none');
         //displayMainBody();
     });
+
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            getData();
+        }
+    });
+
+    function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+            dom: 'Bfrtip',
+            paging: true,
+            pagingType: "full_numbers",
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
+            buttons: [
+                'copy', {
+                    text: 'CSV', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                            const headers = [
+                            'requestCode',
+                            'requestDescription',
+                            'fscName',
+                            'createdDate',
+                            'cropName',
+                            'cropCost'
+                        ];
+
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'Budgets.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, {
+                    text: 'EXCEL', action: function (e, dt, node, config) {
+                        // Define headers for the Excel file
+                                                const headers = [
+                            'Request Code',
+                            'Description',
+                            'Support Center',
+                            'Created Date',
+                            'Crop Name',
+                            'Crop Cost'
+                        ];
+                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
+                        const csvContent = csvData.map(row => row.join(',')).join('\n');
+                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const csvURL = URL.createObjectURL(csvBlob);
+                        const link = document.createElement('a');
+                        link.setAttribute('href', csvURL);
+                        link.setAttribute('download', 'Budgets.csv');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                }, 'pdf', 'print'
+            ],
+            "pageLength": 10,
+            "columnDefs": [{ "width": "15%", "targets": 5 }],
+            "order": [[7, "desc"]],
+            "bDestroy": true,
+        });
+    }
+
+    async function getData(){
+        $("#tableSpinner").removeClass('d-none');
+        var status = null;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var location = document.getElementById("sateliteId").value;
+        var budget = document.getElementById("requestCode").value;
+        var crop = document.getElementById("cropCode").value;
+        var locationFilter = false;
+        var budgetFilter = false;
+        var cropFilter = false;
+        var dateFilter = true;
+        var shouldFilter = true;
+
+        if(location != null && location != ''){
+            locationFilter = true;
+        }
+        if(budget != null && budget != ''){
+            budgetFilter = true;
+        }
+        if(crop != null && crop != ''){
+            cropFilter = true;
+        }
+        if (filterByStatus != null) {
+            status = filterByStatus;
+        }
+
+        responseList = [];
+
+        var formData = {
+            "startDate": startDate,
+            "endDate": endDate,
+            "shouldFilter": shouldFilter,
+            "dateFilter": dateFilter,
+            "locationFilter": locationFilter,
+            "budgetFilter": budgetFilter,
+            "cropFilter": cropFilter,
+            "location": location,
+            "budget": budget,
+            "crop": crop,
+            "status": status,
+            "startIndex": startIndex,
+            "batchSize": batchSize
+        };
+
+        console.log(formData);
+
+        try{
+
+        }catch (error) {
+           alert("Error:", error);
+        }
+    }
 
     async function getProvinceData() {
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {

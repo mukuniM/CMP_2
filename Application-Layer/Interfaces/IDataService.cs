@@ -194,6 +194,7 @@ namespace Application_Layer.Interfaces
         Task<List<BRNModel>> BRNGetById(string Id);
         Task<List<BRNModel>> BRNGetByLocation(string location, int page = 1, int rowCount = 100);
         Task<List<BRNModel>> BRNGetByLocationReport(string location, string filterBy);
+        Task<List<BRNModel>> BRNGetByLocationFiltered(TransactionFilter model);
         Task BRNUpdate(BRNModel model);
 
         //Satelite
@@ -288,12 +289,14 @@ namespace Application_Layer.Interfaces
         Task LOUpdate(LOModel model);
         Task LOUpdateStatus(LOModel model);
         Task<List<LOModel>> LOGetByLocation(string location, int page = 1, int rowCount = 250);
+        Task<List<LOModel>> LOGetByLocationFiltered(TransactionFilter model);
         Task<List<LOModel>> LOGetByLocationReport(string location, string filterBy);
         Task<int> GRNCreate(GRNModel model);
         Task<int> CreateGoodsReceivedNote(GRNModel model);
         Task GRNUpdate(GRNModel model);
         Task GRNUpdateStatus(GRNModel model);
         Task<List<GRNModel>> GRNGetByLocation(string location, int page = 1, int rowCount = 250);
+        Task<List<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model);
         Task<List<GRNModel>> GRNGetByLocationReport(string location, string filterBy);
         Task<GRNModel> GRNGetByDocNo(string grnNo);
         Task<GRNModel> GRNSearchByDocNo(string grnNo);

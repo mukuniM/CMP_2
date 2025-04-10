@@ -1622,6 +1622,31 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<BRNModel>> BRNGetByLocationFiltered(TransactionFilter model)
+        {
+            List<BRNModel> output = new List<BRNModel>();
+            output = await _db.LoadDataAsync<BRNModel, dynamic>(_sp.BRNGetByLocationFiltered,
+                                                 new
+                                                 {
+                                                     shouldFilter = model.shouldFilter,
+                                                     dateFilter = model.dateFilter,
+                                                     budgetFilter = model.budgetFilter,
+                                                     locationFilter = model.locationFilter,
+                                                     cropFilter = model.cropFilter,
+                                                     crop = model.crop,
+                                                     startIndex = model.StartIndex,
+                                                     batchSize = model.BatchSize,
+                                                     startDate = model.StartDate,
+                                                     endDate = model.EndDate,
+                                                     location = model.location,
+                                                     budget = model.budget,
+                                                     status = model.Status
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
         public async Task<List<BRNModel>> BRNGetByLocationReport(string location, string filterBy)
         {
             List<BRNModel> output = new List<BRNModel>();
@@ -3222,6 +3247,58 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model)
+        {
+            List<GRNModel> output = new List<GRNModel>();
+            output = await _db.LoadDataAsync<GRNModel, dynamic>(_sp.GRNGetByLocationFiltered,
+                                                new
+                                                {
+                                                    shouldFilter = model.shouldFilter,
+                                                    dateFilter = model.dateFilter,
+                                                    budgetFilter = model.budgetFilter,
+                                                    locationFilter = model.locationFilter,
+                                                    cropFilter = model.cropFilter,
+                                                    crop = model.crop,
+                                                    startIndex = model.StartIndex,
+                                                    batchSize = model.BatchSize,
+                                                    startDate = model.StartDate,
+                                                    endDate = model.EndDate,
+                                                    location = model.location,
+                                                    budget = model.budget,
+                                                    status = model.Status
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output;
+        }
+
+        public async Task<List<LOModel>> LOGetByLocationFiltered(TransactionFilter model)
+        {
+            List<LOModel> output = new List<LOModel>();
+            output = await _db.LoadDataAsync<LOModel, dynamic>(_sp.LOGetByLocationFiltered,
+                                                new
+                                                {
+                                                    shouldFilter = model.shouldFilter,
+                                                    dateFilter = model.dateFilter,
+                                                    budgetFilter = model.budgetFilter,
+                                                    locationFilter = model.locationFilter,
+                                                    cropFilter = model.cropFilter,
+                                                    crop = model.crop,
+                                                    startIndex = model.StartIndex,
+                                                    batchSize = model.BatchSize,
+                                                    startDate = model.StartDate,
+                                                    endDate = model.EndDate,
+                                                    location = model.location,
+                                                    budget = model.budget,
+                                                    status = model.Status
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output;
+        }
+
         public async Task<List<GRNModel>> GRNGetByLocationReport(string location, string filterBy)
         {
             List<GRNModel> output = new List<GRNModel>();
@@ -3290,6 +3367,32 @@ namespace Infrustructure_Layer.DataAccess
                                                     Location = location,
                                                     Page = page,
                                                     rowCount = rowCount,
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output;
+        }
+
+        public async Task<List<LoadingOrdersModel>> LoadingOrdersGetByLocationFiltered(TransactionFilter model)
+        {
+            List<LoadingOrdersModel> output = new List<LoadingOrdersModel>();
+            output = await _db.LoadDataAsync<LoadingOrdersModel, dynamic>(_sp.LOGetByLocationFiltered,
+                                                new
+                                                {
+                                                    shouldFilter = model.shouldFilter,
+                                                    dateFilter = model.dateFilter,
+                                                    budgetFilter = model.budgetFilter,
+                                                    locationFilter = model.locationFilter,
+                                                    cropFilter = model.cropFilter,
+                                                    crop = model.crop,
+                                                    startIndex = model.StartIndex,
+                                                    batchSize = model.BatchSize,
+                                                    startDate = model.StartDate,
+                                                    endDate = model.EndDate,
+                                                    location = model.location,
+                                                    budget = model.budget,
+                                                    status = model.Status
                                                 },
                                                 connectionStringName,
                                                 true);
@@ -5136,7 +5239,7 @@ namespace Infrustructure_Layer.DataAccess
             return results;
         }
 
-        public async Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementListFiltered([FromBody] TransactionFilter model)
+        public async Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementListFiltered(TransactionFilter model)
         {
             List<BudgetRequestRetirementModel> results = await _db.LoadDataAsync<BudgetRequestRetirementModel, dynamic>(_sp.BudgetRequestRetirementListFiltered,
                               new

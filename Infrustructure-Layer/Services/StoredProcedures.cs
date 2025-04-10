@@ -229,6 +229,7 @@ namespace Infrustructure_Layer.Services
         public string BRNGetByBudgetRequestId = baseValue + "BRNGetByBudgetRequestId";
         public string BRNUpdate = baseValue + "BRNUpdate";
         public string BRNGetByLocation = baseValue + "BRNGetByLocation";
+        public string BRNGetByLocationFiltered = baseValue + "BRNGetByLocationFiltered";
         public string BRNGetAllReport = baseValue + "BRNGetAllReport";
         public string BRNGetById = baseValue + "BRNGetById";
         public string GRNGetByBudget = baseValue + "GRNGetByBudget";
@@ -294,6 +295,7 @@ namespace Infrustructure_Layer.Services
         public string LOUpdate = baseValue + "LOUpdate";
         public string LOUpdateStatus = baseValue + "LOUpdateStatus";
         public string LOGetByLocation = baseValue + "LOGetByLocation";
+        public string LOGetByLocationFiltered = baseValue + "LOGetByLocationFiltered";
         public string LOGetAllReport = baseValue + "LOGetAllReport";
         public string LOGetByDocNo = baseValue + "LOGetByDocNo";
         public string LOSearchByDocNo = baseValue + "LOSearchByDocNo";
@@ -302,6 +304,7 @@ namespace Infrustructure_Layer.Services
         public string GRNUpdate = baseValue + "GRNUpdate";
         public string GRNUpdateStatus = baseValue + "GRNUpdateStatus";
         public string GRNGetByLocation = baseValue + "GRNGetByLocation";
+        public string GRNGetByLocationFiltered = baseValue + "GRNGetByLocationFiltered";
         public string GRNGetAllReport = baseValue + "GRNGetAllReport";
         public string GRNGetByDocNo = baseValue + "GRNGetByDocNo";
         public string GRNSearchByDocNo = baseValue + "GRNSearchByDocNo";
