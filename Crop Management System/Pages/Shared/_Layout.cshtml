@@ -330,10 +330,50 @@
             overflow-y: auto;
         }
 
+        #megaMenuContainer {
+            z-index: 1050;
+            border-top: 1px solid #ddd;
+            margin-top: 50px;
+        }
+
+        .mega-content a:hover {
+            text-decoration: underline;
+        }
+
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
+    <script>
+        function toggleMegaMenu(section) {
+          const container = document.getElementById("megaMenuContainer");
+          const allSections = document.querySelectorAll(".mega-content");
+
+          // Hide all sections
+          allSections.forEach(sec => sec.style.display = "none");
+
+          // Get selected section
+          const selected = document.getElementById(`mega-${section}`);
+
+          // Toggle visibility
+          if (container.style.display === "block" && selected.style.display === "block") {
+            container.style.display = "none";
+            selected.style.display = "none";
+          } else {
+            container.style.display = "block";
+            selected.style.display = "block";
+          }
+        }
+
+        // Close menu if user clicks outside
+        document.addEventListener("click", function (e) {
+          const menu = document.getElementById("megaMenuContainer");
+          if (!menu.contains(e.target) && !e.target.closest(".nav-link")) {
+            menu.style.display = "none";
+            document.querySelectorAll(".mega-content").forEach(sec => sec.style.display = "none");
+          }
+        });
+    </script>
 
 </head>
 
@@ -363,72 +403,11 @@
                     </li>
 
                     <!-- Budget Requests Dropdown -->
-                    <li id="budget-request-division" class="nav-item navbar-dropdown dropdown-user dropdown" style="display:none">
-                        <a href="javascript:void(0);" data-bs-toggle="dropdown" class="nav-link">
+                    <li id="budget-request-division" class="nav-item navbar-dropdown dropdown-user dropdown">
+                        <a href="javascript:void(0);" onclick="toggleMegaMenu('finance')" data-bs-toggle="dropdown" class="nav-link">
                             Finance
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
-
-                            <!-- Budget Requests Section -->
-                            <li class="dropdown-header text-primary fw-bold px-3">Budget Requests</li>
-                            <li id="create-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequest" class="nav-link">
-                                    <div data-i18n="New Request">Create Request</div>
-                                </a>
-                            </li>
-                            <li id="view-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequests" class="nav-link">
-                                    <div data-i18n="View Requests">View Requests</div>
-                                </a>
-                            </li>
-                            <li id="view-regional-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestsRegional" class="nav-link">
-                                    <div data-i18n="View Regional Requests">View Regional Requests</div>
-                                </a>
-                            </li>
-                            <li id="view-global-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestsAll" class="nav-link">
-                                    <div data-i18n="View All Requests">View All Requests</div>
-                                </a>
-                            </li>
-
-                            <li id="reconcile-budget-request-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestsReconciliation" class="nav-link">
-                                    <div data-i18n="Reconcile Request">Reconcile Budget Request</div>
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- Budget Adjustments Section -->
-                            <li class="dropdown-header text-primary fw-bold px-3">Budget Adjustments</li>
-                            <li id="create-budget-request-adjustment-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestAdjustment" class="nav-link">
-                                    <div data-i18n="View Adjustments">Create Adjustment</div>
-                                </a>
-                            </li>
-                            <li id="view-budget-request-adjustment-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/BudgetRequestAdjustmentList" class="nav-link">
-                                    <div data-i18n="View Adjustments">View Adjustments</div>
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- Budget Retirements Section -->
-                            <li class="dropdown-header text-primary fw-bold px-3">Budget Retirements</li>
-                            <li id="create-retirement-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/Retirement/RetireRequest" class="nav-link">
-                                    <div data-i18n="Create Retirement">Create Retirement</div>
-                                </a>
-                            </li>
-                            <li id="view-retirements-division" class="nav-item" style="display:none">
-                                <a href="/Views/Budgets/Retirement" class="nav-link">
-                                    <div data-i18n="View Retirements">View Retirements</div>
-                                </a>
-                            </li>
-                            
-                        </ul>
+                        
                     </li>
 
 
@@ -603,6 +582,25 @@
             </div>
             
         </nav>
+        <!-- HIDDEN MEGA MENU WRAPPER -->
+        <div id="megaMenuContainer" style="display: none;" class="w-100 bg-white shadow position-absolute top-100 start-0 px-4 py-3 border-top">
+            <!-- FINANCE MENU -->
+            <div id="mega-finance" class="mega-content" style="display: none;">
+                <div class="row">
+                    <div class="col-md-3"><a href="/Views/Budgets/BudgetRequest" class="d-block py-2">Create Request</a></div>
+                    <div class="col-md-3"><a href="/Views/Budgets/BudgetRequests" class="d-block py-2">View Requests</a></div>
+                    <div class="col-md-3"><a href="/Views/Budgets/BudgetRequestsRegional" class="d-block py-2">Regional Requests</a></div>
+                </div>
+            </div>
+
+            <!-- ADMIN MENU -->
+            <div id="mega-admin" class="mega-content" style="display: none;">
+                <div class="row">
+                    <div class="col-md-3"><a href="/Views/Admins/Create" class="d-block py-2">Add Admin</a></div>
+                    <div class="col-md-3"><a href="/Views/Admins" class="d-block py-2">View Admins</a></div>
+                </div>
+            </div>
+        </div>
         @*<div style="margin-top: 40px;padding-left: 40px; padding-right: 40px; display: flex; justify-content: flex-end;margin-top:40px">
         <form class="form-inline my-2 my-lg-0">
         <div style="display: flex;">
@@ -746,137 +744,7 @@
             document.getElementById("userName").innerHTML = userName;
             document.getElementById("userRole").innerHTML = userRole;
 
-            // BUDGET REQUEST PERMISSIONS
             
-            if (hasPermissions("CAN_CREATE_BUDGET_REQUESTS")) {
-                document.getElementById('create-budget-request-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_BUDGET_REQUESTS")) {
-                document.getElementById('view-budget-request-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_STOCK_MOVEMENT")) {
-                document.getElementById('stock-movement-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_STOCK_TAKE")) {
-                document.getElementById('stock-take-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_LOGS")) {
-                document.getElementById('logs-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_BUDGET_REQUESTS_ADJUSTMENTS")) {
-                document.getElementById('view-budget-request-adjustment-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_REGIONAL_BUDGET_REQUESTS")) {
-                document.getElementById('view-regional-budget-request-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_VIEW_GLOBAL_BUDGET_REQUESTS")) {
-                document.getElementById('view-global-budget-request-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS")) {
-                document.getElementById('create-retirement-division').style.display = 'block';
-                document.getElementById('view-retirements-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS")) {
-                document.getElementById('reconcile-budget-request-division').style.display = 'block';
-            }
-
-            if (hasPermissions("CAN_RETIRE_BUDGET_REQUESTS") || hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS") || hasPermissions("CAN_VIEW_BUDGET_REQUESTS") || hasPermissions("CAN_CREATE_BUDGET_REQUESTS")) {
-                document.getElementById('budget-request-division').style.display = 'block';
-            }
-
-            // CROPS
-
-            if (!hasPermissions("CAN_DELETE_CROPS") && !hasPermissions("CAN_VIEW_CROPS") && !hasPermissions("CAN_CREATE_CROPS") && !hasPermissions("CAN_UPDATE_CROPS")) {
-                document.getElementById('crops-division').style.display = 'none';
-            }
-
-            // TRANSPORTERS
-
-            if (!hasPermissions("CAN_DELETE_TRANSPORTERS") && !hasPermissions("CAN_VIEW_TRANSPORTERS") && !hasPermissions("CAN_CREATE_TRANSPORTERS") && !hasPermissions("CAN_UPDATE_TRANSPORTERS")) {
-                document.getElementById('transporters-division').style.display = 'none';
-            }
-
-            // DEVICES
-
-            if (!hasPermissions("CAN_DELETE_DEVICES") && !hasPermissions("CAN_VIEW_DEVICES") && !hasPermissions("CAN_CREATE_DEVICES") && !hasPermissions("CAN_UPDATE_DEVICES")) {
-                document.getElementById('devices-division').style.display = 'none';
-            }
-
-            // LOCATIONS
-
-            if (!hasPermissions("CAN_DELETE_LOCATIONS") && !hasPermissions("CAN_VIEW_LOCATIONS") && !hasPermissions("CAN_CREATE_LOCATIONS") && !hasPermissions("CAN_UPDATE_LOCATIONS")) {
-                document.getElementById('locations-division').style.display = 'none';
-            }
-
-            // COOPERATIVES 
-
-            if (!hasPermissions("CAN_DELETE_COOPERATIVES") && !hasPermissions("CAN_VIEW_COOPERATIVES") && !hasPermissions("CAN_CREATE_COOPERATIVES") && !hasPermissions("CAN_UPDATE_COOPERATIVES")) {
-                document.getElementById('cooperatives-division').style.display = 'none';
-            }
-
-            // FARMERS
-
-            if (!hasPermissions("CAN_DELETE_FARMERS") && !hasPermissions("CAN_VIEW_FARMERS") && !hasPermissions("CAN_CREATE_FARMERS") && !hasPermissions("CAN_UPDATE_FARMERS")) {
-                document.getElementById('farmers-division').style.display = 'none';
-            }
-
-            // SYSTEMS
-
-            if (hasPermissions("CAN_DELETE_FARMERS") || hasPermissions("CAN_VIEW_FARMERS") || hasPermissions("CAN_CREATE_FARMERS") || hasPermissions("CAN_UPDATE_FARMERS") ||
-                hasPermissions("CAN_DELETE_COOPERATIVES") || hasPermissions("CAN_VIEW_COOPERATIVES") || hasPermissions("CAN_CREATE_COOPERATIVES") || hasPermissions("CAN_UPDATE_COOPERATIVES") ||
-                hasPermissions("CAN_DELETE_LOCATIONS") || hasPermissions("CAN_VIEW_LOCATIONS") || hasPermissions("CAN_CREATE_LOCATIONS") || hasPermissions("CAN_UPDATE_LOCATIONS") ||
-                hasPermissions("CAN_DELETE_DEVICES") || hasPermissions("CAN_VIEW_DEVICES") || hasPermissions("CAN_CREATE_DEVICES") || hasPermissions("CAN_UPDATE_DEVICES") ||
-                hasPermissions("CAN_DELETE_TRANSPORTERS") || hasPermissions("CAN_VIEW_TRANSPORTERS") && hasPermissions("CAN_CREATE_TRANSPORTERS") || hasPermissions("CAN_UPDATE_TRANSPORTERS") ||
-                hasPermissions("CAN_DELETE_CROPS") || hasPermissions("CAN_VIEW_CROPS") || hasPermissions("CAN_CREATE_CROPS") || hasPermissions("CAN_UPDATE_CROPS")) {
-                document.getElementById('systems-division').style.display = 'block';
-            }
-
-            // BULKING RECEIPT NOTE
-
-            if (hasPermissions("CAN_DELETE_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_VIEW_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_CREATE_BULKING_RECEIPT_NOTES") || hasPermissions("CAN_UPDATE_BULKING_RECEIPT_NOTES")) {
-                document.getElementById('bulking-receipt-notes-division').style.display = 'block';
-            }
-
-            // LOADING ORDERS
-
-            if (hasPermissions("CAN_DELETE_LOADING_ORDERS") || hasPermissions("CAN_VIEW_LOADING_ORDERS") || hasPermissions("CAN_CREATE_LOADING_ORDERS") || hasPermissions("CAN_UPDATE_LOADING_ORDERS")) {
-                document.getElementById('loading-orders-division').style.display = 'block';
-            }
-
-            // GOODS RECEIVED NOTES
-
-            if (hasPermissions("CAN_DELETE_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_VIEW_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_CREATE_GOODS_RECEIVED_NOTES") || hasPermissions("CAN_UPDATE_GOODS_RECEIVED_NOTES")) {
-                document.getElementById('goods-received-notes-division').style.display = 'block';
-            }
-
-            // MEMBERSHIPS
-
-            if (hasPermissions("CAN_DELETE_MEMBERSHIPS") || hasPermissions("CAN_VIEW_MEMBERSHIPS") || hasPermissions("CAN_CREATE_MEMBERSHIPS") || hasPermissions("CAN_UPDATE_MEMBERSHIPS")) {
-                document.getElementById('memberships-division').style.display = 'block';
-            }
-
-            // USERS
-
-            if (!hasPermissions("CAN_CREATE_USERS") && !hasPermissions("CAN_UPDATE_USERS") && !hasPermissions("CAN_DELETE_USERS") && !hasPermissions("CAN_UPDATE_USERS")) {
-                document.getElementById('user-division').style.display = 'none';
-            }
-
-            if (!hasPermissions("CAN_CREATE_ADMINS") && !hasPermissions("CAN_UPDATE_ADMINS") && !hasPermissions("CAN_DELETE_ADMINS") && !hasPermissions("CAN_UPDATE_ADMINS")) {
-                document.getElementById('admin-division').style.display = 'none';
-            }
-
-            if (hasPermissions("CAN_CREATE_USERS") || hasPermissions("CAN_UPDATE_USERS") || hasPermissions("CAN_DELETE_USERS") || hasPermissions("CAN_UPDATE_USERS") || hasPermissions("CAN_CREATE_ADMINS") || hasPermissions("CAN_UPDATE_ADMINS") || hasPermissions("CAN_DELETE_ADMINS") || hasPermissions("CAN_UPDATE_ADMINS")) {
-                document.getElementById('users-division').style.display = 'block';
-            }
         }
     });
 </script>

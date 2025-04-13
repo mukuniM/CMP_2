@@ -4368,7 +4368,7 @@ namespace Infrustructure_Layer.DataAccess
                                            model.CreatedBy,
                                            model.ModifiedBy,
                                            model.CreatedOn,
-                                           model.ModifiedOn,
+                                           DateTime.Now,
                                            model.Status
                                        }, connectionStringName, true);
 
@@ -4384,13 +4384,13 @@ namespace Infrustructure_Layer.DataAccess
                                              new
                                              {
                                                  ReferenceId = brId,
-                                                 BudgetRequestCode = model.RequestCode,
-                                                 DSADescription = item.DSADescription,
-                                                 DSACost = item.DSACost,
-                                                 CreatedBy = item.CreatedBy,
-                                                 CreatedOn = item.CreatedOn,
-                                                 ModifiedBy = item.ModifiedBy,
-                                                 ModifiedOn = item.ModifiedOn,
+                                                 BudgetRequestCode = model?.RequestCode ?? model?.ReferenceNumber,
+                                                 DSADescription = item?.DSADescription ?? "Description",
+                                                 DSACost = item?.DSACost ?? 0,
+                                                 CreatedBy = item?.CreatedBy ?? model.CreatedBy,
+                                                 CreatedOn = item?.CreatedOn ?? model.CreatedOn,
+                                                 ModifiedBy = item?.ModifiedBy ?? model.ModifiedBy,
+                                                 ModifiedOn = DateTime.Now,
                                                  Status = item.Status
                                              }, connectionStringName, true);
 
@@ -4407,7 +4407,7 @@ namespace Infrustructure_Layer.DataAccess
                                              CreatedBy = model.CreatedBy,
                                              CreatedOn = model.CreatedOn,
                                              ModifiedBy = model.ModifiedBy,
-                                             ModifiedOn = model.ModifiedOn,
+                                             ModifiedOn = DateTime.Now,
                                              Status = model.Status
                                          }, connectionStringName, true);
                 }
