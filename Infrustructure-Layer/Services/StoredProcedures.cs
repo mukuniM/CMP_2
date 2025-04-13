@@ -213,6 +213,7 @@ namespace Infrustructure_Layer.Services
         public string StaffGetByLocation = baseValue + "StaffGetByLocation";
         public string StaffGetByNrc = baseValue + "StaffGetByNrc";
         public string StaffGetAll = baseValue + "StaffGetAll";
+        public string StaffGetAllByLocation = baseValue + "StaffGetAllByLocation";
 
         //Transactions
         public string TransactionsCreate = baseValue + "TransactionsCreate";

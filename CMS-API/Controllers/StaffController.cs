@@ -117,6 +117,21 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("getAllStaffByLocation")]
+        public async Task<ActionResult<IEnumerable<StaffModel>>> getAllStaffByLocation(string location)
+        {
+            try
+            {
+                var output = await _db.StaffGetAllByLocation(location);
+                return _response.getResponse(output, "Staff not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         //update
         [HttpPost]
         [Route("updateStaff")]

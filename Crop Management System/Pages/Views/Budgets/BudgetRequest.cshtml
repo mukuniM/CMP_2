@@ -369,12 +369,12 @@
             var description = $('#descriptionInput').val(); // Get description from input field
             if (description != '') { // Check if description is not empty
                 var fieldHTML = '<div class="formFields" id="formFields' + x + '">' +
-    '<div class="form-floating form-floating-outline mb-4">' +
-    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" value="' + description + '" />' +
-    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
-    '<label for="dsaCost' + x + '">' + description + '</label>' +
-    '</div>' +
-    '</div>';
+                    '<div class="form-floating form-floating-outline mb-4">' +
+                    '<input class="visually-hidden dsaDescription" name="DSADescription' + x + '" id="dsaDescription' + x + '" value="' + description + '" />' +
+                    '<input type="number" class="form-control dsaCost" id="dsaCost' + x + '" name="DSACost' + x + '" placeholder="0" />' +
+                    '<label for="dsaCost' + x + '">' + description + '</label>' +
+                    '</div>' +
+                    '</div>';
 
                 x++; // Increment field counter
                 $(wrapper).append(fieldHTML); // Add field HTML

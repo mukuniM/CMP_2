@@ -1426,6 +1426,28 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<StaffModel>> StaffGetAllByLocation(string location)
+        {
+            List<StaffModel> output = new List<StaffModel>();
+            output = await _db.LoadDataAsync<StaffModel, dynamic>(_sp.StaffGetByLocation,
+                                                 new
+                                                 { 
+                                                    Location = location
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+            foreach (var data in output)
+            {
+                var userData = await UsersGet(data.StaffId);
+                var locationData = await NetLocationGet(data.Location);
+                if (userData != null)
+                    data.StaffData = userData;
+                if (locationData != null)
+                    data.LocationData = locationData;
+            }
+            return output;
+        }
+
         public async Task<int> AdminsCreate(AdminsModel model)
         {
             int output = 0;
