@@ -8,9 +8,9 @@
             <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Loading Orders</li>
         </ol>
         <div class="d-flex">
-            <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+            @*<button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
                 <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE
-            </button>
+            </button>*@
             <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
                 <span class=""></span>MASTER REPORT
             </button>
@@ -77,6 +77,11 @@
                                 Budget Code
                             </label>
                             <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12 top-section">
+                            <button type="button" class="btn btn-primary" onclick="getData()">Search</button>
                         </div>
                     </div>
                 </div>
@@ -394,7 +399,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" onclick="dismissModal()" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button id="btnCreateGrn" type="button" class="btn btn-primary" onclick="categoriesHandler(false)">
+                        <button id="btnCreateGrn" type="button" class="btn btn-primary" onclick="createGRNModal()">
                             <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
                             Create GRN
                         </button>
@@ -403,7 +408,7 @@
             </div>
         </div>
     </div>
-</divclass>
+</div>
 
 
 <div id="reportModal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
@@ -482,16 +487,22 @@
         var batchSize = 100;
         var dataTable;
         var responseList = [];
+            var filterByCrop = null;
 
     $(document).ready(async function () {
-        $('#startDate').val(getDateValue(today));
-        $('#endDate').val(getDateValue(today));
+            let todayP1 = new Date();
+            todayP1.setDate(today.getDate() + 1); // Add 1 day
+            $('#startDate').val(getDateValue(today));
+            $('#endDate').val(getDateValue(todayP1));
         $('.data-loader-spinner').removeClass('d-none');
+            initializeDatatable();
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
+        await getCropData();
         await getProvinceData();
         filterByChangeListener();
+        await getData();
         $('.data-loader-spinner').addClass('d-none');
         //displayMainBody();
     });
@@ -501,71 +512,95 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getData();
+           
         }
     });
 
-    function initializeDatatable() {
-        dataTable = $('#dataTable').DataTable({
-            dom: 'Bfrtip',
-            paging: true,
-            pagingType: "full_numbers",
-            pageLength: 10,
-            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
-            buttons: [
-                'copy', {
-                    text: 'CSV', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                            const headers = [
-                            'requestCode',
-                            'requestDescription',
-                            'fscName',
-                            'createdDate',
-                            'cropName',
-                            'cropCost'
-                        ];
+    async function getCropData() {
+        $('#cropCode').empty();
 
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, {
-                    text: 'EXCEL', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                                                const headers = [
-                            'Request Code',
-                            'Description',
-                            'Support Center',
-                            'Created Date',
-                            'Crop Name',
-                            'Crop Cost'
-                        ];
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, 'pdf', 'print'
-            ],
-            "pageLength": 10,
-            "columnDefs": [{ "width": "15%", "targets": 5 }],
-            "order": [[7, "desc"]],
-            "bDestroy": true,
+        // Add the default option
+        $('#cropCode').append($('<option>', {
+            value: null,
+            text: 'Select Crop',
+            disabled: false,
+            selected: true
+        }));
+        await makeGetRequest(baseUrl + "getCropsAll").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cropCode').append($('<option>', {
+                        value: dataList.itemNo.trim(),
+                        text: dataList.title.trim()
+                    }));
+                }
+            }
         });
     }
+
+    function initializeDatatable() {
+    dataTable = $('#dataTable').DataTable({
+    dom: 'Bfrtip',
+    paging: true,
+    pagingType: "full_numbers",
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+    buttons: [
+        {
+            extend: 'copy',
+            exportOptions: {
+                columns: ':not(:last-child)'
+            }
+        },
+        {
+            extend: 'csv',
+            text: 'Export CSV',
+            title: 'LoadingOrders',
+            filename: 'LoadingOrders',
+            exportOptions: {
+                columns: ':not(:last-child)' // Exclude last column (Actions)
+            }
+        },
+        {
+            extend: 'excel',
+            text: 'Export Excel',
+                    title: 'LoadingOrders',
+                    filename: 'LoadingOrders',
+            exportOptions: {
+                columns: ':not(:last-child)'
+            }
+        },
+        {
+            extend: 'pdf',
+            text: 'Export PDF',
+                    title: 'LoadingOrders',
+                    filename: 'LoadingOrders',
+            orientation: 'landscape',
+            pageSize: 'A4',
+            exportOptions: {
+                columns: ':not(:last-child)'
+            },
+            customize: function (doc) {
+                doc.styles.tableHeader.fontSize = 10;
+                doc.defaultStyle.fontSize = 9;
+                doc.content[1].table.widths =
+                    Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+            }
+        },
+        {
+            extend: 'print',
+            exportOptions: {
+                columns: ':not(:last-child)'
+            }
+        }
+    ],
+        columnDefs: [{ width: "15%", targets: 13 }],
+        order: [[13, "desc"]],
+        bDestroy: true
+    });
+
+}
 
     async function getData(){
         $("#tableSpinner").removeClass('d-none');
@@ -573,6 +608,8 @@
         var startDate = $('#startDate').val();
         var endDate = $('#endDate').val();
         var location = document.getElementById("sateliteId").value;
+        var province = document.getElementById("provinceId").value;
+        var district = document.getElementById("districtId").value;
         var budget = document.getElementById("requestCode").value;
         var crop = document.getElementById("cropCode").value;
         var locationFilter = false;
@@ -580,48 +617,129 @@
         var cropFilter = false;
         var dateFilter = true;
         var shouldFilter = true;
+        if(province != 'Select Province' && district == "Select District"){
+            alert("Please Select a District!!");
+        } else if(province != "Select Province" && district != "Select District" && location == "Select Chiefdom"){
+            alert("Please Select a Chiefdom");
+        } else {
+            if(location != null && location != '' && location != "Select Chiefdom"){
+                locationFilter = true;
+            }
+            if(budget != null && budget != ''){
+                budgetFilter = true;
+            }
+                if(crop != null && crop != '' && crop != "Select Crop"){
+                cropFilter = true;
+            }
+            if (filterByStatus != null) {
+                status = filterByStatus;
+            }
 
-        if(location != null && location != ''){
-            locationFilter = true;
+            responseList = [];
+
+            var formData = {
+                "startDate": startDate,
+                "endDate": endDate,
+                "shouldFilter": shouldFilter,
+                "dateFilter": dateFilter,
+                "locationFilter": locationFilter,
+                "budgetFilter": budgetFilter,
+                "cropFilter": cropFilter,
+                "location": location,
+                "budget": budget,
+                "crop": crop,
+                "status": status,
+                "startIndex": startIndex,
+                "batchSize": batchSize
+            };
+
+            console.log(formData);
+
+            try{
+                var response = await makePostRequest(formData, baseUrl + "LOGetByLocationFiltered");
+                if (response != null) {
+                    var results = response.results;
+
+                    // Clear the table before inserting new rows
+                    dataTable.clear();
+
+                    // Insert the fetched data into the DataTable
+                    results.slice().reverse().forEach(result => {
+                    console.log(result);
+                    responseList.push(result);
+                        var row = [
+                                `<label class="small"><b>${new Date(result.entryDate).toLocaleDateString('en-GB')}</b></label> <br />`,
+                                        `<label class="small"><b>${result.budgetReq}</b></label>`,
+                                        `<label class="small"><b>${result.docNo}</b></label>`,
+                                        `<label class="small"><b>${result.itemDesc}</b></label>`,
+                                        `<label class="small"><b>${result.qtyLoaded}</b></label>`,
+                                        `<label class="small"><b>${result.varianceQtyLoaded}</b></label>`,
+                                        `<label class="small"><b>${result.bagsLoaded}</b></label>`,
+                                        `<label class="small"><b>${result.varianceBagsLoaded}</b></label>`,
+                                        `<label class="small"><b>${result.bulkingPoint}</b></label>`,
+                                        `<label class="small"><b>${result.warehouseName}</b></label>`,
+                                        `<label class="small"><b>${result.cashier}</b></label>`,
+                                        `<label class="small"><b>${highlightStatus(result.complete)}</b></label>`,
+                                        highlightIDTStatus(result.status, i),
+                            createActionsDropdown(result)
+                        ];
+
+                        // Add the row to the table
+                        dataTable.row.add(row);
+                    });
+                    console.log(responseList);
+                    // Draw the table with the new data
+                    dataTable.draw();
+                    startIndex += batchSize;
+                }
+            } catch (error) {
+               alert("Error:", error);
+            }
         }
-        if(budget != null && budget != ''){
-            budgetFilter = true;
-        }
-        if(crop != null && crop != ''){
-            cropFilter = true;
-        }
-        if (filterByStatus != null) {
-            status = filterByStatus;
-        }
-
-        responseList = [];
-
-        var formData = {
-            "startDate": startDate,
-            "endDate": endDate,
-            "shouldFilter": shouldFilter,
-            "dateFilter": dateFilter,
-            "locationFilter": locationFilter,
-            "budgetFilter": budgetFilter,
-            "cropFilter": cropFilter,
-            "location": location,
-            "budget": budget,
-            "crop": crop,
-            "status": status,
-            "startIndex": startIndex,
-            "batchSize": batchSize
-        };
-
-        console.log(formData);
-
-        try{
-
-        }catch (error) {
-           alert("Error:", error);
-        }
+        
     }
 
+    function createActionsDropdown(result) {
+        // Check if GRNCreated is 'N'
+        let createGRNItem = '';
+        if (result.grnCreated === 'N') {
+            createGRNItem = `
+                <li>
+                    <a class="dropdown-item text-warning" href="javascript:void(0);" onclick="createGRN('${result.docId}')">
+                        Create GRN
+                    </a>
+                </li>`;
+        }
+
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="editModel('${result.docNo}', '${result.status}')">
+                            View
+                        </a>
+                    </li>
+                    ${createGRNItem}
+                </ul>
+            </div>`;
+    }
+
+
     async function getProvinceData() {
+                // Clear the select in case it's being reloaded
+                $('#provinceId').empty();
+
+                // Add the default option
+                $('#provinceId').append($('<option>', {
+                    value: null,
+                    text: 'Select Province',
+                    disabled: false,
+                    selected: true
+                }));
+
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {
             if (response != null) {
                 for (i in response.results) {
@@ -639,8 +757,15 @@
 
     async function provinceChangeListener() {
         $('#districtId').empty();
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
         $("#districtSpinner").removeClass('d-none');
+
+                // Add the default option
+                $('#districtId').append($('<option>', {
+                    value: null,
+                    text: 'Select District',
+                    disabled: false,
+                    selected: true
+                }));
 
         var provinceValue = document.getElementById("provinceId").value;
         await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
@@ -660,8 +785,15 @@
 
     async function districtChangeListener() {
         $('#sateliteId').empty();
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
         $("#sateliteSpinner").removeClass('d-none');
+
+                // Add the default option
+                $('#sateliteId').append($('<option>', {
+                    value: null,
+                    text: 'Select Chiefdom',
+                    disabled: false,
+                    selected: true
+                }));
 
         var districtValue = document.getElementById("districtId").value;
         await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
@@ -681,63 +813,26 @@
 
     async function sateliteChangeListener() {
         $("#deviceSpinner").removeClass('d-none');
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
 
         var sateliteValue = document.getElementById("sateliteId").value;
         await makeGetRequest(baseUrl + `LOGetByLocation?location=${sateliteValue}`).then(response => {
             if (response != null) {
                 // Delete Console
                 console.log(response);
-                for (i in response.results) {
-                    var dataList = response.results[i];
-                    var status = (dataList.lOonHold == 'Y' ? 'On Hold' : (dataList.complete == 'N' ? 'Active' : 'Completed'));
-
-                    // Check if GRNCreated is 'N'
-                    var createGRNButton = '';
-                    if (dataList.grnCreated === 'N') {
-                        createGRNButton = `<a title="Create GRN" class="btn btn-warning btn-sm" href="#">
-                                        <i class="fas fa-plus"></i>
-                                    </a>`;
-                    }
-
-                    $('#dataTable').DataTable({
-                        "order": [[1, "desc"]],
-                        "bDestroy": true
-                    }).row.add([
-                        `<label class="small"><b>${new Date(dataList.entryDate).toLocaleDateString('en-GB')}</b></label> <br />`,
-                        `<label class="small"><b>${dataList.budgetReq}</b></label>`,
-                        `<label class="small"><b>${dataList.docNo}</b></label>`,
-                        `<label class="small"><b>${dataList.itemDesc}</b></label>`,
-                        `<label class="small"><b>${dataList.qtyLoaded}</b></label>`,
-                        `<label class="small"><b>${dataList.varianceQtyLoaded}</b></label>`,
-                        `<label class="small"><b>${dataList.bagsLoaded}</b></label>`,
-                        `<label class="small"><b>${dataList.varianceBagsLoaded}</b></label>`,
-                        `<label class="small"><b>${dataList.bulkingPoint}</b></label>`,
-                        `<label class="small"><b>${dataList.warehouseName}</b></label>`,
-                        `<label class="small"><b>${dataList.cashier}</b></label>`,
-                        `<label class="small"><b>${highlightStatus(dataList.complete)}</b></label>`,
-                        highlightIDTStatus(dataList.status, i),
-                        `<div class="d-flex">
-                            <a title="View Document" class="btn btn-primary btn-sm" href="#" onclick="editModel('${dataList.docNo}', '${dataList.status}')">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                            ${createGRNButton} <!-- Add the Create GRN button here -->
-                        </div>`
-                    ]).draw();
-                }
+                
             }
         });
 
-        await makeGetRequest(baseUrl + `getLoadingStatsByChiefdom?chiefdomCode=${sateliteValue}`).then(response => {
-            if (response != null) {
-                console.log(response.results);
-                var dataList = response.results;
-                $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
-                $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
-                $('#loadedValue').html(dataList.loadedValue == "null" ? 0 : dataList.loadedValue);
-                $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
-            }
-        });
+        // await makeGetRequest(baseUrl + `getLoadingStatsByChiefdom?chiefdomCode=${sateliteValue}`).then(response => {
+        //     if (response != null) {
+        //         console.log(response.results);
+        //         var dataList = response.results;
+        //         $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
+        //         $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
+        //         $('#loadedValue').html(dataList.loadedValue == "null" ? 0 : dataList.loadedValue);
+        //         $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
+        //     }
+        // });
 
         $("#deviceSpinner").addClass('d-none');
     }
@@ -746,6 +841,16 @@
     function dismissModal() {
 
         $('#modal').modal('hide');
+    }
+
+    function createGRN(docNo) {
+        window.location.href = `/Views/GoodsReceivedNotes/Create/${docNo}`;
+    }
+
+    function createGRNModal() {
+        var docNo = document.getElementById('docNo').value;
+        console.log("Creating GRN for Doc No:", docNo);
+        window.location.href = `/Views/GoodsReceivedNotes/Create/${docNo}`;
     }
 
     async function editModel(docNo, status) {

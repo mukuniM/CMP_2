@@ -117,11 +117,11 @@
 
 <script>
     var deviceIdValue = ["", "", ""];
-
+    var userDistrict = null;
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
         var userName = getCookie("userName");
-
+        userDistrict = getCookie("district");
         if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
@@ -144,11 +144,11 @@
             }
         });
 
-        await makeGetRequest(baseUrl + `getAllStaff`).then(async response => {
+        await makeGetRequest(baseUrl + `getAllStaffByLocation?location=` + userDistrict).then(async response => {
             if (response != null) {
                 for (i in response.results) {
                     var dataList = response.results[i];
-                    $('#DeviceBearerId').append($('<option>', {
+                    $('#deviceBearerId').append($('<option>', {
                         value: dataList.staffId,
                         text: `${dataList.staffData.firstName} ${dataList.staffData.lastName}`,
                     }));

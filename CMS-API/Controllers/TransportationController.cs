@@ -264,6 +264,36 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("LOGetById")]
+        public async Task<ActionResult<LOModel>> LOGetById(int id)
+        {
+            try
+            {
+                var output = await _db.LOGetById(id);
+                return _response.getResponse(output, "Loading Order not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("LOGetByLocationFiltered")]
+        public async Task<ActionResult<LOModel>> LOGetByLocationFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.LOGetByLocationFiltered(model);
+                return _response.getResponse(output, "Loading Order not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getLoadingOrderByDocNo")]
         public async Task<ActionResult<LOModel>> LoadingOrderGetByDocNo(string docNo)
         {
@@ -471,7 +501,7 @@ namespace CMS_API.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("GRNGetByLocationFiltered")]
         public async Task<ActionResult<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model)
         {
@@ -480,7 +510,7 @@ namespace CMS_API.Controllers
                 try
                 {
                     var output = await _db.GRNGetByLocationFiltered(model);
-                    return _response.getResponse("GRN Retrieved", "GRN Retrieved");
+                    return _response.getResponse(output, "GRN Retrieved");
                 }
                 catch (Exception e)
                 {

@@ -42,7 +42,7 @@
                     </select>
                 </div>
                 <div class="col-lg-2">
-                    <label class="font-weight-bold">Budget Code <i class="icofont-dotted-down"></i>Budget Request Code</label>
+                    <label class="font-weight-bold">Budget Request Code<i class="icofont-dotted-down"></i></label>
                     <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
                 </div>
             </div>
@@ -56,27 +56,27 @@
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
-            <!--<h5 class="card-header">Loading Orders</h5>-->
             <div class="table" style="width: 100%; overflow-x: auto;">
-                <table class="table" id="table">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="white-space: nowrap;">RefNo</th>
-                            <th style="text-align: center; white-space: nowrap;">BudgetCode</th>
-                            <th style="text-align: center; white-space: nowrap;">Crop</th>
-                            <th style="text-align: center; white-space: nowrap;">Chiefdom</th>
-                            <th style="text-align: center; white-space: nowrap;">InitialPrice</th>
-                            <th style="text-align: center; white-space: nowrap;">NewPrice</th>
-                            <th style="text-align: center; white-space: nowrap;">CreatedBy</th>
-                            <th style="text-align: center; white-space: nowrap;">CreatedOn</th>
-                            <th style="width: 120px; position: sticky; right: 0;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dataTable" class="table-border-bottom-0"></tbody>
-                </table>
-                <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+                <div class="table-section">
+                    <table class="table table-bordered" id="table" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th style="white-space: nowrap;">RefNo</th>
+                                <th style="text-align: center; white-space: nowrap;">BudgetCode</th>
+                                <th style="text-align: center; white-space: nowrap;">Crop</th>
+                                <th style="text-align: center; white-space: nowrap;">Chiefdom</th>
+                                <th style="text-align: center; white-space: nowrap;">InitialPrice</th>
+                                <th style="text-align: center; white-space: nowrap;">NewPrice</th>
+                                <th style="text-align: center; white-space: nowrap;">CreatedBy</th>
+                                <th style="text-align: center; white-space: nowrap;">CreatedOn</th>
+                                <th style="width: 120px; position: sticky; right: 0;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable" class="table-border-bottom-0"></tbody>
+                    </table>
+                    <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+                </div>
             </div>
-
         </div>
     </div>
 
@@ -200,8 +200,10 @@
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
         var userLocation = getCookie("userLocation");
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1); // Add 1 day
         $('#startDate').val(getDateValue(today));
-        $('#endDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
         if (!["Admin", "Accountant"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
@@ -216,70 +218,71 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getAllBudgetRequestAdjustments();
+          
         }
     });
 
     function initializeDatatable() {
         dataTable = $('#table').DataTable({
-            dom: 'Bfrtip',
-            paging: true,
-            pagingType: "full_numbers",
-            pageLength: 10,
-            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
-            buttons: [
-                'copy', {
-                    text: 'CSV', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                            const headers = [
-                            'requestCode',
-                            'requestDescription',
-                            'fscName',
-                            'createdDate',
-                            'cropName',
-                            'cropCost'
-                        ];
-
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, {
-                    text: 'EXCEL', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                                              const headers = [
-                            'Request Code',
-                            'Description',
-                            'Support Center',
-                            'Created Date',
-                            'Crop Name',
-                            'Crop Cost'
-                        ];
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, 'pdf', 'print'
-            ],
-            "pageLength": 10,
-            "columnDefs": [{ "width": "15%", "targets": 5 }],
-            "order": [[7, "desc"]],
-            "bDestroy": true,
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Budgets',
+                filename: 'Budgets',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 5 }],
+            order: [[7, "desc"]],
+            bDestroy: true
         });
+
     }
     
     async function setFilterAndFetch(status) {
@@ -377,7 +380,7 @@
                 responseList.push(result);
                     var row = [
                         `<label class="small"><b>${result.referenceNumber}</b></label>`,
-                        `<label class="small"><b>${result.requestCode}</b></label>`,
+                        `<label class="small"><b>${result.budgetRequestCode}</b></label>`,
                         `<label class="small"><b>${result.cropCode}</b></label>`,
                         `<label class="small"><b>${result.chiefdomName}</b></label>`,
                         `<label class="small"><b>${converToMoneyFormat(result.currentUnitPrice)}</b></label>`,

@@ -1,4 +1,4 @@
-﻿@page
+﻿@page "{id:int?}"
 @model Crop_Management_System.Pages.Views.GoodsReceivedNotes.CreateModel
 @{ ViewData["Title"] = "New Goods Received Note"; }
 
@@ -45,16 +45,6 @@
                                 <label for="budgetReq">Budget Request Number</label>
                             </div>
 
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input type="text" class="form-control warehouseCode" name="warehouseCode" id="warehouseCode" placeholder="Warehouse Code" />
-                                <label for="warehouseCode">Warehouse Code</label>
-                            </div>
-
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input type="text" class="form-control warehouseName" name="warehouseName" id="warehouseName" placeholder="Warehouse Name" />
-                                <label for="warehouseName">Warehouse Name</label>
-                            </div>
-
                         </div>
                     </div>
                 </div>
@@ -75,6 +65,10 @@
                             <div class="form-floating form-floating-outline mb-4">
                                 <input readonly type="text" class="form-control" name="fromLocName" id="fromLocName" placeholder="From Location Name" />
                                 <label for="fromLocName">Name</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="bulkingPoint" id="bulkingPoint" placeholder="Bulking Point" />
+                                <label for="bulkingPoint">Bulking Point</label>
                             </div>
                         </div>
                     </div>
@@ -97,7 +91,14 @@
                                 <input readonly type="text" class="form-control" name="toLocName" id="toLocName" placeholder="To Location Name" />
                                 <label for="toLocName">Name</label>
                             </div>
-
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="warehouseCode" id="warehouseCode" placeholder="Warehouse Code" />
+                                <label for="warehouseCode">Warehouse Code</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <input readonly type="text" class="form-control" name="warehouseName" id="warehouseName" placeholder="Warehouse Name" />
+                                <label for="warehouseName">Warehouse Name</label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -136,6 +137,7 @@
                             </div>
                             <div class="form-floating form-floating-outline mb-4">
                                 <select class="form-control " name="cropQualityStatus" id="cropQualityStatus">
+                                    <option value=null selected>Select Crop Quality Status</option>
                                     <option value="Yes">Yes</option>
                                     <option value="Partial">Partial</option>
                                     <option value="No">No</option>
@@ -272,9 +274,23 @@
         if (userRole !== "Admin" && userRole !== "Warehouse Supervisor") {
             window.location.href = "/Unauthorized";
         }
-        //await getData();
-        //displayMainBody();
+        var id = "@Model.id";
+        if(id != null || id != ""){
+            console.log(id);
+            getLoadingOrderData(id);
+        }
     });
+
+    async function getLoadingOrderData(id) {
+        await makeGetRequest(baseUrl + `LOGetById?id=${id}`).then(async response => {
+            console.log(response);
+            if (response != null) {
+                var dataList = response.results;
+                document.getElementById('loNo').value = dataList.docNo;
+                await getData();
+            }
+        });
+    }
 
     async function getData() {
         var docNo = document.getElementById('loNo').value;
@@ -291,6 +307,9 @@
                     document.getElementById('itemNo').value = dataList.itemNo;
                     document.getElementById('bagsLoaded').value = dataList.bagsLoaded;
                     document.getElementById('qtyLoaded').value = dataList.qtyLoaded;
+                    document.getElementById('bulkingPoint').value = dataList.bulkingPoint;
+                    document.getElementById('warehouseCode').value = dataList.warehouseCode;
+                    document.getElementById('warehouseName').value = dataList.warehouseName;
                     document.getElementById('transporterName').value = dataList.transporterName;
                     document.getElementById('transporterCode').value = dataList.transporterCode;
                     document.getElementById('driver').value = dataList.driver;
@@ -310,6 +329,9 @@
                     document.getElementById('itemNo').value = '';
                     document.getElementById('bagsLoaded').value = '';
                     document.getElementById('qtyLoaded').value = '';
+                    document.getElementById('bulkingPoint').value = '';
+                    document.getElementById('warehouseCode').value = '';
+                    document.getElementById('warehouseName').value = '';
                     document.getElementById('transporterName').value = '';
                     document.getElementById('transporterCode').value = '';
                     document.getElementById('driver').value = '';
@@ -326,33 +348,7 @@
         });
     }
 
-    async function getUserDataForUpdate() {
-        var userID = "@Model.userId";
-        await makeGetRequest(baseUrl + `getAdmins?id=${userID}`).then(async response => {
-            if (response != null) {
-                if (!response.error) {
-                    var dataList = response.results;
-                    console.log(dataList);
-                    accountId = dataList.userData.id;
-                    $('input[name=password]').prop("disabled", "disabled");
-                    $('input[name=firstName]').val(dataList.userData.firstName);
-                    $('input[name=lastName]').val(dataList.userData.lastName);
-                    $('input[name=email]').val(dataList.userData.email);
-                    $('input[name=nrcNumber]').val(dataList.nrcNumber);
-                    $('input[name=phoneNumber]').val(dataList.userData.phoneNumber);
-                    $('input[name=dob]').val(getDateValue(dataList.userData.dob));
-                    $('input[name=province]').val(dataList.province);
-                    $('input[name=district]').val(dataList.district);
-                    getSelectValue("roleId", dataList.userData.rolesModel.title);
-                    getSelectValue("gender", dataList.userData.gender);
-                    getSelectValue("provinceId", dataList.provinceName);
-                    getSelectValue("districtId", dataList.districtName);
-                    await provinceChangeListener(dataList.district);
-                }
-            }
-        });
-    }
-
+    
     async function submitForm() {
         $("#btnSpinner").removeClass('d-none');
         document.getElementById('btnSubmit').disabled = true;
@@ -384,8 +380,8 @@
                 console.log(response.errorMessage);
                 $("#btnSpinner").addClass('d-none');
             } else {
-                var id = response.results;
-                alert("Good Received Note has been Created Successfully!");
+                var grn = response.results;
+                alert("Good Received Note Document has been Created Successfully!");
                 window.location.href = '/Views/GoodsReceivedNotes/Index';
             }
         });
@@ -406,33 +402,7 @@
         $("#btnSpinner").addClass('d-none');
     }
 
-    async function updateStaff(formData) {
-        var userID = "@Model.userId";
-
-        formData.id = accountId;
-        await makePostRequest(formData, baseUrl + "updateUsers").then(async response => {
-            console.log(response);
-            if (response.error) {
-                alertify.error('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-            } else {
-                alertify.success("Account Updated");
-            }
-        });
-
-        formData.id = userID;
-        await makePostRequest(formData, baseUrl + "updateAdmins").then(async response => {
-            console.log(response);
-            if (response.error) {
-                alertify.error('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-            } else {
-                alertify.success("Admin Details Updated");
-            }
-        });
-        $("#btnSpinner").addClass('d-none');
-    }
-
+    
     async function getCrops() {
         await makeGetRequest(baseUrl + "getAllCrops").then(response => {
             if (response != null) {
@@ -651,6 +621,7 @@
 
         // Get form elements
         const loNo = document.getElementById('loNo');
+        const cropQualityStatus = document.getElementById('cropQualityStatus');
         const warehouseCode = document.getElementById('warehouseCode');
         const warehouseName = document.getElementById('warehouseName');
         const fromLoc = document.getElementById('fromLoc');
@@ -678,6 +649,7 @@
         const requiredFields = [
             { field: loNo, name: 'Loading Order Number' },
             { field: warehouseCode, name: 'Warehouse Code' },
+            { field: cropQualityStatus, name: 'Crop Quality Status' },
             { field: warehouseName, name: 'Warehouse Name' },
             { field: fromLoc, name: 'From Location Code' },
             { field: fromLocName, name: 'From Location Name' },
@@ -724,6 +696,12 @@
                 formValid = false;
             }
         });
+
+
+            if (cropQualityStatus.value.trim() == "Select Crop Quality Status") {
+                showError("Crop Quality Status is required");
+                formValid = false;
+            }
 
         return formValid;
     }

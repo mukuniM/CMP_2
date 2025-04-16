@@ -62,6 +62,7 @@ namespace Infrustructure_Layer.Services
         public string DevicesGetBySateliteId = baseValue + "DevicesGetBySateliteId";
         public string DevicesUpdateLastsync = baseValue + "DevicesUpdateLastsync";
         public string DevicesGetAll = baseValue + "DevicesGetAll";
+        public string DevicesGetAllFiltered = baseValue + "DevicesGetAllFiltered";
         public string DevicesGetBySerialNumber = baseValue + "DevicesGetBySerialNumber";
 
         //DeviceStatus
@@ -296,6 +297,7 @@ namespace Infrustructure_Layer.Services
         public string LOUpdate = baseValue + "LOUpdate";
         public string LOUpdateStatus = baseValue + "LOUpdateStatus";
         public string LOGetByLocation = baseValue + "LOGetByLocation";
+        public string LOGetById = baseValue + "LOGetById";
         public string LOGetByLocationFiltered = baseValue + "LOGetByLocationFiltered";
         public string LOGetAllReport = baseValue + "LOGetAllReport";
         public string LOGetByDocNo = baseValue + "LOGetByDocNo";
@@ -305,6 +307,7 @@ namespace Infrustructure_Layer.Services
         public string GRNUpdate = baseValue + "GRNUpdate";
         public string GRNUpdateStatus = baseValue + "GRNUpdateStatus";
         public string GRNGetByLocation = baseValue + "GRNGetByLocation";
+        public string GRNGet = baseValue + "GRNGet";
         public string GRNGetByLocationFiltered = baseValue + "GRNGetByLocationFiltered";
         public string GRNGetAllReport = baseValue + "GRNGetAllReport";
         public string GRNGetByDocNo = baseValue + "GRNGetByDocNo";

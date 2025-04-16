@@ -16,39 +16,42 @@
 
     @* Location Filter *@
     <div class="filter-section mb-4">
-        <div class="card">
-            <div class="card-header">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h5 class="card-title m-0 me-2">Filter</h5>
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Farmer Service Center
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Chiefdom
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="sateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Serial Number
+                    </label>
+                    <input class="form-control" name="SerialNumber" id="serialNumber" onchange="" />
                 </div>
             </div>
-            <div class="card-body">
-                <div id="locationFilter" class="border border-info rounded p-3">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
-                            <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="font-weight-bold">
-                                <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                                Farmer Service Center
-                                <i class="icofont-dotted-down"></i>
-                            </label>
-                            <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="font-weight-bold">
-                                <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                                Chiefdom
-                                <i class="icofont-dotted-down"></i>
-                            </label>
-                            <select class="form-control" name="sateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
-                            </select>
-                        </div>
-                    </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getData()">Search</button>
                 </div>
             </div>
         </div>
@@ -132,18 +135,19 @@
             <!--<h5 class="card-header">Loading Orders</h5>-->
             <div class="table" style="width: 100%; overflow-x: auto;">
                 <div class="table-section">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <table class="table table-bordered" id="tableData" width="100%" cellspacing="0">
                         <thead class="table-section table-light">
                             <tr>
                                 <th>Name</th>
                                 <th>Serial</th>
+                                <th>Prefix</th>
                                 <th>Chiefdom</th>
-                                <th>Id</th>
+                                <th>Created</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                        <tbody id="dataTable" class="table-border-bottom-0"></tbody>
                     </table>
                 </div>
             </div>
@@ -252,6 +256,17 @@
 <script>
     var deviceIdValue = ["", "", "", ""];
     var url;
+    var firstTimeLoad = true;
+    var filterByStatus = null;
+    var filterByLocation = null;
+    var filterByDate = null;
+    var filterByBudget = null;
+    var filterByCrop = null;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
 
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
@@ -259,8 +274,93 @@
         if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
+        
+        $('.data-loader-spinner').removeClass('d-none');
+        initializeDatatable();
         await getProvinceData();
+
+        $('.data-loader-spinner').addClass('d-none');
     });
+
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            //getData();
+        }
+    });
+
+    async function setFilterAndFetch(status) {
+        $("#dataTableSpinner").removeClass('d-none');
+        filterByStatus = status;
+        filterByLocation = null;
+        await getData();
+        $("#dataTableSpinner").addClass('d-none');
+    }
+
+    function initializeDatatable() {
+        dataTable = $('#tableData').DataTable({
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Devices',
+                filename: 'Devices',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Devices',
+                filename: 'Devices',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Devices',
+                filename: 'Devices',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 4 }],
+            order: [[6, "desc"]],
+            bDestroy: true
+        });
+
+    }
 
     async function getStats() {
         await makeGetRequest(baseUrl + `getDeviceStats`).then(response => {
@@ -274,69 +374,136 @@
         });
     }
 
-    async function getData(sateliteValue) {
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
-        $("#tableSpinner").removeClass('d-none');
-        var url = "getAllDevices";
-        //url = "getDeviceByLocation?location=" + sateliteValue;
-        if (sateliteValue != null) {
-            url = "getDeviceByLocation?location=" + sateliteValue;
-        }
+    async function getData() {
+        var location = document.getElementById("sateliteId").value;
+        var province = document.getElementById("provinceId").value;
+        var district = document.getElementById("districtId").value;
+        var serial = document.getElementById("serialNumber").value;
+        var budget = null;
+        var crop = null;
+        var status = null;
+        var startDate = getDateValue(today);
+        var endDate = getDateValue(today);
+        var serialFilter = false;
+        var locationFilter = false;
+        var budgetFilter = false;
+        var cropFilter = false;
+        var dateFilter = false;
+        var shouldFilter = true;
 
-        console.log(url);
-
-        await makeGetRequest(baseUrl + url).then(response => {
-            if (response != null) {
-                for (i in response.results) {
-                    var dataList = response.results[i];
-                    var bearerEmail;
-                    var supervisorEmail;
-                    var deviceStatus;
-                    var location;
-
-                    if (dataList.deviceBearerData != null) {
-                        bearerEmail = dataList.deviceBearerData.email;
-                    } else {
-                        bearerEmail = `<p class="text-danger">UNSET</p>`;
-                    }
-                    if (dataList.deviceSuperevisorData != null) {
-                        supervisorEmail = dataList.deviceSuperevisorData.email;
-                    } else {
-                        supervisorEmail = `<p class="text-danger">UNSET</p>`;
-                    }
-
-                    if (dataList.deviceStatusData != null) {
-                        var statusColor = getStatusColor(dataList.deviceStatusData.title);
-                        deviceStatus = `<p class="${statusColor}">${dataList.deviceStatusData.title}</p>`
-                    } else {
-                        deviceStatus = `<p class="text-danger">UNSET</p>`
-                    }
-
-                    if (dataList.netPurLocationModel != null) {
-                        location = dataList.location
-                    } else {
-                        location = `<p class="text-danger">UNSET</p>`
-                    }
-
-                    $('#dataTable').DataTable({
-                        "order": [[0, "desc"]],
-                        "bDestroy": true,
-                    }).row.add([
-                        dataList.title,
-                        dataList.serialNumber,
-                        location,
-                        dataList.prefix,
-                        deviceStatus,
-                        `<div class="d-flex justify-content-around">
-                            <button class="btn bg-transparent text-info" onclick="edit('${dataList.id}')">Edit</button>
-                        </div>`,
-                    ]).draw();
-                    /*<button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>*/
-                }
+        if(province != 'Select Province' && district == "Select District"){
+            alert("Please Select a District!!");
+        } else if(province != "Select Province" && district != "Select District" && location == "Select Chiefdom"){
+            alert("Please Select a Chiefdom");
+        } else {
+            $("#tableSpinner").removeClass('d-none');
+            locationFilter = true;
+            if (location == "Select Chiefdom" || location == "") {
+                location = null;
+                locationFilter = false;
             }
-        });
-        $("#tableSpinner").addClass('d-none');
+            if(serial != "" && serial != null){
+                serialFilter = true;
+            }
+            url = "getAllDevicesFiltered";
+            responseList = [];
+
+            var formData = {
+                "shouldFilter": shouldFilter,
+                "serialFilter": serialFilter,
+                "locationFilter": locationFilter,
+                "location": location,
+                "serial": serial,
+                "status": status,
+                "startIndex": startIndex,
+                "batchSize": batchSize
+            };
+            console.log(url);
+
+            await makePostRequest(formData, baseUrl + url).then(response => {
+                if (response != null) {
+                    var results = response.results;
+                        var bearerEmail;
+                        var supervisorEmail;
+                        var deviceStatus;
+                        var location;
+                        if (filterByStatus != null) {
+                            results = results.filter(r => r.workFlowStatus === filterByStatus);
+                        }
+                        if (filterByLocation != null) {
+                            results = results.filter(r => r.sateliteCode === filterByLocation);
+                        }
+
+                        // Clear the table before inserting new rows
+                        dataTable.clear();
+
+                        // Insert the fetched data into the DataTable
+                        results.slice().reverse().forEach(result => {
+                        var dataList = result;
+                        if (dataList.deviceBearerData != null) {
+                            bearerEmail = dataList.deviceBearerData.email;
+                        } else {
+                            bearerEmail = `<p class="text-danger">UNSET</p>`;
+                        }
+                        if (dataList.deviceSuperevisorData != null) {
+                            supervisorEmail = dataList.deviceSuperevisorData.email;
+                        } else {
+                            supervisorEmail = `<p class="text-danger">UNSET</p>`;
+                        }
+
+                        if (dataList.deviceStatusData != null) {
+                            var statusColor = getStatusColor(dataList.deviceStatusData.title);
+                            deviceStatus = `<p class="${statusColor}">${dataList.deviceStatusData.title}</p>`
+                        } else {
+                            deviceStatus = `<p class="text-danger">UNSET</p>`
+                        }
+
+                        if (dataList.netPurLocationModel != null) {
+                            location = dataList.location
+                        } else {
+                            location = `<p class="text-danger">UNSET</p>`
+                        }
+                        responseList.push(result);
+                            var row = [
+                                `<label class="small"><b>${result.title}</b></label>`,
+                                `<label class="small"><b>${result.serialNumber}</b></label>`,
+                                `<label class="small"><b>${result.prefix}</b></label>`,
+                                `<label class="small"><b>${result.location}</b></label>`,
+                                `<label class="small"><b>${getDateTimeValue(result.dateCreated)}</b></label>`,
+                                `<label class="small"><b>${deviceStatus}</b></label>`,
+                                createActionsDropdown(result)
+                            ];
+
+                            // Add the row to the table
+                            dataTable.row.add(row);
+                        });
+                        console.log(responseList);
+                        // Draw the table with the new data
+                        dataTable.draw();
+                        startIndex += batchSize;
+                }
+            });
+            $("#tableSpinner").addClass('d-none');
+        }
     }
+
+    // Function to create the actions dropdown menu
+    function createActionsDropdown(result) {
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="edit('${result.id}')">
+                            Edit
+                        </a>
+                    </li>
+                </ul>
+            </div>`;
+    }
+
 
     function edit(refNo) {
         window.location.href = `/Views/Devices/DeviceUpdate?Id=${refNo}`;
@@ -405,7 +572,7 @@
 
         await getStaffData(locationData);
 
-        await getProvinceData(locationData);
+        await getProvinceData();
     }
 
     async function getStaffData(locationData) {
@@ -429,8 +596,15 @@
         });
     }
 
-    async function getProvinceData(locationData) {
+    async function getProvinceData() {
         $('#provinceId').empty();
+        // Add the default option
+        $('#provinceId').append($('<option>', {
+            value: null,
+            text: 'Select Province',
+            disabled: false,
+            selected: true
+        }));
 
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {
             if (response != null) {
@@ -445,24 +619,31 @@
         });
 
         //fetch current location details
-        var locationName = [];
-        await makeGetRequest(baseUrl + "getByLocation?location=" + locationData).then(async response => {
-            if (response != null) {
-                var data = response.results;
-                if (data != null) {
-                    locationName = data.name.split("-");
-                }
-                getSelectValue("provinceId", locationName[2]);
-                console.log(locationData);
-                console.log(locationName[2]);
-            }
-        });
-        await provinceChangeListener(locationName[1], locationName[0]);
+        // var locationName = [];
+        // await makeGetRequest(baseUrl + "getByLocation?location=" + locationData).then(async response => {
+        //     if (response != null) {
+        //         var data = response.results;
+        //         if (data != null) {
+        //             locationName = data.name.split("-");
+        //         }
+        //         getSelectValue("provinceId", locationName[2]);
+        //         console.log(locationData);
+        //         console.log(locationName[2]);
+        //     }
+        // });
+        await provinceChangeListener();
     }
 
-    async function provinceChangeListener(District, Satellite) {
+    async function provinceChangeListener() {
         $('#districtId').empty();
         $("#districtSpinner").removeClass('d-none');
+        // Add the default option
+        $('#districtId').append($('<option>', {
+            value: null,
+            text: 'Select District',
+            disabled: false,
+            selected: true
+        }));
 
         var provinceValue = document.getElementById("provinceId").value;
         deviceIdValue.splice(0, 1, provinceValue);
@@ -477,17 +658,24 @@
                     }));
                 }
 
-                getSelectValue("districtId", District);
-                await districtChangeListener(Satellite);
+                //getSelectValue("districtId", District);
+                await districtChangeListener();
             }
         });
         $("#districtSpinner").addClass('d-none');
     }
 
-    async function districtChangeListener(Satellite) {
+    async function districtChangeListener() {
 
         $('#sateliteId').empty();
         $("#sateliteSpinner").removeClass('d-none');
+        // Add the default option
+        $('#sateliteId').append($('<option>', {
+            value: null,
+            text: 'Select Chiefdom',
+            disabled: false,
+            selected: true
+        }));
 
         var districtValue = document.getElementById("districtId").value;
         var districtData = districtValue.split(",");
@@ -505,7 +693,7 @@
                         text: dataList.name.trim(),
                     }));
                 }
-                getSelectValue("sateliteId", Satellite);
+                //getSelectValue("sateliteId", Satellite);
                 await sateliteChangeListener();
             }
         });
@@ -523,8 +711,8 @@
         //deviceIdValue.splice(3, 1, num);
         $('#Location').val(sateliteValue);
         console.log(sateliteValue);
-        await getData(sateliteValue);
-        await getStaffData(sateliteValue);
+        //await getData(sateliteValue);
+        //await getStaffData(sateliteValue);
     }
 
     async function editForm() {

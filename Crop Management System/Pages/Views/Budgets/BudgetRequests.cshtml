@@ -172,7 +172,6 @@
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
-            <!--<h5 class="card-header">Loading Orders</h5>-->
             <div class="table" style="width: 100%; overflow-x: auto;">
                 <div class="table-section">
                     <table class="table table-bordered" id="table" width="100%" cellspacing="0">
@@ -428,8 +427,10 @@
     var responseList = [];
 
     $(document).ready(async function () {
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1);
         $('#startDate').val(getDateValue(today));
-        $('#endDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
         var userRole = getCookie("userRole");
         if (!["Admin", "Accountant"].includes(userRole)) {
             window.location.href = "/Unauthorized";
@@ -443,7 +444,7 @@
         await getCropData();
         await getProvinceData();
         filterByChangeListener();
-        
+        await getAllBudgetRequests();
         $('.data-loader-spinner').addClass('d-none');
     });
 
@@ -452,7 +453,7 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getAllBudgetRequests();
+            
         }
     });
 
@@ -464,7 +465,12 @@
         pageLength: 10,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         buttons: [
-            'copy',
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
             {
                 extend: 'csv',
                 text: 'Export CSV',
@@ -492,9 +498,20 @@
                 pageSize: 'A4',
                 exportOptions: {
                     columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
                 }
             },
-            'print'
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
         ],
             columnDefs: [{ width: "15%", targets: 5 }],
             order: [[7, "desc"]],
@@ -598,7 +615,7 @@
                             `<label class="small"><b>${result.requestCode}</b></label>`,
                             `<label class="small"><b>${result.requestDescription}</b></label>`,
                             `<label class="small"><b>${result.districtName}</b></label>`,
-                            `<label class="small"><b>${getDateTimeValue(result.createdOn)}</b></label>`,
+                            `<label class="small"><b>${new Date(result.createdOn).toLocaleDateString('en-GB')}</b></label>`,
                             `<label class="small"><b>${result.cropName}</b></label>`,
                             `<label class="small"><b>${converToMoneyFormat(result.cropCost)}</b></label>`,
                             `<label class="small"><b>${result.workFlowStatus}</b></label>`,

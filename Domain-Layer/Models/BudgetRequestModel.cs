@@ -211,7 +211,7 @@ namespace Domain_Layer.Models
     {
         public string RequestCode { get; set; }
         public float DSACost { get; set; }
-        public float DSADescription { get; set; }
+        public string DSADescription { get; set; }
     }
 
     public class BudgetRequestReconcileModel

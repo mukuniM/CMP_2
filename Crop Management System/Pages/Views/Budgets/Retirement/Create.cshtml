@@ -89,7 +89,9 @@
                                     <tr>
                                         <th style="white-space: nowrap;">DocNo</th>
                                         <th style="white-space: nowrap;">Quantity</th>
+                                        <th style="white-space: nowrap;">VarianceQuantity</th>
                                         <th style="white-space: nowrap;">Bags</th>
+                                        <th style="white-space: nowrap;">VarianceBags</th>
                                         <th style="white-space: nowrap;">UnitPrice</th>
                                         <th style="white-space: nowrap;">Value</th>
                                         <th style="white-space: nowrap;">Driver</th>
@@ -347,7 +349,7 @@
         if (!["Admin", "Accountant"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
-
+        console.log(budgetRequestIdValue);
         if(budgetRequestIdValue){
             document.getElementById('id').value = budgetRequestIdValue;
             await getBudgetRequestById(budgetRequestIdValue);
@@ -626,7 +628,9 @@
                             row.innerHTML = `
                                 <td>${nestedGrn.docNo}</td>
                                 <td>${nestedGrn.qtyReceived}</td>
+                                <td>${nestedGrn.qtyVariance}</td>
                                 <td>${nestedGrn.bagsReceived}</td>
+                                <td>${nestedGrn.bagsVariance}</td>
                                 <td>${nestedGrn.unitPrice}</td>
                                 <td>${nestedGrn.qtyReceived * nestedGrn.unitPrice}</td>
                                 <td>${nestedGrn.driver}</td>
@@ -717,7 +721,7 @@
                 // Accumulate total quantity procured
                 totalQuantityProcured += item.quantityProcured;
                 row.innerHTML = `
-                    <td>${response.results.requestCode}</td>
+                    <td>${item.requestCode}</td>
                     <td>${item.dsaDescription}</td>
                     <td>${item.dsaCost}</td>
                 `;

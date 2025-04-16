@@ -8,7 +8,7 @@
             <li class="breadcrumb-item active"><a href="@Url.Page("/Index")" class="ml-1 mr-1">Dashboard</a> / Goods Received Notes</li>
         </ol>
         <div class="d-flex">
-            <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
+            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToCreatePage()">
                 <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE GOODS RECEIVED NOTE
             </button>
             <button type="button" class="btn btn-primary waves-effect waves-light" onclick="showReportModal()">
@@ -487,16 +487,22 @@
     var batchSize = 100;
     var dataTable;
     var responseList = [];
+    var filterByCrop = null;
 
     $(document).ready(async function () {
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1); // Add 1 day
         $('#startDate').val(getDateValue(today));
-        $('#endDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
         $('.data-loader-spinner').removeClass('d-none');
+        initializeDatatable();
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
+        await getCropData();
         await getProvinceData();
         filterByChangeListener();
+        await getData();
         $('.data-loader-spinner').addClass('d-none');
         //displayMainBody();
     });
@@ -506,70 +512,95 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getData();
+            
         }
     });
 
-    function initializeDatatable() {
-        dataTable = $('#dataTable').DataTable({
-            dom: 'Bfrtip',
-            paging: true,
-            pagingType: "full_numbers",
-            pageLength: 10,
-            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
-            buttons: [
-                'copy', {
-                    text: 'CSV', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                            const headers = [
-                            'requestCode',
-                            'requestDescription',
-                            'fscName',
-                            'createdDate',
-                            'cropName',
-                            'cropCost'
-                        ];
+    async function getCropData() {
+        $('#cropCode').empty();
 
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, {
-                    text: 'EXCEL', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                                              const headers = [
-                            'Request Code',
-                            'Description',
-                            'Support Center',
-                            'Created Date',
-                            'Crop Name',
-                            'Crop Cost'
-                        ];
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, 'pdf', 'print'
-            ],
-            "pageLength": 10,
-            "columnDefs": [{ "width": "15%", "targets": 5 }],
-            "order": [[7, "desc"]],
-            "bDestroy": true,
+        // Add the default option
+        $('#cropCode').append($('<option>', {
+            value: null,
+            text: 'Select Crop',
+            disabled: false,
+            selected: true
+        }));
+        await makeGetRequest(baseUrl + "getCropsAll").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cropCode').append($('<option>', {
+                        value: dataList.itemNo.trim(),
+                        text: dataList.title.trim()
+                    }));
+                }
+            }
         });
+    }
+
+
+        function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'GRN',
+                filename: 'GRN',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                        title: 'GRN',
+                        filename: 'GRN',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                        title: 'GRN',
+                        filename: 'GRN',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 10 }],
+            order: [[10, "desc"]],
+            bDestroy: true
+        });
+
     }
 
     async function getData(){
@@ -577,7 +608,8 @@
         var status = null;
         var startDate = $('#startDate').val();
         var endDate = $('#endDate').val();
-        var location = document.getElementById("sateliteId").value;
+        var province = document.getElementById("provinceId").value;
+        var district = document.getElementById("districtId").value;
         var budget = document.getElementById("requestCode").value;
         var crop = document.getElementById("cropCode").value;
         var locationFilter = false;
@@ -585,14 +617,16 @@
         var cropFilter = false;
         var dateFilter = true;
         var shouldFilter = true;
-
-        if(location != null && location != ''){
+        if(province != 'Select Province' && district == "Select District"){
+            alert("Please Select a District!!");
+        } else {
+            if(district != null && district != '' && district != "Select District"){
             locationFilter = true;
         }
         if(budget != null && budget != ''){
             budgetFilter = true;
         }
-        if(crop != null && crop != ''){
+        if(crop != null && crop != '' && crop != "Select Crop"){
             cropFilter = true;
         }
         if (filterByStatus != null) {
@@ -609,7 +643,7 @@
             "locationFilter": locationFilter,
             "budgetFilter": budgetFilter,
             "cropFilter": cropFilter,
-            "location": location,
+            "location": district,
             "budget": budget,
             "crop": crop,
             "status": status,
@@ -623,6 +657,7 @@
             var response = await makePostRequest(formData, baseUrl + `GRNGetByLocationFiltered`);
             if (response != null) {
                 var results = response.results;
+                console.log(results);
 
                 // Clear the table before inserting new rows
                 dataTable.clear();
@@ -665,23 +700,25 @@
                 dataTable.draw();
                 startIndex += batchSize;
 
-                await makeGetRequest(baseUrl + `getGoodsReceivedStatsByChiefdom?chiefdomCode=${location}`).then(response => {
-                    if (response != null) {
-                        var dataList = response.results;
-                        $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
-                        $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
-                        $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
-                        $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
-                    }
-                });
             }
-           
+
         } catch (error) {
            alert("Error:", error);
+        }
         }
     }
 
     async function getProvinceData() {
+        $('#provinceId').empty();
+
+                // Add the default option
+                $('#provinceId').append($('<option>', {
+                    value: null,
+                    text: 'Select Province',
+                    disabled: false,
+                    selected: true
+                }));
+
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {
             if (response != null) {
                 for (i in response.results) {
@@ -699,6 +736,14 @@
     async function provinceChangeListener() {
         $('#districtId').empty();
         $("#districtSpinner").removeClass('d-none');
+        
+                // Add the default option
+                $('#districtId').append($('<option>', {
+                    value: null,
+                    text: 'Select District',
+                    disabled: false,
+                    selected: true
+                }));
 
         var provinceValue = document.getElementById("provinceId").value;
         await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
@@ -718,19 +763,28 @@
 
     async function districtChangeListener() {
         $("#deviceSpinner").removeClass('d-none');
+        $('#sateliteId').empty();
+
+                // Add the default option
+                $('#sateliteId').append($('<option>', {
+                    value: null,
+                    text: 'Select Chiefdom',
+                    disabled: false,
+                    selected: true
+                }));
 
         var districtValue = document.getElementById("districtId").value;
 
-        await makeGetRequest(baseUrl + `getGoodsReceivedStatsByChiefdom?chiefdomCode=${districtValue}`).then(response => {
-            if (response != null) {
-                console.log(response.results);
-                var dataList = response.results;
-                $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
-                $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
-                $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
-                $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
-            }
-        });
+        // await makeGetRequest(baseUrl + `getGoodsReceivedStatsByChiefdom?chiefdomCode=${districtValue}`).then(response => {
+        //     if (response != null) {
+        //         console.log(response.results);
+        //         var dataList = response.results;
+        //         $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
+        //         $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
+        //         $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
+        //         $('#valueCount').html(converToMoneyFormat(dataList.valueCount == "null" ? 0 : dataList.valueCount));
+        //     }
+        // });
 
         $("#deviceSpinner").addClass('d-none');
     }

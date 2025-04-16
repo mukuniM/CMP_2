@@ -409,13 +409,17 @@
         if (!["Admin", "Chief Operations Officer"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1);
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
         initializeDatatable();
         document.addEventListener("DOMContentLoaded", function () {
             filterByChangeListener();
         });
         filterByChangeListener();
+        await getCropData();
         await getAllBudgetRequests();
-        $('#table').DataTable();
         $('.data-loader-spinner').addClass('d-none');
     });
 
@@ -424,69 +428,94 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getAllBudgetRequests();
+            
         }
     });
 
     function initializeDatatable() {
         dataTable = $('#table').DataTable({
-            dom: 'Bfrtip',
-            paging: true,
-            pagingType: "full_numbers",
-            pageLength: 10,
-            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
-            buttons: [
-                'copy', {
-                    text: 'CSV', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                            const headers = [
-                            'requestCode',
-                            'requestDescription',
-                            'fscName',
-                            'createdDate',
-                            'cropName',
-                            'cropCost'
-                        ];
+        dom: 'Bfrtip',
+        stateSave: true,
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Budgets',
+                filename: 'Budgets',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 5 }],
+            order: [[7, "desc"]],
+            bDestroy: true
+        });
 
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, {
-                    text: 'EXCEL', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                                              const headers = [
-                            'Request Code',
-                            'Description',
-                            'Support Center',
-                            'Created Date',
-                            'Crop Name',
-                            'Crop Cost'
-                        ];
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, 'pdf', 'print'
-            ],
-            "pageLength": 10,
-            "columnDefs": [{ "width": "15%", "targets": 5 }],
-            "order": [[7, "desc"]],
-            "bDestroy": true,
+    }
+
+    async function getCropData() {
+        $('#cropCode').empty();
+
+        // Add the default option
+        $('#cropCode').append($('<option>', {
+            value: null,
+            text: 'Select Crop',
+            disabled: false,
+            selected: true
+        }));
+        await makeGetRequest(baseUrl + "getCropsAll").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cropCode').append($('<option>', {
+                        value: dataList.itemNo.trim(),
+                        text: dataList.title.trim()
+                    }));
+                }
+            }
         });
     }
 
@@ -614,7 +643,7 @@
         if(budget != null && budget != ''){
             budgetFilter = true;
         }
-        if(crop != null && crop != ''){
+        if(crop != null && crop != '' && crop != "Select Crop"){
             cropFilter = true;
         }
         if (filterByStatus != null) {

@@ -19,7 +19,7 @@ namespace Crop_Management_System.Pages.Views.GoodsReceivedNotes
         private readonly IDataService _db;
 
         [BindProperty(SupportsGet = true)]
-        public int userId { get; set; }
+        public string id { get; set; }
         public bool updateData { get; set; } = false;
 
         public CreateModel(IConfiguration _config, IDataService _db)

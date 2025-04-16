@@ -317,6 +317,44 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<DevicesModel>> DevicesGetAllFiltered(TransactionFilter model)
+        {
+            List<DevicesModel> output = new List<DevicesModel>();
+            output = await _db.LoadDataAsync<DevicesModel, dynamic>(_sp.DevicesGetAllFiltered,
+                                                 new
+                                                 {
+                                                     shouldFilter = model.shouldFilter,
+                                                     locationFilter = model.locationFilter,
+                                                     serialFilter = model.serialFilter,
+                                                     startIndex = model.StartIndex,
+                                                     batchSize = model.BatchSize,
+                                                     location = model.location,
+                                                     serial = model.serial,
+                                                     status = model.Status
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+
+            foreach (var item in output)
+            {
+                var status = await DeviceStatusGet(item.DeviceStatusId);
+                var location = await NetLocationGet(item.Location);
+                var bearer = await UsersGet(item.DeviceBearerId);
+                var supervisor = await UsersGet(item.DeviceSupervisorId);
+
+                if (status != null)
+                    item.DeviceStatusData = status;
+                if (location != null)
+                    item.netPurLocationModel = location;
+                if (bearer != null)
+                    item.DeviceBearerData = bearer;
+                if (supervisor != null)
+                    item.DeviceSuperevisorData = supervisor;
+            }
+
+            return output;
+        }
+
         public async Task<List<DevicesModel>> DevicesGetBySateliteId(int Id)
         {
             List<DevicesModel> output = new List<DevicesModel>();
@@ -1591,12 +1629,17 @@ namespace Infrustructure_Layer.DataAccess
                                                  {
                                                      shouldFilter = model.shouldFilter,
                                                      dateFilter = model.dateFilter,
+                                                     budgetFilter = model.budgetFilter,
                                                      locationFilter = model.locationFilter,
+                                                     cropFilter = model.cropFilter,
+                                                     crop = model.crop,
                                                      startIndex = model.StartIndex,
                                                      batchSize = model.BatchSize,
-                                                     StartDate = model.StartDate,
-                                                     EndDate = model.EndDate,
-                                                     location = model.location
+                                                     startDate = model.StartDate,
+                                                     endDate = model.EndDate,
+                                                     location = model.location,
+                                                     budget = model.budget,
+                                                     status = model.Status
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -3061,6 +3104,20 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<LOModel> LOGetById(int id)
+        {
+            List<LOModel> output = new List<LOModel>();
+            output = await _db.LoadDataAsync<LOModel, dynamic>(_sp.LOGetById,
+                                                new
+                                                {
+                                                    Id = id
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output.FirstOrDefault();
+        }
+
         public async Task<List<LOModel>> LOGetByLocationReport(string location, string filterBy)
         {
             List<LOModel> output = new List<LOModel>();
@@ -3076,7 +3133,7 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
-        public async Task<int> CreateGoodsReceivedNote(GRNModel model)
+        public async Task<string> CreateGoodsReceivedNote(GRNModel model)
         {
             int output = 0;
 
@@ -3142,7 +3199,7 @@ namespace Infrustructure_Layer.DataAccess
                                              },
                                              connectionStringName,
                                              true);
-            return output;
+            return nextReferenceNumber;
         }
 
         public async Task<int> GRNCreate(GRNModel model)
@@ -3267,6 +3324,20 @@ namespace Infrustructure_Layer.DataAccess
                                                 true);
 
             return output;
+        }
+
+        public async Task<GRNModel> GRNGet(int id)
+        {
+            List<GRNModel> output = new List<GRNModel>();
+            output = await _db.LoadDataAsync<GRNModel, dynamic>(_sp.GRNGet,
+                                                new
+                                                {
+                                                    Id = id
+                                                },
+                                                connectionStringName,
+                                                true);
+
+            return output.FirstOrDefault();
         }
 
         public async Task<List<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model)
@@ -5266,19 +5337,15 @@ namespace Infrustructure_Layer.DataAccess
             List<BudgetRequestRetirementModel> results = await _db.LoadDataAsync<BudgetRequestRetirementModel, dynamic>(_sp.BudgetRequestRetirementListFiltered,
                               new
                               {
-                                  shouldFilter = model.shouldFilter,
-                                dateFilter = model.dateFilter,
-                                budgetFilter = model.budgetFilter,
-                                locationFilter = model.locationFilter,
-                                cropFilter = model.cropFilter,
-                                crop = model.crop,
-                                startIndex = model.StartIndex,
-                                batchSize = model.BatchSize,
-                                startDate = model.StartDate,
-                                endDate = model.EndDate,
-                                location = model.location,
-                                budget = model.budget,
-                                status = model.Status
+                                    shouldFilter = model.shouldFilter,
+                                    dateFilter = model.dateFilter,
+                                    budgetFilter = model.budgetFilter,
+                                    startIndex = model.StartIndex,
+                                    batchSize = model.BatchSize,
+                                    startDate = model.StartDate,
+                                    endDate = model.EndDate,
+                                    budget = model.budget,
+                                    status = model.Status
                               },
                               connectionStringName, true);
 
@@ -5331,14 +5398,10 @@ namespace Infrustructure_Layer.DataAccess
                                   shouldFilter = model.shouldFilter,
                                 dateFilter = model.dateFilter,
                                 budgetFilter = model.budgetFilter,
-                                locationFilter = model.locationFilter,
-                                cropFilter = model.cropFilter,
-                                crop = model.crop,
                                 startIndex = model.StartIndex,
                                 batchSize = model.BatchSize,
                                 startDate = model.StartDate,
                                 endDate = model.EndDate,
-                                location = model.location,
                                 budget = model.budget,
                                 status = model.Status
                               },

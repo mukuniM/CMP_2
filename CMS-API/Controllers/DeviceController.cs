@@ -64,6 +64,22 @@ namespace CMS_API.Controllers
             }
         }
 
+        //get
+        [HttpPost]
+        [Route("getAllDevicesFiltered")]
+        public async Task<ActionResult<List<DevicesModel>>> getAllDevicesFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.DevicesGetAllFiltered(model);
+                return _response.getResponse(output, "Devices not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpGet]
         [Route("getAllDevices")]
         public async Task<ActionResult<DevicesModel>> getAllDevices()

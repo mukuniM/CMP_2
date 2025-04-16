@@ -33,15 +33,6 @@
                     <input id="endDate" type="date" class="form-control" value="" />
                 </div>
                 <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Crop
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" onchange="cropChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
                     <label class="font-weight-bold"><i class="icofont-dotted-down"></i>Budget Request Code</label>
                     <input type="text" class="form-control " name="budgetRequestCode" id="budgetRequestCode" />
                 </div>
@@ -57,24 +48,25 @@
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
-            <div class="table" style="max-width: 100%; overflow-x: auto;">
-                <table class="table" id="dataTable">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="white-space: nowrap;">DocNo</th>
-                            <th style="white-space: nowrap;">Date</th>
-                            <th style="white-space: nowrap;">BudgetCode</th>
-                            <th style="white-space: nowrap;">BudgetTotal</th>
-                            <th style="white-space: nowrap;">RetiredTotal</th>
-                            <th style="white-space: nowrap;">VarianceTotal</th>
-                            <th style="white-space: nowrap;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableData" class="table-border-bottom-0"></tbody>
-                </table>
-                <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+            <div class="table" style="width: 100%; overflow-x: auto;">
+                <div class="table-section">
+                    <table class="table table-bordered" id="table" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th style="white-space: nowrap;">DocNo</th>
+                                <th style="white-space: nowrap;">Date</th>
+                                <th style="white-space: nowrap;">BudgetCode</th>
+                                <th style="white-space: nowrap;">BudgetTotal</th>
+                                <th style="white-space: nowrap;">RetiredTotal</th>
+                                <th style="white-space: nowrap;">VarianceTotal</th>
+                                <th style="white-space: nowrap;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableData" class="table-border-bottom-0"></tbody>
+                    </table>
+                    <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" stlye="display: flex;margin: 10px;"></span>
+                </div>
             </div>
-
         </div>
     </div>
 
@@ -177,8 +169,10 @@
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
         var userLocation = getCookie("userLocation");
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1); // Add 1 day
         $('#startDate').val(getDateValue(today));
-        $('#endDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
         if (!["Admin", "Accountant", "Chief Operations Officer", "Regional Business Manager"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
@@ -193,80 +187,79 @@
         var documentHeight = document.documentElement.scrollHeight;
         var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
         if (scrollPosition + windowHeight >= documentHeight) {
-            getBudgetRetirementList();
+           
         }
     });
 
     function initializeDatatable() {
         dataTable = $('#table').DataTable({
-            dom: 'Bfrtip',
-            paging: true,
-            pagingType: "full_numbers",
-            pageLength: 10,
-            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
-            buttons: [
-                'copy', {
-                    text: 'CSV', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                            const headers = [
-                            'requestCode',
-                            'requestDescription',
-                            'fscName',
-                            'createdDate',
-                            'cropName',
-                            'cropCost'
-                        ];
-
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, {
-                    text: 'EXCEL', action: function (e, dt, node, config) {
-                        // Define headers for the Excel file
-                                              const headers = [
-                            'Request Code',
-                            'Description',
-                            'Support Center',
-                            'Created Date',
-                            'Crop Name',
-                            'Crop Cost'
-                        ];
-                        const csvData = [headers, ...responseList.map(row => Object.values(row))];
-                        const csvContent = csvData.map(row => row.join(',')).join('\n');
-                        const csvBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                        const csvURL = URL.createObjectURL(csvBlob);
-                        const link = document.createElement('a');
-                        link.setAttribute('href', csvURL);
-                        link.setAttribute('download', 'Budgets.csv');
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    }
-                }, 'pdf', 'print'
-            ],
-            "pageLength": 10,
-            "columnDefs": [{ "width": "15%", "targets": 5 }],
-            "order": [[7, "desc"]],
-            "bDestroy": true,
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Budgets',
+                filename: 'Budgets',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Budgets',
+                filename: 'Budgets',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 6 }],
+            order: [[6, "desc"]],
+            bDestroy: true
         });
+
     }
     
     async function getBudgetRetirementList() {
         var budget = document.getElementById("budgetRequestCode").value;
         var location = getCookie("district");
-        var userId = getCookie("userId");
         var status = null;
         var startDate = $('#startDate').val();
         var endDate = $('#endDate').val();
-        var crop = document.getElementById("cropCode").value;
         var locationFilter = false;
         var budgetFilter = false;
         var cropFilter = false;
@@ -275,9 +268,6 @@
 
         if(budget != null && budget != ''){
             budgetFilter = true;
-        }
-        if(crop != null && crop != ''){
-            cropFilter = true;
         }
 
         responseList = [];
@@ -292,7 +282,7 @@
             "cropFilter": cropFilter,
             "location": location,
             "budget": budget,
-            "crop": crop,
+            "crop": null,
             "status": status,
             "startIndex": startIndex,
             "batchSize": batchSize
@@ -321,14 +311,14 @@
         
             responseList.push(result);
                 var row = [
-                    `<label class="small"><b>${dataList.referenceNumber}</b></label>`,
-                    `<label class="small"><b>${new Date(dataList.createdOn).toLocaleDateString('en-GB')}</b></label> <br />`,
-                    `<label class="small"><b>${dataList.requestCode}</b></label>`,
-                    `<label class="small"><b>${dataList.budgetTotal}</b></label>`,
-                    `<label class="small"><b>${dataList.retiredTotal}</b></label>`,
-                    `<label class="small"><b>${dataList.varianceTotal}</b></label>`,
+                    `<label class="small"><b>${result.referenceNumber}</b></label>`,
+                    `<label class="small"><b>${new Date(result.createdOn).toLocaleDateString('en-GB')}</b></label> <br />`,
+                    `<label class="small"><b>${result.requestCode}</b></label>`,
+                    `<label class="small"><b>${result.budgetTotal}</b></label>`,
+                    `<label class="small"><b>${result.retiredTotal}</b></label>`,
+                    `<label class="small"><b>${result.varianceTotal}</b></label>`,
                     `<div class="d-flex justify-content-between">
-                        <button disabled type="hidden" class="float-left btn btn-sm btn-primary btn-view" data-id=${dataList.id}><i class="fas fa-eye"></i></button>
+                        <button disabled type="hidden" class="float-left btn btn-sm btn-primary btn-view" data-id=${result.id}><i class="fas fa-eye"></i></button>
                      </div>`
                 ];
 

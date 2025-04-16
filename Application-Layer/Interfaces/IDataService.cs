@@ -26,6 +26,7 @@ namespace Application_Layer.Interfaces
         Task DevicesDelete(int Id);
         Task DevicesUpdateLastsync(int Id, DateTime lastSync);
         Task<DevicesModel> DevicesGet(int Id);
+        Task<List<DevicesModel>> DevicesGetAllFiltered(TransactionFilter model);
         Task DevicesUpdatePrcn(DevicesModel model);
         Task<List<DevicesModel>> DevicesGetByLocation(string Id);
         Task<DevicesModel> DeviceSync(string SerialNumber);
@@ -290,16 +291,18 @@ namespace Application_Layer.Interfaces
         Task LOUpdate(LOModel model);
         Task LOUpdateStatus(LOModel model);
         Task<List<LOModel>> LOGetByLocation(string location, int page = 1, int rowCount = 250);
+        Task<LOModel> LOGetById(int id);
         Task<List<LOModel>> LOGetByLocationFiltered(TransactionFilter model);
         Task<List<LOModel>> LOGetByLocationReport(string location, string filterBy);
         Task<int> GRNCreate(GRNModel model);
-        Task<int> CreateGoodsReceivedNote(GRNModel model);
+        Task<string> CreateGoodsReceivedNote(GRNModel model);
         Task GRNUpdate(GRNModel model);
         Task GRNUpdateStatus(GRNModel model);
         Task<List<GRNModel>> GRNGetByLocation(string location, int page = 1, int rowCount = 250);
         Task<List<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model);
         Task<List<GRNModel>> GRNGetByLocationReport(string location, string filterBy);
         Task<GRNModel> GRNGetByDocNo(string grnNo);
+        Task<GRNModel> GRNGet(int id);
         Task<GRNModel> GRNSearchByDocNo(string grnNo);
         Task<List<LoadingOrdersModel>> LoadingOrdersGetByLocation(string location, int page = 1, int rowCount = 250);
 
