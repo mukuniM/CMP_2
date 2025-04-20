@@ -118,6 +118,7 @@
         /* Custom CSS for the sidebar and overlay */
         body {
             overflow-x: hidden;
+            background-color: white;
         }
 
         .sidebar {
@@ -337,6 +338,10 @@
 
         .mega-content a:hover {
             text-decoration: underline;
+        }
+
+        .card-header h3, h5 {
+            font-size: 1rem; 
         }
 
     </style>
@@ -693,6 +698,18 @@
                         </ul>
                     </div>
 
+                    <div class="col-lg-3">
+                        <ul id="role-section" class="list-unstyled" style="font-size: 0.75rem; display:none">
+                            <li class="dropdown-header fw-bold small mb-2" style="color:#6aa84f">Roles</li>
+                            <li id="create-role-division" class="nav-item" style="display:none">
+                                <a href="/Views/Roles/Create" class="nav-link py-1 px-0 small">Create Role</a>
+                            </li>
+                            <li id="view-role-division" class="nav-item" style="display:none">
+                                <a href="/Views/Roles/Index" class="nav-link py-1 px-0 small">View Roles</a>
+                            </li>
+                        </ul>
+                    </div>
+
                 </div>
             </div>
 
@@ -857,6 +874,7 @@
         
         var adminDivision = false;
         var logsSection = false;
+        var rolesSection = false;
         var cropsSection = false;
         var transportersSection = false;
         var devicesSection = false;
@@ -1027,6 +1045,18 @@
 
             // START OF ADMIN DIVISION
 
+            if (hasPermissions("CAN_CREATE_ROLES")) {
+                adminDivision = true;
+                rolesSection = true;
+                document.getElementById('create-role-division').style.display = 'block';
+            }
+
+            if (hasPermissions("CAN_VIEW_ROLES")) {
+                adminDivision = true;
+                rolesSection = true;
+                document.getElementById('view-role-division').style.display = 'block';
+            }
+
             if (hasPermissions("CAN_VIEW_LOGS")) {
                 adminDivision = true;
                 logsSection = true;
@@ -1059,6 +1089,10 @@
 
             if (adminDivision == true) {
                 document.getElementById('systems-division').style.display = 'block';
+            }
+
+            if (rolesSection == true) {
+                document.getElementById('role-section').style.display = 'block';
             }
 
             if (logsSection == true) {

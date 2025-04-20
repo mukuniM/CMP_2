@@ -3,13 +3,14 @@
 @{  }
 
 <div class="main-content">
+    
     <div class="top-section d-flex justify-content-between align-items-center">
         <ol class="list-unstyled text-start mb-0">
             <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Crops</li>
         </ol>
         <div class="d-flex">
-            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToCreatePage()" data-toggle="modal" data-target="#modal">
-                <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE
+            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToCreatePage()">
+                <span class=""></span>CREATE
             </button>
         </div>
     </div>
@@ -18,17 +19,18 @@
 
     <div class="mt-4 mb-4">
         <div class="card p-3">
-            <!--<h5 class="card-header">Loading Orders</h5>-->
             <div class="table" style="width: 100%; overflow-x: auto;">
                 <div class="table-section">
                     <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                         <thead class="table-section table-light">
                             <tr>
-                                <th>ID</th>
+                                <th>Id</th>
                                 <th>FMTITEMNO</th>
                                 <th>ItemNo</th>
                                 <th>Title</th>
                                 <th>StockUnit</th>
+                                <th>WeightStatus</th>
+                                <th>WeightValue</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -43,6 +45,10 @@
 
 <script>
     var url;
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
 
     $(document).ready(async function () {
         var userRole = getCookie("userRole");
@@ -50,71 +56,142 @@
         if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
             window.location.href = "/Unauthorized";
         }
+        initializeDatatable();
         await getData();
         //displayMainBody();
     });
 
-    async function getData() {
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
-        $('#dataTable2').DataTable({ "bDestroy": true }).clear();
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
 
+        }
+    });
+
+    function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Crops',
+                filename: 'Crops',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Crops',
+                filename: 'Crops',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Crops',
+                filename: 'Crops',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 7 }],
+            order: [[7, "desc"]],
+            bDestroy: true
+        });
+
+    }
+
+    async function getData() {
+        
         await makeGetRequest(baseUrl + "getAllCrops").then(response => {
             if (response != null) {
-                for (i in response.results) {
-                    var dataList = response.results[i];
-                    $('#dataTable').DataTable({
-                        "order": [[0, "desc"]],
-                        "bDestroy": true
-                    }).row.add([
-                        dataList.id,
-                        dataList.fmtitemno,
-                        dataList.itemNo,
-                        dataList.title,
-                        dataList.stockUnit,
-                        `<div class="d-flex justify-content-around">
-                            <a href='/Views/Crops/UpdateCrop?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
-                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
-                        </div>`,
-                    ]).draw();
-                }
+                var results = response.results;
+                // Clear the table before inserting new rows
+                dataTable.clear();
+
+                // Insert the fetched data into the DataTable
+                results.slice().reverse().forEach(result => {
+
+                responseList.push(result);
+                    var row = [
+                        `<label class="small"><b>${result.id}</b></label>`,
+                        `<label class="small"><b>${result.fmtitemno}</b></label>`,
+                        `<label class="small"><b>${result.itemNo}</b></label>`,
+                        `<label class="small"><b>${result.title}</b></label>`,
+                        `<label class="small"><b>${result.stockUnit}</b></label>`,
+                        `<label class="small"><b>${(result.fixedWeightStatus == 1 ? "Fixed" : "Varied")}</b></label>`,
+                        `<label class="small"><b>${result.fixedWeightValue}</b></label>`,
+                        createActionsDropdown(result)
+                    ];
+
+                    // Add the row to the table
+                    dataTable.row.add(row);
+                });
+                console.log(responseList);
+                // Draw the table with the new data
+                dataTable.draw();
+                startIndex += batchSize;
+
             }
         });
     }
 
-    function editModel(index, src) {
-        $(`#btnUpdate${src}`).removeClass('d-none');
-        $(`#btnCreate${src}`).addClass('d-none');
+    // Function to create the actions dropdown menu
+    function createActionsDropdown(result) {
 
-        switch (src) {
-            case "Crop":
-                var table = $('#dataTable').DataTable();
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="editModel('${result.id}')")">
+                            Edit
+                        </a>
+                    </li>
+                </ul>
+            </div>`;
+    }
 
-                //get data
-                var id = table.row(index).data()[0];
-                var fmtitemno = table.row(index).data()[1];
-                var itemNo = table.row(index).data()[2];
-                var title = table.row(index).data()[3];
-                var stockUnit = table.row(index).data()[4];
-                var Category = table.row(index).data()[5];
-                var Cost = table.row(index).data()[6];
-
-                //add data
-                $('input[name=fmtitemno]').val(fmtitemno);
-                $('input[name=itemNo]').val(itemNo);
-                $('input[name=stockUnit]').val(stockUnit);
-                $('input[name=id]').val(id);
-                $('input[name=title]').val(title);
-                //$('#description').val(Description);
-                $('#cost').val(Cost);
-                getSelectValue("cropCategoryId", Category);
-
-                //display model
-                $('#modal').modal('show');
-        }
+    function editModel(index) {
+        window.location.href = '/Views/Crops/UpdateCrop?Id=' + index;
     }
 
     async function deleteFunction(id) {
-        var confirmText = "Are you sure you want to delete this device?";
+        var confirmText = "Are you sure you want to delete this crop?";
         if (confirm(confirmText)) {
             await makeGetRequest(baseUrl + `deleteCrops?id=${id}`).then(async response => {
                 if (response != null) {

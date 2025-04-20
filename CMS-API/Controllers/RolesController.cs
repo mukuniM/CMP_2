@@ -71,6 +71,22 @@ namespace CMS_API.Controllers
 
         //getAll
         [HttpGet]
+        [Route("getAllPermissions")]
+        public async Task<ActionResult<IEnumerable<PermissionsModel>>> getAllPermissions()
+        {
+            try
+            {
+                var output = await _db.PermissionsGetAll();
+                return _response.getResponse(output, "Permissions not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        //getAll
+        [HttpGet]
         [Route("getUserRoles")]
         public async Task<ActionResult<IEnumerable<RolesModel>>> getUserRoles()
         {

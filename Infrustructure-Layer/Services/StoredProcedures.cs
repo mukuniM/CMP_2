@@ -40,6 +40,11 @@ namespace Infrustructure_Layer.Services
         public string RolesUsersGet = baseValue + "RolesUsersGet";
         public string RolesAdminGet = baseValue + "RolesAdminGet";
 
+        // Permissions
+        public string PermissionsGetAll = baseValue + "PermissionsGetAll";
+        public string RolePermissionsCreate = baseValue + "RolePermissionsCreate";
+        public string RolePermissionsDeleteByRoleId = baseValue + "RolePermissionsDeleteByRoleId";
+
         //Admins
         public string AdminsCreate = baseValue + "AdminsCreate";
         public string AdminsUpdate = baseValue + "AdminsUpdate";
@@ -179,6 +184,7 @@ namespace Infrustructure_Layer.Services
         public string CropsUpdate = baseValue + "CropsUpdate";
         public string CropsDelete = baseValue + "CropsDelete";
         public string CropsGet = baseValue + "CropsGet";
+        public string MeasurementUnitsGet = baseValue + "MeasurementUnitsGet";
         public string CropsGetAll = baseValue + "CropsGetAll";
         public string GetAllCrops = baseValue + "GetAllCrops";
         public string CropsGetByName = baseValue + "CropsGetByName";

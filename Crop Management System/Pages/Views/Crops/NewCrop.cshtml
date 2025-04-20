@@ -3,22 +3,18 @@
 @{
     ViewData["Title"] = "Crop Form";
 }
-
-<div>
-    <div class="">
+<div class="top-section d-flex justify-content-between align-items-center m-2">
+    <ol class="list-unstyled text-start mb-0">
+        <li class="active">
+            <a href="@Url.Page("/Views/Crops/Index")" class="ml-1 mr-1">Crops</a> /
+            <span class="">@(Model.updateData ? "Update" : "Create") Crop</span>
+        </li>
+    </ol>
+</div>
+<div class="row">
+    <div class="col-lg-4"></div>
+    <div class="col-lg-8">
         <div class="main-content flex-grow-1">
-            <div class="my-2">
-                <ol class="list-unstyled">
-                    <li class="active">
-                        <a href="@Url.Page("/Views/Crops/Index")" class="ml-1 mr-1">Crops</a> /
-                        <span class="">@(Model.updateData ? "Update" : "Create") Crop</span>
-                    </li>
-                </ol>
-
-                <div class="">
-                    <h4 class="">@(Model.updateData ? "Update" : "Create") Crop</h4>
-                </div>
-            </div>
             <!-- Basic Layout -->
             <form id="formData" enctype="multipart/form-data">
                 <input type="hidden" name="createdBy" value="" id="createdBy">
@@ -36,11 +32,12 @@
                                         <label class="font-weight-bold" for="itemNo">Item No</label>
                                     </div>
                                     <div class="form-floating form-floating-outline mb-4">
-                                        <select class="form-control " name="stockUnit" id="stockUnit" required>
-                                            <option value="KG" selected>Kilograms (KG)</option>
+                                        <select class="form-control" name="stockUnit" id="stockUnit" required>
                                         </select>
                                         <label class="font-weight-bold" for="stockUnit">Stock Unit</label>
                                     </div>
+                                </div>
+                                <div class="col-sm-12 col-md-6">
                                     <div class="form-floating form-floating-outline mb-4">
                                         <input type="text" class="form-control" name="title" id="title" required autocomplete="off">
                                         <label class="font-weight-bold" for="title">Title</label>
@@ -50,6 +47,19 @@
                                         <label class="font-weight-bold" for="description">Description</label>
                                     </div>
                                 </div>
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <select class="form-control" name="fixedWeightStatus" id="fixedWeightStatus" onchange="weightStatusChangeListener()" required>
+                                            <option value=1>Fixed</option>
+                                            <option value=0 selected>Varied</option>
+                                        </select>
+                                        <label class="font-weight-bold" for="fixedWeightStatus">Weight Status</label>
+                                    </div>
+                                    <div class="form-floating form-floating-outline mb-4" id="fixedWeightValueSection">
+                                        <input type="number" class="form-control" name="fixedWeightValue" id="fixedWeightValue" required autocomplete="off">
+                                        <label class="font-weight-bold" for="fixedWeightValue">Weight Value</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -57,6 +67,7 @@
                         <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
                         <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
                     </button>
+                </div>
             </form>
         </div>
     </div>
@@ -74,13 +85,44 @@
         }
         @if (@Model.updateData)
         {
-            @Html.Raw("await getUserDataForUpdate();");
             @Html.Raw("$('#modifyBy').val(userName);");
         }
         else {
             @Html.Raw("$('#createdBy').val(userName);");
         }
+
+        await getMeasurementUnits();
     });
+
+    async function weightStatusChangeListener() {
+        const status = document.getElementById("fixedWeightStatus").value;
+        const valueBlock = document.getElementById("fixedWeightValue");
+        const valueSection = document.getElementById("fixedWeightValueSection");
+
+        // Reset value (optional)
+        valueBlock.value = 0;
+
+        // Show if status is 1, otherwise hide
+        if (status === "1" || status === 1) {
+            valueSection.style.display = "block";
+        } else {
+            valueSection.style.display = "none";
+        }
+    }
+
+
+    async function getMeasurementUnits() {
+        await makeGetRequest(baseUrl + "getMeasurementUnits").then(response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#stockUnit').append($('<option>', {
+                        value: dataList.name.trim(),
+                        text: dataList.description.trim(),
+                    }));
+                });
+            }
+        });
+    }
 
     function editModel(index, src) {
         $(`#btnUpdate${src}`).removeClass('d-none');

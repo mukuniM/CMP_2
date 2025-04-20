@@ -19,6 +19,8 @@ namespace Application_Layer.Interfaces
         Task<List<RolesModel>> RolesUsersGet();
         Task<List<RolesModel>> RolesAdminGet();
 
+        // Permissions
+        Task<List<PermissionsModel>> PermissionsGetAll();
         //Devices
         Task<List<DeviceSettingsModel>> DeviceSettingsGet();
         Task<int> DevicesCreate(DevicesModel model);
@@ -144,6 +146,7 @@ namespace Application_Layer.Interfaces
         Task CropsUpdate(CropsModel model);
         Task CropsDelete(int Id);
         Task<CropsModel> CropsGet(int Id);
+        Task<List<MeasurementUnitsModel>> MeasurementUnitsGet();
         Task<CropsModel> CropsGetByName(String Title);
         Task<List<CropsModel>> CropsGetAll();
         Task<List<CropsModel>> GetAllCrops();

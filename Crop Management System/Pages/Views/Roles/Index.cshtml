@@ -1,0 +1,285 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Roles_Permissions.IndexModel
+@{
+}
+
+<div>
+    
+
+    <div class="top-section d-flex justify-content-between align-items-center">
+        <ol class="list-unstyled text-start mb-0">
+            <li class="breadcrumb-item active"><a href='@Url.Action("Index","Home")' class="ml-1 mr-1">Dashboard</a> / Roles</li>
+        </ol>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToCreatePage()">
+                <span class=""></span>CREATE
+            </button>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <div class="table" style="width: 100%; overflow-x: auto;">
+                <div class="table-section">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>title</th> 
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableData" class=""></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>  
+</div>
+
+@* Crop Modal *@
+<div id="modal" class="modal fade ModelDialog" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <iframe name="dFrame" id="dummyframe" style="display: none;"></iframe>
+            <form id="formData" target="dFrame" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="0" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Crop Modal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" contenteditable="true">
+                        <label class="font-weight-bold">Title</label>
+                        <input type="text" class="form-control" name="title" required autocomplete="off">
+                        <label class="font-weight-bold">Description</label>
+                        <textarea class="form-control" rows="3" name="description" id="description" required></textarea>
+                        <label class="font-weight-bold">Crop Category</label>
+                        <select class="form-control" name="cropCategoryId" id="cropCategoryId" required>  </select>
+                        <label class="font-weight-bold">Cost <small>ZMK</small></label>
+                        <input type="number" class="form-control" name="price" id="price" min="10" max="10000" value="10" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button id="btnCreateCrop" type="button" class="btn btn-primary" onclick="categoriesHandler(false)">
+                        <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        Save changes
+                    </button>
+                    <button id="btnUpdateCrop" type="button" class="btn btn-warning d-none" onclick="categoriesHandler(true)">
+                        <span id="btnSpinnerUpdate" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+ 
+
+<script>
+    var url;
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
+
+    $(document).ready(async function () {
+        initializeDatatable();
+        await getData();
+        displayMainBody();
+    });
+
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+
+        }
+    });
+
+    function initializeDatatable() {
+        dataTable = $('#dataTable').DataTable({
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Roles',
+                filename: 'Roles',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Roles',
+                filename: 'Roles',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Roles',
+                filename: 'Roles',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 2 }],
+            order: [[2, "desc"]],
+            bDestroy: true
+        });
+
+    }
+
+    async function getData() {
+        
+        await makeGetRequest(baseUrl + "getAllRoles").then(response => {
+            if (response != null) {
+                var results = response.results;
+                // Clear the table before inserting new rows
+                dataTable.clear();
+
+                // Insert the fetched data into the DataTable
+                results.slice().reverse().forEach(result => {
+
+                responseList.push(result);
+                    var row = [
+                        `<label class="small"><b>${result.id}</b></label>`,
+                        `<label class="small"><b>${result.title}</b></label>`,
+                        createActionsDropdown(result)
+                    ];
+
+                    // Add the row to the table
+                    dataTable.row.add(row);
+                });
+                console.log(responseList);
+                // Draw the table with the new data
+                dataTable.draw();
+                startIndex += batchSize;
+
+            }
+        });
+    }
+
+    // Function to create the actions dropdown menu
+    function createActionsDropdown(result) {
+        
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="editModel('${result.id}')")">
+                            Edit
+                        </a>
+                    </li>
+                </ul>
+            </div>`;
+    }
+
+    function editModel(index) {
+        console.log(index);
+        window.location.href = '/Views/Roles/Update?id=' + index;
+    }
+
+    async function categoriesHandler(update) {
+        var url = "createCrops";
+        var spinnerClass = "#btnSpinner";
+        if (update) {
+            url = "updateCrops";
+            spinnerClass = "#btnSpinnerUpdate"
+        }
+
+        $(spinnerClass).removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+        console.log(formData);
+
+        await makePostRequest(formData, baseUrl + url).then(async response => {
+            console.log(response);
+            if (response.error) {
+                alertify.error('Unsuccessful - ' + response.errorMessage);
+                console.log(response.errorMessage);
+            } else {
+                alertify.success("Crop Updated");
+                $('#modal').modal('hide');
+                await getData();
+            }
+        });
+
+        //update record in table
+        $(spinnerClass).addClass('d-none');
+    }
+
+    async function deleteFunction(id) {
+        var confirmText = "Are you sure you want to delete this device?";
+        if (confirm(confirmText)) {
+            await makeGetRequest(baseUrl + `deleteCrops?id=${id}`).then(async response => {
+                if (response != null) {
+                    console.log(response);
+                    if (response.error) {
+                        alertify.error("Failed to Delete Crops");
+                    } else {
+                        alertify.success("Crops Successfuly Deleted");
+                        $('#dataTable').DataTable({ "bDestroy": true }).clear();
+                        await getData();
+                    }
+                }
+            });
+        }
+    }
+
+    function resetButtons(src) {
+        var elements = document.getElementsByTagName("input");
+        for (var ii = 0; ii < elements.length; ii++) {
+            if (elements[ii].type == "text") {
+                elements[ii].value = "";
+            }
+        }
+        $(`#btnCreate${src}`).removeClass('d-none');
+        $(`#btnUpdate${src}`).addClass('d-none');
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Roles/Create';
+    }
+</script>
+

@@ -1,0 +1,214 @@
+﻿@page
+@model CreateModel
+@{
+    ViewData["Title"] = "Roles Form";
+}
+
+<div class="top-section d-flex justify-content-between align-items-center m-2">
+    <ol class="list-unstyled text-start mb-0">
+        <li class="breadcrumb-item active">
+            <a href="@Url.Page("/Views/Crops/Index")" class="ml-1 mr-1">Roles</a> /
+            <span class="">Create Role</span>
+        </li>
+    </ol>
+</div>
+<div class="row">
+    <div class="col-lg-4"></div>
+    <div class="col-lg-8">
+        <div class="main-content flex-grow-1">
+            
+            <!-- Basic Layout -->
+            <form id="formData" enctype="multipart/form-data">
+                <input type="hidden" name="createdBy" value="" id="createdBy">
+                <input type="hidden" name="modifyBy" value="" id="modifyBy">
+                <div class="row g-2">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="text-base">Roles Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="form-floating form-floating-outline mb-4">
+                                        <input type="text" class="form-control" name="title" id="title" required autocomplete="off">
+                                        <label class="font-weight-bold" for="title">Title</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="row">
+                                        <!-- Available Permissions -->
+                                        <div class="col-md-5">
+                                            <label><strong>Available Permissions</strong></label>
+                                            <input type="text" id="availableSearch" class="form-control mb-2" placeholder="Search available...">
+                                            <select id="availablePermissions" multiple class="form-control" size="10"></select>
+                                        </div>
+
+                                        <!-- Add/Remove Buttons -->
+                                        <div class="col-md-2 d-flex flex-column align-items-center justify-content-center">
+                                            <button type="button" class="btn btn-outline-success mb-2 w-50" onclick="addPermission()">
+                                                <i class="mdi mdi-arrow-right-bold"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary w-50" onclick="removePermission()">
+                                                <i class="mdi mdi-arrow-left-bold"></i>
+                                            </button>
+                                        </div>
+
+
+                                        <!-- Assigned Permissions -->
+                                        <div class="col-md-5">
+                                            <label><strong>Assigned Permissions</strong></label>
+                                            <input type="text" id="assignedSearch" class="form-control mb-2" placeholder="Search assigned...">
+                                            <select id="assignedPermissions" multiple class="form-control" size="10"></select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="submitForm()" id="submitButton">
+                        <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
+                        <span class="tf-icons mdi mdi-checkbox-marked-circle-outline me-1" id="btnIcon"></span>SUBMIT
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    let allPermissions = [];
+    let assigned = []; 
+
+    $(document).ready(async function () {
+        var userRole = getCookie("userRole");
+        var userName = getCookie("userName");
+
+        if (!["Admin", "Regional Business Manager", "Warehouse Supervisor"].includes(userRole)) {
+            window.location.href = "/Unauthorized";
+        }
+        @if (@Model.updateData)
+        {
+            @Html.Raw("await getRoleDataForUpdate();");
+            @Html.Raw("$('#modifyBy').val(userName);");
+        }
+        else {
+            @Html.Raw("$('#createdBy').val(userName);");
+        }
+
+        $('#availableSearch').on('input', function () {
+        loadPermissions();
+        });
+
+        $('#assignedSearch').on('input', function () {
+            loadPermissions();
+        });
+
+        loadAllPermissionsFromDb();
+    });
+
+    async function loadAllPermissionsFromDb() {
+        try {
+            await makeGetRequest(baseUrl + "getAllPermissions").then(response => {
+                if (response != null) {
+                    allPermissions = response.results || [];
+                }
+            });
+            
+            loadPermissions();
+        } catch (error) {
+            console.error("Error fetching permissions:", error);
+            alertify.error("Could not load permissions: " + error);
+        }
+    }
+
+    function loadPermissions() {
+        const availableSearchTerm = $('#availableSearch').val()?.toLowerCase() || '';
+        const assignedSearchTerm = $('#assignedSearch').val()?.toLowerCase() || '';
+
+        $('#availablePermissions').empty();
+        $('#assignedPermissions').empty();
+
+        const unassigned = allPermissions.filter(p => !assigned.some(a => a.id === p.id));
+
+        // Filter and append available
+        unassigned
+            .filter(p => p.name.toLowerCase().includes(availableSearchTerm))
+            .forEach(p => $('#availablePermissions').append(`<option value="${p.id}">${p.name}</option>`));
+
+        // Filter and append assigned
+        assigned
+            .filter(p => p.name.toLowerCase().includes(assignedSearchTerm))
+            .forEach(p => $('#assignedPermissions').append(`<option value="${p.id}">${p.name}</option>`));
+    }
+
+
+    // Hook up search input events
+    $(document).ready(function () {
+        loadPermissions();
+
+        $('#availableSearch').on('input', function () {
+            loadPermissions();
+        });
+
+        $('#assignedSearch').on('input', function () {
+            loadPermissions();
+        });
+    });
+
+
+    function addPermission() {
+        const selectedId = $('#availablePermissions').val();
+        if (!selectedId) return;
+
+        const selected = allPermissions.find(p => p.id == selectedId);
+        if (selected) {
+            assigned.push(selected);
+            loadPermissions();
+        }
+    }
+
+    function removePermission() {
+        const selectedId = $('#assignedPermissions').val();
+        if (!selectedId) return;
+
+        assigned = assigned.filter(p => p.id != selectedId);
+        loadPermissions();
+    }
+
+    
+    async function submitForm() {
+        var url = "createRoles";
+        var spinnerClass = "#btnSpinner";
+        
+        $(spinnerClass).removeClass('d-none');
+        var formData = $('#formData').serializeArray().reduce(function (obj, item) {
+            obj[item.name] = item.value;
+            return obj;
+        }, {});
+
+        formData.permissionsModel = assigned.map(p => ({ id: p.id, name: p.name }));
+
+        console.log(formData);
+
+        var formArray = [formData];
+        var formArrayObject = {
+            results: formArray
+        }
+
+        await makePostRequest(formData, baseUrl + url).then(async response => {
+            console.log(response);
+            if (response.error) {
+                alert('Unsuccessful - ' + response.errorMessage);
+            } else {
+                alert("Role Created Successfully");
+                window.location.href = '/Views/Roles/Index';
+            }
+        });
+
+        //update record in table
+        $(spinnerClass).addClass('d-none');
+    }
+
+</script>

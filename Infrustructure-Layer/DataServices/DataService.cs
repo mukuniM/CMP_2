@@ -46,6 +46,19 @@ namespace Infrustructure_Layer.DataAccess
                                              },
                                              connectionStringName,
                                              true);
+            if (output > 0)
+            {
+                foreach (var item in model.PermissionsModel)
+                {
+                    await _db.SaveDataAsync(_sp.RolePermissionsCreate,
+                                         new
+                                         {
+                                             RoleId = output,
+                                             PermissionId = item.Id,
+                                             CreatedBy = model.CreatedBy
+                                         }, connectionStringName, true);
+                }
+            }
             return output;
         }
 
@@ -59,6 +72,24 @@ namespace Infrustructure_Layer.DataAccess
                                              },
                                              connectionStringName,
                                              true);
+            if (data > 0)
+            {
+                // First, delete existing role permissions
+                await _db.SaveDataAsync(_sp.RolePermissionsDeleteByRoleId,
+                    new { RoleId = model.Id }, connectionStringName, true);
+
+                foreach (var item in model.PermissionsModel)
+                {
+                    await _db.SaveDataAsync(_sp.RolePermissionsCreate,
+                                         new
+                                         {
+                                             RoleId = model.Id,
+                                             PermissionId = item.Id,
+                                             CreatedBy = model.CreatedBy
+                                         }, connectionStringName, true);
+
+                }
+            }
         }
 
         public async Task RolesDelete(int Id)
@@ -66,16 +97,42 @@ namespace Infrustructure_Layer.DataAccess
             await deleteValue(_sp.RolesDelete, Id);
         }
 
+        private List<PermissionsModel> DeserializePermissionsModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<PermissionsModel>();
 
+            try
+            {
+                return JsonConvert.DeserializeObject<List<PermissionsModel>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<PermissionsModel>();
+            }
+        }
 
-        public async Task<RolesModel> RolesGet(int Id)
+        public async Task<RolesModel> RolesGet(int id)
         {
             List<RolesModel> output = new List<RolesModel>();
             output = await _db.LoadDataAsync<RolesModel, dynamic>(_sp.RolesGet,
                                                  new
-                                                 { Id = Id },
+                                                 { Id = id },
                                                  connectionStringName,
                                                  true);
+
+            foreach (var request in output)
+            {
+                if (!string.IsNullOrEmpty(request.PermissionsModelJson))
+                {
+                    request.PermissionsModel = DeserializePermissionsModelList(request.PermissionsModelJson);
+                }
+                else
+                {
+                    request.PermissionsModel = new List<PermissionsModel>(); // Ensure it's not null
+                }
+            }
             return output.FirstOrDefault();
         }
 
@@ -83,6 +140,17 @@ namespace Infrustructure_Layer.DataAccess
         {
             List<RolesModel> output = new List<RolesModel>();
             output = await _db.LoadDataAsync<RolesModel, dynamic>(_sp.RolesGetAll,
+                                                 new
+                                                 { },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
+        public async Task<List<PermissionsModel>> PermissionsGetAll()
+        {
+            List<PermissionsModel> output = new List<PermissionsModel>();
+            output = await _db.LoadDataAsync<PermissionsModel, dynamic>(_sp.PermissionsGetAll,
                                                  new
                                                  { },
                                                  connectionStringName,
@@ -969,7 +1037,9 @@ namespace Infrustructure_Layer.DataAccess
                                                  ItemNo = model.ItemNo,
                                                  Title = model.Title,
                                                  Description = model.Description,
-                                                 Price = 0
+                                                 Price = 0,
+                                                 FixedWeightStatus = model.FixedWeightStatus,
+                                                 FixedWeightValue = model.FixedWeightValue
                                              },
                                              connectionStringName,
                                              true);
@@ -987,7 +1057,9 @@ namespace Infrustructure_Layer.DataAccess
                                                   Id = model.Id,
                                                   Title = model.Title,
                                                   Description = model.Description,
-                                                  Price = 0
+                                                  Price = 0,
+                                                  FixedWeightStatus = model.FixedWeightStatus,
+                                                  FixedWeightValue = model.FixedWeightValue
                                               },
                                               connectionStringName,
                                               true);
@@ -1008,6 +1080,18 @@ namespace Infrustructure_Layer.DataAccess
                                                  true);
 
             return output.FirstOrDefault();
+        }
+
+        public async Task<List<MeasurementUnitsModel>> MeasurementUnitsGet()
+        {
+            List<MeasurementUnitsModel> output = new List<MeasurementUnitsModel>();
+            output = await _db.LoadDataAsync<MeasurementUnitsModel, dynamic>(_sp.MeasurementUnitsGet,
+                                                 new
+                                                 { },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
         }
 
         public async Task<CropsModel> CropsGetByName(String Title)

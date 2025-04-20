@@ -10,5 +10,8 @@ namespace Domain_Layer.Models
         public int Id { get; set; }
          
         public string Title { get; set; }
+        public string PermissionsModelJson { get; set; }
+        public List<PermissionsModel> PermissionsModel { get; set; }
+        public string CreatedBy { get; set; }
     }
 }

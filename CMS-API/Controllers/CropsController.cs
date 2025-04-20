@@ -52,6 +52,22 @@ namespace CMS_API.Controllers
             }
         }
 
+        //get
+        [HttpGet]
+        [Route("getMeasurementUnits")]
+        public async Task<ActionResult<MeasurementUnitsModel>> getMeasurementUnits()
+        {
+            try
+            {
+                var output = await _db.MeasurementUnitsGet();
+                return _response.getResponse(output, "Measurement Units not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         //getAll
         [HttpGet]
         [Route("getAllCrops")]
