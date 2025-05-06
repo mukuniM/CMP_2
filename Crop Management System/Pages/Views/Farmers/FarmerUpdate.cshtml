@@ -52,7 +52,7 @@
                                 </select>
                             </div>
                             <div class="col-md-6 p-1">
-                                <label class="font-weight-bold">Province<i class="icofont-dotted-down"></i></label>
+                                <label class="font-weight-bold">Province/Region<i class="icofont-dotted-down"></i></label>
                                 <select class="form-control" name="province" id="province" onchange="provinceChangeListener()">
                                 </select>
                             </div>
@@ -73,6 +73,15 @@
                                 <select class="form-control" name="cooperativeGroup" id="cooperativeGroup">
                                 </select>
                                 <input class="visually-hidden" name="cooperativeGroupId" id="cooperativeGroupId" />
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-floating form-floating-outline mb-4">
+                                    <select class="form-control" name="organicStatus" id="organicStatus" required>
+                                        <option value=1>Organic</option>
+                                        <option value=0 selected>Normal</option>
+                                    </select>
+                                    <label class="font-weight-bold" for="organicStatus">Organic Status</label>
+                                </div>
                             </div>
                             @*<div class="col-md-12 p-1">5
                                     <label class="font-weight-bold ">Role<i class="icofont-dotted-down"></i></label>
@@ -233,6 +242,7 @@
                         await membershipStatusChangeListener();
                     }
                     getSelectValue("cooperativeGroup", dataList.cooperativeGroup);
+                    getSelectValue("organicStatus", dataList.organicStatus);
                 }
             }
         });

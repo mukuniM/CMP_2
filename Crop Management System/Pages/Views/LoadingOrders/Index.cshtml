@@ -29,7 +29,7 @@
                 <div id="locationFilter" class="border border-info rounded p-3">
                     <div class="row">
                         <div class="col-lg-2">
-                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                            <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
                             <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
                             </select>
                         </div>
@@ -429,7 +429,7 @@
                             <div class="col-md-4">
                                 <label for="FilterBy">Filter By</label>
                                 <select class="form-control" name="FilterBy" id="FilterBy" onchange="filterByChangeListener()" required>
-                                    <option value="P" selected>Province</option>
+                                    <option value="P" selected>Province/Region</option>
                                     <option value="D">FSC</option>
                                     <option value="S">Chiefdom</option>
                                 </select>
@@ -438,7 +438,7 @@
                         <hr />
                         <div class="row">
                             <div class="col-md-4" id="provinceContainer">
-                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
                                 <select class="form-control " name="reportProvinceId" id="reportProvinceId" onchange="provinceChangeListenerReport()" required>
                                 </select>
                             </div>

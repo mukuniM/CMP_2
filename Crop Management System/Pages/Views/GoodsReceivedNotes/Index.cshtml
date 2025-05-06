@@ -29,7 +29,7 @@
                 <div id="locationFilter" class="border border-info rounded p-3">
                     <div class="row g-2">
                         <div class="col-lg-2">
-                            <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                            <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
                             <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
                             </select>
                         </div>
@@ -194,7 +194,7 @@
                     <input readonly type="hidden" name="id" value="0" />
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLabel">Goods Received Note Modal</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" onclick="dismissModal()" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -394,7 +394,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" onclick="dismissModal()" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         <button id="btnCreateCrop" type="button" class="btn btn-primary" onclick="categoriesHandler(false)">
                             <span id="btnSpinner" class="d-none spinner-border  spinner-grow-sm" role="status" aria-hidden="true"></span>
                             Save changes
@@ -428,7 +428,7 @@
                             <div class="col-md-4">
                                 <label for="FilterBy">Filter By</label>
                                 <select class="form-control" name="FilterBy" id="FilterBy" onchange="filterByChangeListener()" required>
-                                    <option value="P" selected>Province</option>
+                                    <option value="P" selected>Province/Region</option>
                                     <option value="D">FSC</option>
                                     <option value="S">Chiefdom</option>
                                 </select>
@@ -437,7 +437,7 @@
                         <hr />
                         <div class="row">
                             <div class="col-md-4" id="provinceContainer">
-                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
                                 <select class="form-control " name="reportProvinceId" id="reportProvinceId" onchange="provinceChangeListenerReport()" required>
                                 </select>
                             </div>
@@ -1011,5 +1011,9 @@
             districtContainer.style.display = "block";
             chiefdomContainer.style.display = "block";
         }
+    }
+
+    function dismissModal() {
+        $('#modal').modal('hide');
     }
 </script>

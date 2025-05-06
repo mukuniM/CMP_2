@@ -3,29 +3,66 @@
 @{  }
 
 <div class="main-content">
-    <div class="my-2 text-end">
-        <ol class="list-unstyled">
+
+    <div class="top-section d-flex justify-content-between align-items-center">
+        <ol class="list-unstyled text-start mb-0">
             <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Farmers</li>
         </ol>
-        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToCreatePage()">
-            <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE FARMER
-        </button>
-        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadExcel()">
-            <span class=""></span>MASTER REPORT
-        </button>
-        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadFarmerIndicatorsExcel()">
-            <span class=""></span>FARMER REPORT
-        </button>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToCreatePage()">
+                <span class="tf-icons mdi mdi-new-box me-1"></span>CREATE
+            </button>
+            <button type="button" class="btn btn-primary waves-effect waves-light me-2" onclick="redirectToDownloadExcel()">
+                <span class=""></span>MASTER REPORT
+            </button>
+            <button type="button" class="btn btn-primary waves-effect waves-light" onclick="redirectToDownloadFarmerIndicatorsExcel()">
+                <span class=""></span>FARMER REPORT
+            </button>
+        </div>
     </div>
-    <div class="col-12 mb-2">
+
+    @* Filters *@
+    <div class="filter-section mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Farmer Service Centre
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                </div>
+                
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Farmer NRC/Phone</label>
+                    <input id="farmerNRC" type="text" class="form-control" value="" placeholder="000000/00/0" />
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getData()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-section mb-4">
         <div class="card">
             <div class="card-header">
                 <div class="d-flex align-items-center justify-content-between">
-                    <h5 class="card-title m-0 me-2">Farmer Statistics</h5>
+                    <h5 class="card-title m-0 me-2">Budget Requests Statistics</h5>
                 </div>
             </div>
             <div class="card-body">
-                <div class="row g-2">
+                <div class="row g-3">
                     <div class="col">
                         <div class="d-flex align-items-center">
                             <div class="avatar">
@@ -87,69 +124,25 @@
         </div>
     </div>
 
-    @* Filters *@
-    <div class="mb-2">
-        <div class="card">
-            <div class="card-header">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h5 class="card-title m-0 me-2">Filter</h5>
-                </div>
-            </div>
-            <div class="card-body">
-                <div class="row g-2">
-                    <div id="locationFilter" class="col-md-6 p-3">
-                        <div class="">
-                            <div class="">
-                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
-                                <select class="form-control " name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
-                                </select>
-                            </div>
-                            <div class="">
-                                <label class="font-weight-bold">
-                                    <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                                    Farmer Service Centre
-                                    <i class="icofont-dotted-down"></i>
-                                </label>
-                                <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="globalSearch" class="col-md-6 p-3 mt-4">
-                        <div class="row  ">
-                            <div class="col-md-15">
-                                <label class="font-weight-bold">Farmer NRC/Phone</label>
-                                <input id="farmerNRC" type="text" class="form-control" value="" placeholder="000000/00/0" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- database table -->
-    <div class="card mb-2">
-        <div class="card-header">
-            <i class="fas fa-table mr-1"></i>
-            Current Farmers
-            <span id="tableSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Personal Information</th>
-                            <th>Contact Information</th>
-                            <th>Location</th>
-                            <th>Account Details</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableData" class=""></tbody>
-                </table>
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <div class="table" style="width: 100%; overflow-x: auto;">
+                <div class="table-section">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Personal Information</th>
+                                <th>Contact Information</th>
+                                <th>Location</th>
+                                <th>Account Details</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableData" class=""></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -184,25 +177,18 @@
                 }
 
                 try {
-                    await getData(); // Ensure getData() is an async function
                     console.log(startIndex.toString());
                 } catch (error) {
                     console.error("Error fetching data:", error);
                 }
             }
         });
-        console.log("Here2");
-        await getData();
+
         await getProvinceData();
-        //await getDashboardStatistics();
-        
         await getStats();
-        //await getDashboardStatistics1();
-        //displayMainBody();
     });
 
     farmerNRC.addEventListener('change', async function (event) {
-        //await gloablSearch();
         await getData();
     });
 
@@ -465,6 +451,17 @@
     }
 
     async function getProvinceData() {
+        // Clear the select in case it's being reloaded
+        $('#provinceId').empty();
+
+        // Add the default option
+        $('#provinceId').append($('<option>', {
+            value: null,
+            text: 'Select Province',
+            disabled: false,
+            selected: true
+        }));
+
         await makeGetRequest(baseUrl + "getProvinces").then(async response => {
             if (response != null) {
                 for (i in response.results) {
@@ -481,9 +478,16 @@
 
     async function provinceChangeListener() {
         $('#districtId').empty();
-        $('#dataTable').empty();
         $("#districtSpinner").removeClass('d-none');
-        dataTable.clear().draw();
+
+        $('#dataTable').empty();
+        $('#districtId').append($('<option>', {
+            value: null,
+            text: 'Select FSC',
+            disabled: false,
+            selected: true
+        }));
+
         responseList = [];
 
         var provinceValue = document.getElementById("provinceId").value;
@@ -504,20 +508,27 @@
 
     async function districtChangeListener() {
         $('#sateliteId').empty();
-        //$('#dataTable').empty();
+
+        $('#dataTable').empty();
+        // Add the default option
+        $('#sateliteId').append($('<option>', {
+            value: null,
+            text: 'Select FSC',
+            disabled: false,
+            selected: true
+        }));
+
         responseList = [];
         startIndex = 0;
-        dataTable.clear().draw();
-        initializeDatatable();
         var districtValue = document.getElementById("districtId").value;
-        await getData();
+        //await getData();
     }
 
     
 
     async function getData() {
-        $('#dataTable').DataTable({ "bDestroy": true }).clear();
         var nrc = $('#farmerNRC').val();
+        var provinceValue = document.getElementById("provinceId").value;
         var districtValue = document.getElementById("districtId").value;
         nrcFilter = true;
         locationFilter = true;
@@ -526,53 +537,57 @@
             nrcFilter = false;
         }
 
-        if (districtValue == null || districtValue == "") {
-            locationFilter = false;
-        }
-
-        var formData = {
-            "shouldFilter": true,
-            "nrcFilter": nrcFilter,
-            "locationFilter": locationFilter,
-            "nrc": nrc,
-            "location": districtValue,
-            "startIndex": startIndex,
-            "batchSize": batchSize
-        };
-        
-        /*var url = baseUrl + `getAllFarmer`;
-        if (location != null) {
-            url = baseUrl + `getFarmerByLocation?location=${location}&page=1`;
-        } */
-
-        console.log(url);
-
-        await makePostRequest(formData, baseUrl + "getAllFarmer").then(response => {
-            if (response != null) {
-                for (i in response.results) {
-                    var dataList = response.results[i];
-                    responseList.push(dataList);
-                    dataTable.row.add([
-                        dataList.id,
-                        `<label class="small">Name: <b>${dataList.names}</b></label> <br />
-                         <label class="small">Gender: <b>${dataList.gender}</b></label> <br />`,
-                        `<label class="small">Phone Number: <b>${dataList.phoneNumber}</b></label> <br />
-                         <label class="small">NRC-Number: <b>${dataList.nrcNumber}</b></label> <br />`,
-                        `<label class="small">Province: <b>${dataList.province.trim()}</b></label> <br />
-                         <label class="small">District: <b>${dataList.district.trim()}</b></label> <br />`,
-                        `<label class="small">Verified: <b>${highlightStatus(dataList.verified)}</b></label> <br />
-                         <label class="small">Created By: <b>${dataList.createdBy}</b></label> <br />`,
-                        `<div class="d-flex justify-content-between">
-                            <a href='/Views/Farmers/FarmerUpdate?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
-                            <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
-                        </div>`
-                    ]);
-                }
-
-                dataTable.draw(false);
-                startIndex += batchSize;
+        if(provinceValue != 'Select Province' && districtValue == "Select FSC"){
+            alert("Please Select an FSC!!");
+        } else {
+            if (districtValue == null || districtValue == "" || districtValue == "Select FSC") {
+                locationFilter = false;
             }
-        });
+
+            if(nrcFilter == false && locationFilter == false){
+                shouldFilter = false;
+            }
+
+            var formData = {
+                "shouldFilter": true,
+                "nrcFilter": nrcFilter,
+                "locationFilter": locationFilter,
+                "nrc": nrc,
+                "location": districtValue,
+                "startIndex": startIndex,
+                "batchSize": batchSize
+            };
+            console.log(url);
+
+            await makePostRequest(formData, baseUrl + "getAllFarmer").then(response => {
+                if (response != null) {
+                    for (i in response.results) {
+                        var dataList = response.results[i];
+                        responseList.push(dataList);
+                        dataTable.row.add([
+                            dataList.id,
+                            `<label class="small">Name: <b>${dataList.names}</b></label> <br />
+                             <label class="small">Gender: <b>${dataList.gender}</b></label> <br />`,
+                            `<label class="small">Phone Number: <b>${dataList.phoneNumber}</b></label> <br />
+                             <label class="small">NRC-Number: <b>${dataList.nrcNumber}</b></label> <br />`,
+                            `<label class="small">Province/Region/Region: <b>${dataList.province.trim()}</b></label> <br />
+                             <label class="small">District: <b>${dataList.district.trim()}</b></label> <br />`,
+                            `<label class="small">Verified: <b>${highlightStatus(dataList.verified)}</b></label> <br />
+                             <label class="small">Organic Status: <b>${(dataList.organicStatus == 1 ? "Organic" : "Normal")}</b></label> <br />
+                             <label class="small">Created By: <b>${dataList.createdBy}</b></label> <br />`,
+                            `<div class="d-flex justify-content-between">
+                                <a href='/Views/Farmers/FarmerUpdate?Id=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
+                                <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
+                            </div>`
+                        ]);
+                    }
+
+                    dataTable.draw(false);
+                    startIndex += batchSize;
+                }
+            });
+        }
+        
     }
 
     async function gloablSearch() {
@@ -593,7 +608,7 @@
                          <label class="small">Gender: <b>${dataList.gender}</b></label> <br />`,
                         `<label class="small">Phone Number: <b>${dataList.phoneNumber}</b></label> <br />
                          <label class="small">NRC-Number: <b>${dataList.nrcNumber}</b></label> <br />`,
-                        `<label class="small">Province: <b>${dataList.province}</b></label> <br />
+                        `<label class="small">Province/Region/Region: <b>${dataList.province}</b></label> <br />
                          <label class="small">District: <b>${dataList.district}</b></label> <br />`,
                         `<label class="small">Verified: <b>${highlightStatus(dataList.verified)}</b></label> <br />
                          <label class="small">Created By: <b>${dataList.createdBy}</b></label> <br />`,
@@ -669,17 +684,63 @@
     }
 
     function initializeDatatable() {
-        console.log("Here1");
         dataTable = $('#dataTable').DataTable({
-            dom: 'Bfrti',
-            pageLength: 20000,
+            dom: 'Bfrtip',
+            pageLength: 10,
             order: [[0, "desc"]],
             bDestroy: true,
             drawCallback: function (settings) {
                 var api = this.api();
-                // Output the data for the visible rows to the browser's console
-                //console.log(api.rows({ page: 1 }).data());
-            }
+            },
+            buttons: [
+                {
+                    extend: 'copy',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
+                    extend: 'csv',
+                    text: 'Export CSV',
+                    title: 'Budgets',
+                    filename: 'Budgets',
+                    exportOptions: {
+                        columns: ':not(:last-child)' // Exclude last column (Actions)
+                    }
+                },
+                {
+                    extend: 'excel',
+                    text: 'Export Excel',
+                    title: 'Budgets',
+                    filename: 'Budgets',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
+                    extend: 'pdf',
+                    text: 'Export PDF',
+                    title: 'Budgets',
+                    filename: 'Budgets',
+                    orientation: 'landscape',
+                    pageSize: 'A4',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    },
+                    customize: function (doc) {
+                        doc.styles.tableHeader.fontSize = 10;
+                        doc.defaultStyle.fontSize = 9;
+                        doc.content[1].table.widths =
+                            Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                    }
+                },
+                {
+                    extend: 'print',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                }
+            ]
         });
     }
 </script>

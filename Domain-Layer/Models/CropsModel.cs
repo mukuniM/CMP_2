@@ -17,6 +17,7 @@ namespace Domain_Layer.Models
         public string Description { get; set; }
         public decimal Price { get; set; }
         public int FixedWeightStatus { get; set; }
+        public int OrganicStatus { get; set; }
         public float FixedWeightValue { get; set; }
     }
 

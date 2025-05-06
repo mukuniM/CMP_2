@@ -29,6 +29,7 @@
                                 <th>ItemNo</th>
                                 <th>Title</th>
                                 <th>StockUnit</th>
+                                <th>OrganicStatus</th>
                                 <th>WeightStatus</th>
                                 <th>WeightValue</th>
                                 <th>Action</th>
@@ -126,8 +127,8 @@
                 }
             }
         ],
-            columnDefs: [{ width: "15%", targets: 7 }],
-            order: [[7, "desc"]],
+            columnDefs: [{ width: "15%", targets: 8 }],
+            order: [[8, "desc"]],
             bDestroy: true
         });
 
@@ -151,6 +152,7 @@
                         `<label class="small"><b>${result.itemNo}</b></label>`,
                         `<label class="small"><b>${result.title}</b></label>`,
                         `<label class="small"><b>${result.stockUnit}</b></label>`,
+                        `<label class="small"><b>${(result.organicStatus == 1 ? "Organic" : "Normal")}</b></label>`,
                         `<label class="small"><b>${(result.fixedWeightStatus == 1 ? "Fixed" : "Varied")}</b></label>`,
                         `<label class="small"><b>${result.fixedWeightValue}</b></label>`,
                         createActionsDropdown(result)

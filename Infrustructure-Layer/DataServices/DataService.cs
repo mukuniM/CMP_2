@@ -1038,6 +1038,7 @@ namespace Infrustructure_Layer.DataAccess
                                                  Title = model.Title,
                                                  Description = model.Description,
                                                  Price = 0,
+                                                 OrganicStatus = model.OrganicStatus,
                                                  FixedWeightStatus = model.FixedWeightStatus,
                                                  FixedWeightValue = model.FixedWeightValue
                                              },
@@ -1058,6 +1059,7 @@ namespace Infrustructure_Layer.DataAccess
                                                   Title = model.Title,
                                                   Description = model.Description,
                                                   Price = 0,
+                                                  OrganicStatus = model.OrganicStatus,
                                                   FixedWeightStatus = model.FixedWeightStatus,
                                                   FixedWeightValue = model.FixedWeightValue
                                               },
@@ -1175,6 +1177,7 @@ namespace Infrustructure_Layer.DataAccess
                                                  Validated = model.Validated,
                                                  ValidatedBy = model.ValidatedBy,
                                                  ValidatedOn = model.ValidatedOn,
+                                                 OrganicStatus = model.OrganicStatus,
                                                  Synced = 1
                                              },
                                              connectionStringName,
@@ -1219,6 +1222,7 @@ namespace Infrustructure_Layer.DataAccess
                                                   Validated = model.Validated,
                                                   ValidatedBy = model.ValidatedBy,
                                                   ValidatedOn = model.ValidatedOn,
+                                                  OrganicStatus = model.OrganicStatus,
                                                   Synced = model.Synced
                                               },
                                               connectionStringName,

@@ -43,6 +43,7 @@ namespace Domain_Layer.Models
         public string ValidatedBy { get; set; }
         public string ValidatedOn { get; set; } = DateTime.Now.ToString();
         public int Synced { get; set; } = 1;
+        public int OrganicStatus { get; set; } = 0;
     }
 
     public class FarmerDistribution

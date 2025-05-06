@@ -8,7 +8,7 @@
     <div class="my-2">
         <ol class="list-unstyled">
             <li class="active">
-                <a href="@Url.Page("/Views/Locations/Home")" class="ml-1 mr-1">Provinces</a> /
+                <a href="@Url.Page("/Views/Locations/Home")" class="ml-1 mr-1">Province/Regions</a> /
                 <span class="">@(Model.updateData ? "Update" : "Create") Province</span>
             </li>
         </ol>
@@ -24,7 +24,7 @@
         <div class="row g-2">
             <div class="card mb-0">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Province Information</h5>
+                    <h5 class="mb-0">Province/Region Information</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -40,7 +40,7 @@
                             </div>
                             <div class="form-floating form-floating-outline mb-4">
                                 <select read-only class="form-control " name="type" id="type">
-                                    <option value="P" selected>Province</option>
+                                    <option value="P" selected>Province/Region</option>
                                 </select>
                                 <label for="type">Type</label>
                             </div>

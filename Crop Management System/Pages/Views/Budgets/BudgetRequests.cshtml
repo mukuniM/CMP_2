@@ -22,69 +22,6 @@
         </div>
     </div>
 
-    <div class="filter-section mb-4">
-        <h5>Filter</h5>
-        <div class="border border-info rounded p-3">
-            <div class="row">
-                <div class="col-lg-2">
-                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
-                    <input id="startDate" type="date" class="form-control" value="" />
-                </div>
-                <div class="col-lg-2">
-                    <label class="font-weight-bold">
-                        <span class="d-none spinner-border"></span>
-                        End Date
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <input id="endDate" type="date" class="form-control" value="" />
-                </div>
-                <div class="col-lg-2">
-                    <label>Province <i class="icofont-dotted-down"></i></label>
-                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label>
-                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Farmer Service Centre
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Chiefdom
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control form-control-sm" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
-                        Crop
-                        <i class="icofont-dotted-down"></i>
-                    </label>
-                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" required>
-                    </select>
-                </div>
-                <div class="col-lg-2">
-                    <label class="small-font font-weight-bold">
-                        Budget Code
-                    </label>
-                    <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
-                </div>
-            </div>
-            <div class="row g-2">
-                <div class="col-12 top-section">
-                    <button type="button" class="btn btn-primary" onclick="getAllBudgetRequests()">Search</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div class="summary-section mb-4">
         <div class="card">
             <div class="card-header">
@@ -169,6 +106,69 @@
         </div>
     </div>
 
+    <div class="filter-section mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label>Province/Region <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label>
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Farmer Service Centre
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="sateliteSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Chiefdom
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="SateliteId" id="sateliteId" onchange="sateliteChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="cropCode" id="cropCode" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        Budget Code
+                    </label>
+                    <input class="form-control" name="RequestCode" id="requestCode" onchange="" />
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getAllBudgetRequests()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- database table -->
     <div class="mt-4 mb-4">
         <div class="card p-3">
@@ -223,7 +223,7 @@
                             <div class="modal-value" id="requestDescription"></div>
                         </div>
                         <div class="col-sm-6 col-md-4 col-lg-3">
-                            <div class="modal-label">Province Name</div>
+                            <div class="modal-label">Province/Region Name</div>
                             <div class="modal-value" id="provinceName"></div>
                         </div>
                         <div class="col-sm-6 col-md-4 col-lg-3">
@@ -365,7 +365,7 @@
                                 <label for="FilterBy">Filter By</label>
                                 <select class="form-control" name="FilterBy" id="FilterBy" onchange="filterByChangeListener()" required>
                                     <option value="C" selected>Company</option>
-                                    <option value="P">Province</option>
+                                    <option value="P">Province/Region</option>
                                     <option value="D">FSC</option>
                                     <option value="S">Chiefdom</option>
                                 </select>
@@ -374,7 +374,7 @@
                         <hr />
                         <div class="row">
                             <div class="col-md-4" id="provinceContainer">
-                                <label class="font-weight-bold">Province <i class="icofont-dotted-down"></i></label>
+                                <label class="font-weight-bold">Province/Region <i class="icofont-dotted-down"></i></label>
                                 <select class="form-control " name="reportProvinceId" id="reportProvinceId" onchange="provinceChangeListenerReport()" required>
                                 </select>
                             </div>
