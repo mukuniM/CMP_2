@@ -1906,7 +1906,8 @@ namespace Infrustructure_Layer.DataAccess
                                                      QualityChecker = model.QualityChecker,
                                                      QualityCheckerId = model.QualityCheckerId,
                                                      QualityCommissionRate = model.QualityCommissionRate,
-                                                     QualityCommissionAmount = model.QualityCommissionAmount
+                                                     QualityCommissionAmount = model.QualityCommissionAmount,
+                                                     OrganicStatus = model.OrganicStatus
                                                  },
                                                  connectionStringName,
                                                  true);
