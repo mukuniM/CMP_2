@@ -146,10 +146,12 @@ namespace Application_Layer.Interfaces
         Task CropsUpdate(CropsModel model);
         Task CropsDelete(int Id);
         Task<CropsModel> CropsGet(int Id);
+        Task<List<CropClassificationTypeModel>> CropClassificationTypeGet();
         Task<List<MeasurementUnitsModel>> MeasurementUnitsGet();
         Task<CropsModel> CropsGetByName(String Title);
         Task<List<CropsModel>> CropsGetAll();
         Task<List<CropsModel>> GetAllCrops();
+        Task<List<CropsModel>> GetOrganicCrops();
 
         //Farmer
         Task<List<FarmerModel>> GetAllFarmersReport();

@@ -19,10 +19,13 @@ namespace Domain_Layer.Models
 
         public int Id { get; set; }
         public string Names { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
         public string UniqueId { get; set; }
         public string NRCNumber { get; set; }
         public string Province { get; set; }
         public string District { get; set; }
+        public string Chiefdom { get; set; }
         public bool Verified { get; set; }
         public string VerifiedString { get; set; } = null;
         public string PhoneNumber { get; set; }
@@ -32,6 +35,7 @@ namespace Domain_Layer.Models
         public string CooperativeGroup { get; set; }
         public int CooperativeGroupId { get; set; } = 0;
         public string ProducerGroup { get; set; } = "Comaco";
+        public string Village { get; set; }
         public string MembershipStatus { get; set; }
         public string MembershipFrom { get; set; }
         public string MembershipTo { get; set; }
@@ -44,6 +48,25 @@ namespace Domain_Layer.Models
         public string ValidatedOn { get; set; } = DateTime.Now.ToString();
         public int Synced { get; set; } = 1;
         public int OrganicStatus { get; set; } = 0;
+        public string FarmerType { get; set; }
+        public List<OrganicCropInput> OrganicCrops { get; set; } = new List<OrganicCropInput>();
+        public string FarmerCropTypeJson { get; set; }
+        public List<FarmerCropType> FarmerCropTypeModel { get; set; } = new List<FarmerCropType>();
+    }
+
+    public class OrganicCropInput
+    {
+        public int CropId { get; set; }
+        public double FixedWeight { get; set; }
+    }
+
+    public class FarmerCropType
+    {
+        public int Id { get; set; }
+        public int FarmerId { get; set; }
+        public int CropId { get; set; }
+        public float FixedWeightValue { get; set; }
+        public int FixedWeightStatus { get; set; }
     }
 
     public class FarmerDistribution

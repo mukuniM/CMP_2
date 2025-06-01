@@ -65,11 +65,11 @@
                                 </div>
                                 <div class="col-sm-12 col-md-6">
                                     <div class="form-floating form-floating-outline mb-4">
-                                        <select class="form-control" name="organicStatus" id="organicStatus" onchange="organicStatusChangeListener()" required>
-                                            <option value=1>Organic</option>
-                                            <option value=0 selected>Normal</option>
+                                        <select class="form-control" name="cropTypeClassificationId" id="cropTypeClassificationId" required>
+                                            <select class="form-control" name="cropTypeClassificationId" id="cropTypeClassificationId" required>
+                                            </select>
                                         </select>
-                                        <label class="font-weight-bold" for="organicStatus">Organic Status</label>
+                                        <label class="font-weight-bold" for="cropTypeClassificationId">Crop Type</label>
                                     </div>
                                 </div>
                             </div>
@@ -98,6 +98,8 @@
 
         await getMeasurementUnits();
 
+        await getCropClassificationType();
+
         await getDataForUpdate();
 
         $('#modifyBy').val(userName);
@@ -110,6 +112,19 @@
                     $('#stockUnit').append($('<option>', {
                         value: dataList.name.trim(),
                         text: dataList.description.trim(),
+                    }));
+                });
+            }
+        });
+    }
+
+    async function getCropClassificationType() {
+        await makeGetRequest(baseUrl + "getCropClassificationType").then(response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#cropTypeClassificationId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.name.trim(),
                     }));
                 });
             }
@@ -150,7 +165,7 @@
                     $('#description').val(data.description);
                     getSelectValue("stockUnit", data.stockUnit);
                     getSelectValue("fixedWeightStatus", data.fixedWeightStatus);
-                    getSelectValue("organicStatus", data.organicStatus);
+                    getSelectValue("cropTypeClassificationId", data.cropTypeClassificationId);
                 }
             }
         });

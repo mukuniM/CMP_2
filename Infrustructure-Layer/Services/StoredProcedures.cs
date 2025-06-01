@@ -185,8 +185,10 @@ namespace Infrustructure_Layer.Services
         public string CropsDelete = baseValue + "CropsDelete";
         public string CropsGet = baseValue + "CropsGet";
         public string MeasurementUnitsGet = baseValue + "MeasurementUnitsGet";
+        public string CropClassificationTypeGet = baseValue + "CropClassificationTypeGet";
         public string CropsGetAll = baseValue + "CropsGetAll";
         public string GetAllCrops = baseValue + "GetAllCrops";
+        public string GetOrganicCrops = baseValue + "GetOrganicCrops";
         public string CropsGetByName = baseValue + "CropsGetByName";
 
         //Farmer

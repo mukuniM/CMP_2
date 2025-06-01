@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Interfaces;
 using Crop_Management_System.Services;
+using Dapper;
 using Domain_Layer.Models;
 using Hangfire;
 using Infrustructure_Layer.Services;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
@@ -1038,7 +1040,7 @@ namespace Infrustructure_Layer.DataAccess
                                                  Title = model.Title,
                                                  Description = model.Description,
                                                  Price = 0,
-                                                 OrganicStatus = model.OrganicStatus,
+                                                 CropTypeClassificationId = model.CropTypeClassificationId,
                                                  FixedWeightStatus = model.FixedWeightStatus,
                                                  FixedWeightValue = model.FixedWeightValue
                                              },
@@ -1059,7 +1061,7 @@ namespace Infrustructure_Layer.DataAccess
                                                   Title = model.Title,
                                                   Description = model.Description,
                                                   Price = 0,
-                                                  OrganicStatus = model.OrganicStatus,
+                                                  CropTypeClassificationId = model.CropTypeClassificationId,
                                                   FixedWeightStatus = model.FixedWeightStatus,
                                                   FixedWeightValue = model.FixedWeightValue
                                               },
@@ -1082,6 +1084,18 @@ namespace Infrustructure_Layer.DataAccess
                                                  true);
 
             return output.FirstOrDefault();
+        }
+
+        public async Task<List<CropClassificationTypeModel>> CropClassificationTypeGet()
+        {
+            List<CropClassificationTypeModel> output = new List<CropClassificationTypeModel>();
+            output = await _db.LoadDataAsync<CropClassificationTypeModel, dynamic>(_sp.CropClassificationTypeGet,
+                                                 new
+                                                 { },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
         }
 
         public async Task<List<MeasurementUnitsModel>> MeasurementUnitsGet()
@@ -1132,6 +1146,18 @@ namespace Infrustructure_Layer.DataAccess
             return output;
         }
 
+        public async Task<List<CropsModel>> GetOrganicCrops()
+        {
+            List<CropsModel> output = new List<CropsModel>();
+            output = await _db.LoadDataAsync<CropsModel, dynamic>(_sp.GetOrganicCrops,
+                                                 new
+                                                 { },
+                                                 connectionStringName,
+                                                 true);
+
+            return output;
+        }
+
         public async Task<List<FarmerModel>> GetAllFarmersReport()
         {
             List<FarmerModel> results = await _db.LoadDataAsync<FarmerModel, dynamic>(_sp.GetAllFarmersReport,
@@ -1139,6 +1165,20 @@ namespace Infrustructure_Layer.DataAccess
                               { },
                               connectionStringName, true);
             return results;
+        }
+
+        private DataTable ConvertOrganicCropsToDataTable(List<OrganicCropInput> crops)
+        {
+            var table = new DataTable();
+            table.Columns.Add("CropId", typeof(int));
+            table.Columns.Add("FixedWeight", typeof(double));
+
+            foreach (var crop in crops)
+            {
+                table.Rows.Add(crop.CropId, crop.FixedWeight);
+            }
+
+            return table;
         }
 
         public async Task<int> FarmerCreate(FarmerModel model)
@@ -1153,20 +1193,32 @@ namespace Infrustructure_Layer.DataAccess
             }
             int output = 0;
             string guid = Guid.NewGuid().ToString();
+            string truncatedGuid = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+                    .Replace("=", "")
+                    .Replace("+", "")
+                    .Replace("/", "")
+                    .Substring(0, 8).ToUpper();
+
+            var organicCropTable = ConvertOrganicCropsToDataTable(model.OrganicCrops);
+
             output = await _db.SaveDataAsync(_sp.FarmerCreate,
                                              new
                                              {
-                                                 Names = model.Names,
-                                                 UniqueId = model.UniqueId == null ? guid : model.UniqueId,
+                                                 FirstName = model.FirstName,
+                                                 LastName = model.LastName,
+                                                 Names = model.FirstName + " " + model.LastName,
+                                                 UniqueId = model.UniqueId == null ? truncatedGuid : model.UniqueId,
                                                  NRCNumber = model.NRCNumber,
                                                  Province = model.Province,
                                                  District = model.District,
+                                                 Chiefdom = model.Chiefdom,
                                                  PhoneNumber = model.PhoneNumber,
                                                  Gender = model.Gender,
                                                  DOB = model.DOB,
                                                  CooperativeGroup = model.CooperativeGroup,
                                                  CooperativeGroupId = model.CooperativeGroupId,
-                                                 ProducerGroup = "Comaco",
+                                                 ProducerGroup = model.ProducerGroup,
+                                                 Village = model.Village,
                                                  MembershipStatus = model.MembershipStatus,
                                                  MembershipFrom = model.MembershipFrom,
                                                  MembershipTo = model.MembershipTo,
@@ -1177,9 +1229,11 @@ namespace Infrustructure_Layer.DataAccess
                                                  Validated = model.Validated,
                                                  ValidatedBy = model.ValidatedBy,
                                                  ValidatedOn = model.ValidatedOn,
-                                                 OrganicStatus = model.OrganicStatus,
-                                                 Synced = 1
-                                             },
+                                                 OrganicStatus = "0",
+                                                 Synced = 1,
+                                                 FarmerType = model.FarmerType,
+                                                 OrganicCrops = organicCropTable.AsTableValuedParameter("dbo.OrganicCropType")
+        },
                                              connectionStringName,
                                              true);
             return output;
@@ -1201,17 +1255,21 @@ namespace Infrustructure_Layer.DataAccess
                                               new
                                               {
                                                   Id = model.Id,
-                                                  Names = model.Names,
+                                                  FirstName = model.FirstName,
+                                                  LastName = model.LastName,
+                                                  Names = model.FirstName + " " + model.LastName,
                                                   UniqueId = model.UniqueId,
                                                   NRCNumber = model.NRCNumber,
                                                   Province = model.Province,
                                                   District = model.District,
+                                                  Chiefdom = model.Chiefdom,
                                                   PhoneNumber = model.PhoneNumber,
                                                   Gender = model.Gender,
                                                   DOB = model.DOB,
                                                   CooperativeGroup = model.CooperativeGroup,
                                                   CooperativeGroupId = model.CooperativeGroupId,
                                                   ProducerGroup = model.ProducerGroup,
+                                                  Village = model.Village,
                                                   MembershipStatus = model.MembershipStatus,
                                                   MembershipFrom = model.MembershipFrom,
                                                   MembershipTo = model.MembershipTo,
@@ -1222,8 +1280,9 @@ namespace Infrustructure_Layer.DataAccess
                                                   Validated = model.Validated,
                                                   ValidatedBy = model.ValidatedBy,
                                                   ValidatedOn = model.ValidatedOn,
-                                                  OrganicStatus = model.OrganicStatus,
-                                                  Synced = model.Synced
+                                                  OrganicStatus = "0",
+                                                  Synced = model.Synced,
+                                                  FarmerType = model.FarmerType
                                               },
                                               connectionStringName,
                                               true);

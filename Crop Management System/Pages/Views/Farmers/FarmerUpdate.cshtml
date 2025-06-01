@@ -22,8 +22,12 @@
                     <div class="border border-info rounded p-3">
                         <div class="row">
                             <div class="col-md-6 p-1">
-                                <label class="font-weight-bold">Full Names</label>
-                                <input type="text" class="form-control" name="names" required autocomplete="off">
+                                <label class="font-weight-bold">First Name</label>
+                                <input type="text" class="form-control" name="firstName" id="firstName" required autocomplete="off">
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Last Name</label>
+                                <input type="text" class="form-control" name="lastName" id="lastName" required autocomplete="off">
                             </div>
                             <div class="col-md-6 p-1">
                                 <label class="font-weight-bold ">Phone Number</label>
@@ -62,6 +66,11 @@
                                 </select>
                             </div>
                             <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Chiefdom<i class="icofont-dotted-down"></i></label>
+                                <select class="form-control" name="chiefdom" id="chiefdom">
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
                                 <label class="font-weight-bold">Membership Status<i class="icofont-dotted-down"></i></label>
                                 <select readonly class="form-control" name="membershipStatus" id="membershipStatus" onchange="membershipStatusChangeListener()">
                                     <option value="Inactive">Member</option>
@@ -74,20 +83,41 @@
                                 </select>
                                 <input class="visually-hidden" name="cooperativeGroupId" id="cooperativeGroupId" />
                             </div>
-                            <div class="col-sm-12 col-md-6">
-                                <div class="form-floating form-floating-outline mb-4">
-                                    <select class="form-control" name="organicStatus" id="organicStatus" required>
-                                        <option value=1>Organic</option>
-                                        <option value=0 selected>Normal</option>
-                                    </select>
-                                    <label class="font-weight-bold" for="organicStatus">Organic Status</label>
-                                </div>
+
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Village</label>
+                                <input type="text" class="form-control" name="village" id="village" required autocomplete="off">
                             </div>
-                            @*<div class="col-md-12 p-1">5
-                                    <label class="font-weight-bold ">Role<i class="icofont-dotted-down"></i></label>
-                                    <select class="form-control" name="roleId" id="roleId">
-                                    </select>
-                                </div>*@
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold ">Producer Group</label>
+                                <input type="text" class="form-control" name="producerGroup" id="producerGroup" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 p-1">
+                                <label class="font-weight-bold">Farmer Type</label>
+                                <select class="form-control" name="farmerType" id="farmerType">
+                                    <option value="Comaco" selected>Comaco</option>
+                                    <option value="NonComaco">Non-Comaco</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 p-1">
+    <label class="font-weight-bold">Organic Farmer?</label>
+    <select class="form-control" name="isOrganic" id="isOrganic" onchange="toggleOrganicFields()">
+        <option value="No" selected>No</option>
+        <option value="Yes">Yes</option>
+    </select>
+</div>
+
+<!-- Organic Crops Section -->
+<div class="col-md-12 p-1" id="organicCropsSection" style="display: none;">
+    <label class="font-weight-bold">Organic Crops & Fixed Weights</label>
+    <div id="organicCropsList"></div>
+</div>
+
+<!-- General Fixed Weight for Non-Organic -->
+<div class="col-md-6 p-1" id="generalWeightSection">
+    <label class="font-weight-bold">General Fixed Weight (Optional)</label>
+    <input type="number" step="0.01" class="form-control" name="generalFixedWeight" id="generalFixedWeight" />
+</div>
                         </div>
                     </div>
 
@@ -231,6 +261,7 @@
                     getSelectValue("province", dataList.province);
                     await provinceChangeListener();
                     getSelectValue("district", dataList.district);
+                    getSelectValue("chiefdom", dataList.chiefdom);
                     getSelectValue("gender", dataList.gender);
                     getSelectValue("verifiedString", dataList.verified);
                     membershipStatus = dataList.membershipStatus;
@@ -243,6 +274,7 @@
                     }
                     getSelectValue("cooperativeGroup", dataList.cooperativeGroup);
                     getSelectValue("organicStatus", dataList.organicStatus);
+                    getSelectValue("farmerType", dataList.farmerType);
                 }
             }
         });
@@ -269,4 +301,44 @@
         });
         $("#btnSpinner").addClass('d-none');
     }
+
+
+    function toggleOrganicFields() {
+    const isOrganic = document.getElementById("isOrganic").value === "Yes";
+    document.getElementById("organicCropsSection").style.display = isOrganic ? "block" : "none";
+    document.getElementById("generalWeightSection").style.display = isOrganic ? "none" : "block";
+
+    if (isOrganic) {
+        await makeGetRequest(baseUrl + "getOrganicCrops").then(response => {
+            if (response != null) {
+                var results = response.results;
+                generateOrganicCropsInputs(results);
+            }
+        });
+    }
+}
+
+function generateOrganicCropsInputs(crops) {
+    const container = document.getElementById("organicCropsList");
+    container.innerHTML = ""; // clear existing
+
+    crops.forEach(crop => {
+        const row = document.createElement("div");
+        row.classList.add("row", "mb-2");
+
+        row.innerHTML = `
+            <div class="col-md-6">
+                <label>${crop.name}</label>
+                <input type="hidden" name="organicCropIds[]" value="${crop.id}" />
+                <input type="checkbox" class="form-check-input" name="selectedOrganicCrops[]" value="${crop.id}" />
+                <span class="ml-2">Enable</span>
+            </div>
+            <div class="col-md-6">
+                <label>Fixed Weight for ${crop.name}</label>
+                <input type="number" step="0.01" class="form-control" name="cropFixedWeight_${crop.id}" />
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
 </script>

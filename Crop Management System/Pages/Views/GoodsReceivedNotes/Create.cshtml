@@ -66,10 +66,7 @@
                                 <input readonly type="text" class="form-control" name="fromLocName" id="fromLocName" placeholder="From Location Name" />
                                 <label for="fromLocName">Name</label>
                             </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input readonly type="text" class="form-control" name="bulkingPoint" id="bulkingPoint" placeholder="Bulking Point" />
-                                <label for="bulkingPoint">Bulking Point</label>
-                            </div>
+                            <input type="hidden" name="bulkingPoint" id="bulkingPoint" placeholder="Bulking Point" />
                         </div>
                     </div>
                 </div>
@@ -83,14 +80,9 @@
                     </div>
                     <div class="card-body">
                         <div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input readonly type="text" class="form-control" name="toLoc" id="toLoc" placeholder="To Location Code" />
-                                <label for="toLoc">Code</label>
-                            </div>
-                            <div class="form-floating form-floating-outline mb-4">
-                                <input readonly type="text" class="form-control" name="toLocName" id="toLocName" placeholder="To Location Name" />
-                                <label for="toLocName">Name</label>
-                            </div>
+                            <input type="hidden" name="toLoc" id="toLoc" placeholder="To Location Code" />
+                            <input type="hidden" name="toLocName" id="toLocName" placeholder="To Location Name" />
+
                             <div class="form-floating form-floating-outline mb-4">
                                 <input readonly type="text" class="form-control" name="warehouseCode" id="warehouseCode" placeholder="Warehouse Code" />
                                 <label for="warehouseCode">Warehouse Code</label>

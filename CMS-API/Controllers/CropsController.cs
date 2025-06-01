@@ -68,6 +68,22 @@ namespace CMS_API.Controllers
             }
         }
 
+        //get
+        [HttpGet]
+        [Route("getCropClassificationType")]
+        public async Task<ActionResult<CropClassificationTypeModel>> getCropClassificationType()
+        {
+            try
+            {
+                var output = await _db.CropClassificationTypeGet();
+                return _response.getResponse(output, "Crop Classification Units not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         //getAll
         [HttpGet]
         [Route("getAllCrops")]
@@ -93,6 +109,21 @@ namespace CMS_API.Controllers
             {
                 var output = await _db.GetAllCrops();
                 return _response.getResponse(output, "Crops not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getOrganicCrops")]
+        public async Task<ActionResult<IEnumerable<CropsModel>>> getOrganicCrops()
+        {
+            try
+            {
+                var output = await _db.GetOrganicCrops();
+                return _response.getResponse(output, "Organic Crops not found");
             }
             catch (Exception e)
             {
