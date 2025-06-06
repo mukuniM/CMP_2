@@ -1316,7 +1316,35 @@ namespace Infrustructure_Layer.DataAccess
                                                  },
                                                  connectionStringName,
                                                  true);
+
+            foreach (var request in output)
+            {
+                if (!string.IsNullOrEmpty(request.FarmerCropTypeJson))
+                {
+                    request.FarmerCropTypeModel = DeserializeFarmerCropTypeModelList(request.FarmerCropTypeJson);
+                }
+                else
+                {
+                    request.FarmerCropTypeModel = new List<FarmerCropType>(); // Ensure it's not null
+                }
+            }
             return output;
+        }
+
+        private List<FarmerCropType> DeserializeFarmerCropTypeModelList(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<FarmerCropType>();
+
+            try
+            {
+                return JsonConvert.DeserializeObject<List<FarmerCropType>>(json);
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                return new List<FarmerCropType>();
+            }
         }
 
         public async Task<FarmerModel> FarmersGetFromNrc(string Nrc)
