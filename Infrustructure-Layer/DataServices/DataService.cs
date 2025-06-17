@@ -1183,110 +1183,127 @@ namespace Infrustructure_Layer.DataAccess
 
         public async Task<int> FarmerCreate(FarmerModel model)
         {
-            if (model.ValidatedBy != null)
-            {
-                model.Validated = 1;
-            }
-            else
-            {
-                model.Validated = 0;
-            }
             int output = 0;
-            string guid = Guid.NewGuid().ToString();
-            string truncatedGuid = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
-                    .Replace("=", "")
-                    .Replace("+", "")
-                    .Replace("/", "")
-                    .Substring(0, 8).ToUpper();
+            try
+            {
+                if (model.ValidatedBy != null)
+                {
+                    model.Validated = 1;
+                }
+                else
+                {
+                    model.Validated = 0;
+                }
+                
+                string guid = Guid.NewGuid().ToString();
+                string truncatedGuid = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+                        .Replace("=", "")
+                        .Replace("+", "")
+                        .Replace("/", "")
+                        .Substring(0, 8).ToUpper();
 
-            var organicCropTable = ConvertOrganicCropsToDataTable(model.OrganicCrops);
+                var organicCropTable = ConvertOrganicCropsToDataTable(model.OrganicCrops);
 
-            output = await _db.SaveDataAsync(_sp.FarmerCreate,
-                                             new
-                                             {
-                                                 FirstName = model.FirstName,
-                                                 LastName = model.LastName,
-                                                 Names = model.FirstName + " " + model.LastName,
-                                                 UniqueId = model.UniqueId == null ? truncatedGuid : model.UniqueId,
-                                                 NRCNumber = model.NRCNumber,
-                                                 Province = model.Province,
-                                                 District = model.District,
-                                                 Chiefdom = model.Chiefdom,
-                                                 PhoneNumber = model.PhoneNumber,
-                                                 Gender = model.Gender,
-                                                 DOB = model.DOB,
-                                                 CooperativeGroup = model.CooperativeGroup,
-                                                 CooperativeGroupId = model.CooperativeGroupId,
-                                                 ProducerGroup = model.ProducerGroup,
-                                                 Village = model.Village,
-                                                 MembershipStatus = model.MembershipStatus,
-                                                 MembershipFrom = model.MembershipFrom,
-                                                 MembershipTo = model.MembershipTo,
-                                                 ModifiedBy = model.ModifiedBy,
-                                                 ModifiedOn = model.ModifiedOn,
-                                                 CreatedBy = model.CreatedBy,
-                                                 CreatedOn = model.CreatedOn,
-                                                 Validated = model.Validated,
-                                                 ValidatedBy = model.ValidatedBy,
-                                                 ValidatedOn = model.ValidatedOn,
-                                                 OrganicStatus = "0",
-                                                 Synced = 1,
-                                                 FarmerType = model.FarmerType,
-                                                 OrganicCrops = organicCropTable.AsTableValuedParameter("dbo.OrganicCropType")
-        },
-                                             connectionStringName,
-                                             true);
-            return output;
+                output = await _db.SaveDataAsync(_sp.FarmerCreate,
+                                                 new
+                                                 {
+                                                     FirstName = model.FirstName,
+                                                     LastName = model.LastName,
+                                                     Names = model.FirstName + " " + model.LastName,
+                                                     UniqueId = model.UniqueId == null ? truncatedGuid : model.UniqueId,
+                                                     NRCNumber = model.NRCNumber,
+                                                     Province = model.Province,
+                                                     District = model.District,
+                                                     Chiefdom = model.Chiefdom,
+                                                     PhoneNumber = model.PhoneNumber,
+                                                     Gender = model.Gender,
+                                                     DOB = model.DOB,
+                                                     CooperativeGroup = model.CooperativeGroup,
+                                                     CooperativeGroupId = model.CooperativeGroupId,
+                                                     ProducerGroup = model.ProducerGroup,
+                                                     Village = model.Village,
+                                                     MembershipStatus = model.MembershipStatus,
+                                                     MembershipFrom = model.MembershipFrom,
+                                                     MembershipTo = model.MembershipTo,
+                                                     ModifiedBy = model.ModifiedBy,
+                                                     ModifiedOn = model.ModifiedOn,
+                                                     CreatedBy = model.CreatedBy,
+                                                     CreatedOn = model.CreatedOn,
+                                                     Validated = model.Validated,
+                                                     ValidatedBy = model.ValidatedBy,
+                                                     ValidatedOn = model.ValidatedOn,
+                                                     OrganicStatus = "0",
+                                                     Synced = 1,
+                                                     FarmerType = model.FarmerType,
+                                                     OrganicCrops = organicCropTable.AsTableValuedParameter("dbo.OrganicCropType")
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+                return output;
+            } catch (Exception e)
+            {
+                await LogActivity("Mobile", "Insert Farmer: ", model.Id.ToString(), "Create Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
+                return output;
+            }
         }
 
         public async Task<int> FarmerUpdate(FarmerModel model)
         {
-            if (model.ValidatedBy != null)
-            {
-                model.Validated = 1;
-            }
-            else
-            {
-                model.Validated = 0;
-            }
-
             int output = 0;
-            output = await _db.SaveDataAsync(_sp.FarmerUpdate,
-                                              new
-                                              {
-                                                  Id = model.Id,
-                                                  FirstName = model.FirstName,
-                                                  LastName = model.LastName,
-                                                  Names = model.FirstName + " " + model.LastName,
-                                                  UniqueId = model.UniqueId,
-                                                  NRCNumber = model.NRCNumber,
-                                                  Province = model.Province,
-                                                  District = model.District,
-                                                  Chiefdom = model.Chiefdom,
-                                                  PhoneNumber = model.PhoneNumber,
-                                                  Gender = model.Gender,
-                                                  DOB = model.DOB,
-                                                  CooperativeGroup = model.CooperativeGroup,
-                                                  CooperativeGroupId = model.CooperativeGroupId,
-                                                  ProducerGroup = model.ProducerGroup,
-                                                  Village = model.Village,
-                                                  MembershipStatus = model.MembershipStatus,
-                                                  MembershipFrom = model.MembershipFrom,
-                                                  MembershipTo = model.MembershipTo,
-                                                  ModifiedBy = model.ModifiedBy,
-                                                  ModifiedOn = model.ModifiedOn,
-                                                  CreatedBy = model.CreatedBy,
-                                                  CreatedOn = model.CreatedOn,
-                                                  Validated = model.Validated,
-                                                  ValidatedBy = model.ValidatedBy,
-                                                  ValidatedOn = model.ValidatedOn,
-                                                  OrganicStatus = "0",
-                                                  Synced = model.Synced,
-                                                  FarmerType = model.FarmerType
-                                              },
-                                              connectionStringName,
-                                              true);
-            return output;
+            try
+            {
+                if (model.ValidatedBy != null)
+                {
+                    model.Validated = 1;
+                }
+                else
+                {
+                    model.Validated = 0;
+                }
+
+                output = await _db.SaveDataAsync(_sp.FarmerUpdate,
+                                                  new
+                                                  {
+                                                      Id = model.Id,
+                                                      FirstName = model.FirstName,
+                                                      LastName = model.LastName,
+                                                      Names = model.FirstName + " " + model.LastName,
+                                                      UniqueId = model.UniqueId,
+                                                      NRCNumber = model.NRCNumber,
+                                                      Province = model.Province,
+                                                      District = model.District,
+                                                      Chiefdom = model.Chiefdom,
+                                                      PhoneNumber = model.PhoneNumber,
+                                                      Gender = model.Gender,
+                                                      DOB = model.DOB,
+                                                      CooperativeGroup = model.CooperativeGroup,
+                                                      CooperativeGroupId = model.CooperativeGroupId,
+                                                      ProducerGroup = model.ProducerGroup,
+                                                      Village = model.Village,
+                                                      MembershipStatus = model.MembershipStatus,
+                                                      MembershipFrom = model.MembershipFrom,
+                                                      MembershipTo = model.MembershipTo,
+                                                      ModifiedBy = model.ModifiedBy,
+                                                      ModifiedOn = model.ModifiedOn,
+                                                      CreatedBy = model.CreatedBy,
+                                                      CreatedOn = model.CreatedOn,
+                                                      Validated = model.Validated,
+                                                      ValidatedBy = model.ValidatedBy,
+                                                      ValidatedOn = model.ValidatedOn,
+                                                      OrganicStatus = "0",
+                                                      Synced = model.Synced,
+                                                      FarmerType = model.FarmerType
+                                                  },
+                                                  connectionStringName,
+                                                  true);
+                return output;
+            }
+            catch (Exception e)
+            {
+                await LogActivity("Mobile", "Update Farmer: ", model.Id.ToString(), "Update Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
+                return output;
+            }
+            
         }
 
         public async Task FarmerDelete(int Id)

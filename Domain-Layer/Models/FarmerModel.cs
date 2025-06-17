@@ -63,7 +63,7 @@ namespace Domain_Layer.Models
     public class FarmerCropType
     {
         public int Id { get; set; }
-        public int FarmerId { get; set; }
+        public string FarmerUniqueId { get; set; }
         public int CropId { get; set; }
         public float FixedWeightValue { get; set; }
         public int FixedWeightStatus { get; set; }

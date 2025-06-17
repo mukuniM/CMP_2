@@ -126,6 +126,8 @@ namespace CMS_API.Controllers
                     }
                     catch (Exception e)
                     {
+
+                        await email.emailLogger("jomaranna1@gmail.com", e.Message, "API Exception");
                         jsonResponseArray.Add(new ResponseModel
                         {
                             error = true,
@@ -138,7 +140,7 @@ namespace CMS_API.Controllers
             }
             catch (Exception e)
             {
-                await email.emailLogger("muyangwam@netone.co.zm", e.Message, "API Exception");
+                await email.emailLogger("jomaranna1@gmail.com", e.Message, "API Exception");
                 return _response.errorResponse(e.Message);
             }
         }
