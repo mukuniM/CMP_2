@@ -108,8 +108,15 @@ namespace Domain_Layer.Models
         public string BudgetRequestProcurementModelJson { get; set; }
         public List<BudgetRequestExpenseModel> BudgetRequestExpenseModel { get; set; }
         public List<BudgetRequestProcurementModel> BudgetRequestProcurementModel { get; set; }
-       
+        public string BudgetRequestTypeName { get; set; }
 
+
+    }
+
+    public class BudgetRequestCostDescriptionModel
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
     }
 
     public class BudgetRequestProcurementModel

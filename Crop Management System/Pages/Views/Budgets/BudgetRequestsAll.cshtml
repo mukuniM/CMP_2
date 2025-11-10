@@ -158,10 +158,11 @@
                             <tr>
                                 <th>Request Code</th>
                                 <th>Description</th>
-                                <th>Support Center</th>
-                                <th>Created Date</th>
-                                <th>Crop Name</th>
-                                <th>Crop Cost</th>
+                                <th>Type</th>
+                                <th>FSC</th>
+                                <th>Created</th>
+                                <th>CropName</th>
+                                <th>CropCost</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -200,6 +201,10 @@
                         <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="modal-label">Request Description</div>
                             <div class="modal-value" id="requestDescription"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Type</div>
+                            <div class="modal-value" id="budgetRequestTypeName"></div>
                         </div>
                         <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="modal-label">Province/Region Name</div>
@@ -257,11 +262,26 @@
                             <div class="modal-label">Date Created</div>
                             <div class="modal-value" id="createdOn"></div>
                         </div>
-                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost1"></div>
-                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost2"></div>
-                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost3"></div>
-                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost4"></div>
-                        <div class="col-sm-6 col-md-4 col-lg-3" id="dsaCost5"></div>
+                        
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Expenses</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+                        <div class="" id="expenses"></div>
+
+                        <div class="col-12">
+                            <div class="modal-title mt-2" style="font-weight: bold;">Totals</div>
+                            <hr style="border: 1px solid #333; margin: 5px 0 10px;" />
+                        </div>
+
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Total Expenses</div>
+                            <div class="modal-value" id="totalExpenses"></div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                            <div class="modal-label">Cost/KG</div>
+                            <div class="modal-value" id="costKg"></div>
+                        </div>
 
                         <div class="col-12">
                             <div class="modal-title mt-2" style="font-weight: bold;">Approvers</div>
@@ -713,6 +733,7 @@
                     var row = [
                         `<label class="small"><b>${result.requestCode}</b></label>`,
                         `<label class="small"><b>${result.requestDescription}</b></label>`,
+                        `<label class="small"><b>${result.budgetRequestTypeName}</b></label>`,
                         `<label class="small"><b>${result.districtName}</b></label>`,
                         `<label class="small"><b>${getDateTimeValue(result.createdOn)}</b></label>`,
                         `<label class="small"><b>${result.cropName}</b></label>`,
@@ -797,41 +818,67 @@
     }
 
     function viewDetails(result) {
+        var expenses = [];
         if (typeof result === "string") {
-            result = JSON.parse(result);
+        result = JSON.parse(result);
+    }
+        result.budgetRequestExpenseModel.forEach(function (item) {
+        var description = item.dsaDescription;
+        var amount = parseFloat(item.dsaCost) || 0;
+
+        if (description && amount > 0) {
+            expenses.push({
+                dsaDescription: description,
+                dsaCost: amount
+            });
         }
-        console.log(result);
+    });
         var userId = getCookie("userId");
         $('#id').val(result.id);
         $('#requestCode').html(result.requestCode);
         $('#requestDescription').html(result.requestDescription);
+        $('#budgetRequestTypeName').html(result.budgetRequestTypeName);
         $('#provinceName').html(result.provinceName);
         $('#status').html(result.workFlowStatus);
         $('#districtName').html(result.districtName);
         $('#chiefdomName').html(result.chiefdomName);
         $('#transporter').html(result.transporter);
-        $('#transportCost').html(converToMoneyFormat(result.transportCost));
         $('#cropCode').html(result.cropCode);
         $('#cropName').html(result.cropName);
         $('#priceType').html(result.priceType);
         var kilograms = parseFloat(result.kilograms) || 0;
         var unitPrice = parseFloat(result.unitPrice) || 0;
+        var cropCost = parseFloat(result.cropCost);
+        var transportCost = parseFloat(result.transportCost);
+        // Calculate total sum of dsaCost
+        var totalDSACost = expenses.reduce(function (sum, expense) {
+            return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
+        }, 0);
+        var totalExpenses = cropCost + transportCost + totalDSACost;
+        var costPerKg = totalExpenses / kilograms;
         $('#kilograms').html(kilograms);
         $('#unitPrice').html(converToMoneyFormat(unitPrice));
-        $('#cropCost').html(converToMoneyFormat(kilograms * unitPrice));
-        $('#dsaCost1Description').html(result.dsaCost1Description);
-        $('#dsaCost1').html(result.dsaCost1);
-        for (let i = 1; i <= 5; i++) {
-            const dsaCost = result[`dsaCost${i}`];
-            const dsaCostDescription = result[`dsaCost${i}Description`];
+        $('#cropCost').html(cropCost);
+        $('#transportCost').html(transportCost);
+        $('#totalExpenses').html(converToMoneyFormat(totalExpenses));
+        $('#costKg').html(converToMoneyFormat(costPerKg));
 
-            if (dsaCostDescription != null) {
-                $(`#dsaCost${i}`).html(`
-                                <div class="modal-label">${dsaCostDescription}</div>
-                                    <div class="modal-value">${converToMoneyFormat(dsaCost)}</div>
-                            `);
-            }
-        }
+        var expensesContainer = $('#expenses');
+        expensesContainer.empty();
+
+            var gridContainer = $('<div class="row" style="margin: 0px;"></div>'); // create once outside the loop
+
+    $.each(expenses, function (index, expense) {
+        var gridItem = $('<div class="col-sm-6 col-md-4 col-lg-3 mb-2">'); // optional spacing with mb-2
+        gridItem.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
+        gridItem.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
+
+        gridContainer.append(gridItem);
+    });
+
+    expensesContainer.append(gridContainer); // append row once after loop
+
+
         $('#createdBy').html(result.createdBy);
         $('#createdOn').html(getDateTimeValue(result.createdOn));
 
@@ -883,10 +930,10 @@
 
         // Check if edit button is needed
 
-        if (parseInt(result.userId) === parseInt(userId) && ['Pending', 'Awaiting Approval', 'Declined'].includes(result.workflowStatus)) {
-            var editButton = $('<button id="btnEdit" type="button" class="btn btn-primary" onclick="edit();">Edit</button>');
-            modalFooter.append(editButton);
-        }
+            if (parseInt(result.userId) === parseInt(userId) && ['Pending', 'Awaiting Approval', 'Declined'].includes(result.workflowStatus)) {
+        var editButton = $('<button id="btnEdit" type="button" class="btn btn-primary" onclick="edit();">Edit</button>');
+        modalFooter.append(editButton);
+    }
 
         var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>');
         modalFooter.append(printButton);

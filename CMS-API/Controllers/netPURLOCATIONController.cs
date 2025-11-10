@@ -488,6 +488,48 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("mobile/getAllLocation")]
+        public async Task<ActionResult<IEnumerable<netPurLocationModel>>> GetAllLocationMobile()
+        {
+            try
+            {
+                var output = await _db.LocationGetAll();
+                if (output != null)
+                {
+                    PaginationData paginationData = new PaginationData
+                    {
+                        tablename = "netPURLOCATION",
+                        Column = "LOCATION",
+                        Id = "",
+                        rowCount = 750
+                    };
+                    var paginationDataa = await _db.PaginationData(paginationData);
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = paginationDataa.TotalRows,
+                        TotalPage = paginationDataa.TotalPage,
+                        results = output
+                    };
+                    return Ok(response);
+                }
+                else
+                {
+                    ResponseModel response = new ResponseModel
+                    {
+                        error = true,
+                        errorMessage = "Location does not exist"
+                    };
+                    return Ok(response);
+                }
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getBulkingPointByCode")]
         public async Task<ActionResult<IEnumerable<netPurLocationModel>>> getBulkingPointByCode(string bulkingCode)
         {

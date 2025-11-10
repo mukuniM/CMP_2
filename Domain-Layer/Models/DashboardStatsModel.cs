@@ -9,6 +9,7 @@ namespace Domain_Layer.Models
         public int TransactionsCount { get; set; }
         public int FarmerCount { get; set; }
         public float TotalBags { get; set; }
+        public float TotalCost { get; set; }
         public float Revenue { get; set; }
         public int CooperativeCount { get; set; }
         public int ChiefdomCount { get; set; }

@@ -169,6 +169,7 @@
                 var district = response.results.district;
                 var province = response.results.province;
                 var permissions = JSON.stringify(response.results.permissionsModel);
+                console.log(permissions)
 
                 // Add to cookie
                 setCookie("userId", userId, 10);

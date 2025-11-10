@@ -60,7 +60,8 @@ namespace Infrustructure_Layer.Services
         public string DevicesDelete = baseValue + "DevicesDelete";
         public string DevicesGet = baseValue + "DevicesGet";
         public string DeviceSettingsGet = baseValue + "DeviceSettingsGet";
-        public string DevicesUpdatePrcn = baseValue + "DevicesUpdatePrcn";
+        public string DevicesUpdateBrn = baseValue + "DevicesUpdateBrn";
+        public string DevicesUpdateLo = baseValue + "DevicesUpdateLo";
         public string DevicesGetByLocation = baseValue + "DevicesGetByLocation";
         public string DeviceSync = baseValue + "DeviceSync";
         public string DevicesGetStatus = baseValue + "DevicesGetStatus";
@@ -133,6 +134,7 @@ namespace Infrustructure_Layer.Services
         public string BudgetRequestsGetPending = baseValue + "BudgetRequestsGetPending";
         public string BudgetRequestsGetReconcile = baseValue + "BudgetRequestsGetReconcile";
         public string GetAllBudgetRequests = baseValue + "GetAllBudgetRequests";
+        public string BudgetRequestTypeGetAll = baseValue + "BudgetRequestTypeGetAll";
         public string GetAllBudgetRequestRetirements = baseValue + "GetAllBudgetRequestRetirements";
         public string BudgetRequestRetirementList = baseValue + "BudgetRequestRetirementList";
         public string BudgetRequestAdjustmentList = baseValue + "BudgetRequestAdjustmentList";
@@ -197,6 +199,7 @@ namespace Infrustructure_Layer.Services
         public string FarmerDelete = baseValue + "FarmersDelete";
         public string FarmerGet = baseValue + "FarmersGet";
         public string FarmerGetByLocation = baseValue + "FarmerGetByLocation";
+        public string FarmerGetByLocationV2 = baseValue + "FarmerGetByLocationV2";
         public string FarmerGetAll = baseValue + "FarmersGetAll";
         public string FarmersGetFromNrc = baseValue + "FarmersGetFromNrc";
         public string GetAllFarmersReport = baseValue + "GetAllFarmersReport";
@@ -231,6 +234,13 @@ namespace Infrustructure_Layer.Services
         public string TransactionsGet = baseValue + "TransactionsGet";
         public string TransactionsGetByPRCN = baseValue + "TransactionsGetByPRCN";
         public string TransactionsGetAll = baseValue + "TransactionsGetAll";
+
+        //PRICING
+        public string PricingCreate = baseValue + "PricingCreate";
+        public string PricingGet = baseValue + "PricingGet";
+        public string PricingGetAll = baseValue + "PricingGetAll";
+        public string PricingGetByLocation = baseValue + "PricingGetByLocation";
+        public string PricingGetByReferenceNo = baseValue + "PricingGetByReferenceNo";
 
         //PRCN
         public string BRNCreate = baseValue + "BRNCreate";
@@ -273,6 +283,7 @@ namespace Infrustructure_Layer.Services
         //stats 
         public string DeviceStats = baseValue + "DeviceStats";
         public string DashboardStats = baseValue + "DashboardStats";
+        public string DashboardStatsVersion2 = baseValue + "GetDashboardData";
         public string DashboardWeeklyStats = baseValue + "DashboardStatsWeeklyOverview";
         public string DashboardStatsTonnage = baseValue + "DashboardStatsTonnage";
         public string BudgetVarianceByItem = baseValue + "BudgetVarianceByItem";
@@ -291,6 +302,7 @@ namespace Infrustructure_Layer.Services
         public string TransactionStatsByChiefdom = baseValue + "TransactionStatsByChiefdom";
         public string LoadingStatsByChiefdom = baseValue + "LoadingStatsByChiefdom";
         public string GoodsReceivedStatsByChiefdom = baseValue + "GoodsReceivedStatsByChiefdom";
+        public string GoodsReceivedStatsGetFiltered = baseValue + "GoodsReceivedStatsGetFiltered";
         public string TransactionStatsByYear = baseValue + "TransactionStatsByYear";
         public string TransactionStatsByWeek = baseValue + "TransactionStatsByWeek";
         public string TransactionStatsBySatelietSales = baseValue + "TransactionStatsBySatelietSales";
@@ -307,6 +319,7 @@ namespace Infrustructure_Layer.Services
         public string LOGetByLocation = baseValue + "LOGetByLocation";
         public string LOGetById = baseValue + "LOGetById";
         public string LOGetByLocationFiltered = baseValue + "LOGetByLocationFiltered";
+        public string LoadingStatsGetFiltered = baseValue + "LoadingStatsGetFiltered";
         public string LOGetAllReport = baseValue + "LOGetAllReport";
         public string LOGetByDocNo = baseValue + "LOGetByDocNo";
         public string LOSearchByDocNo = baseValue + "LOSearchByDocNo";
@@ -369,6 +382,7 @@ namespace Infrustructure_Layer.Services
         public string StockMovementGet = baseValue + "StockMovementGet";
         public string StockTakeGet = baseValue + "StockTakeGet";
 
+        public string GetAllCostDescriptions = baseValue + "GetAllCostDescriptions";
 
         public string NetWarehouseCreate = baseValue + "NetWarehouseCreate";
         public string NetWarehouseUpdate = baseValue + "NetWarehouseUpdate";

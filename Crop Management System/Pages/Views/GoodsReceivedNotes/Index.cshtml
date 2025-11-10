@@ -142,12 +142,12 @@
                         <div class="d-flex align-items-center">
                             <div class="avatar">
                                 <div class="avatar-initial bg-info rounded shadow">
-                                    <i class="mdi mdi-currency-usd mdi-24px"></i>
+                                    <i class="mdi mdi-check-circle mdi-24px"></i>
                                 </div>
                             </div>
                             <div class="ms-3">
-                                <div class="small mb-1">Cost</div>
-                                <h5 class="mb-0" id="valueCount">K0</h5>
+                                <div class="small mb-1">Retired</div>
+                                <h5 class="mb-0" id="completedCount">0</h5>
                             </div>
                         </div>
                     </div>
@@ -654,6 +654,17 @@
         console.log(formData);
         try
         {
+            var responseStats = await makePostRequest(formData, baseUrl + "GoodsReceivedStatsGetFiltered");
+            if (responseStats != null) {
+                console.log("Response Stats: ");
+                console.log(responseStats.results);
+                var dataList = responseStats.results;
+                $('#pendingCount').html(dataList.pendingCount == "null" ? 0 : dataList.pendingCount);
+                $('#receivedValue').html(dataList.receivedValue == "null" ? 0 : dataList.receivedValue);
+                $('#varianceValue').html(dataList.varianceValue == "null" ? 0 : dataList.varianceValue);
+                $('#completedCount').html(dataList.completedCount == "null" ? 0 : dataList.completedCount);
+            }
+
             var response = await makePostRequest(formData, baseUrl + `GRNGetByLocationFiltered`);
             if (response != null) {
                 var results = response.results;

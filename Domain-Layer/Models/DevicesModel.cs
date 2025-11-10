@@ -13,6 +13,8 @@ namespace Domain_Layer.Models
         public string DeviceId { get; set; }
         public string Prefix { get; set; }
         public string LastPrcnNumber { get; set; }
+        public int LastBrnNumber { get; set; }
+        public int LastLoNumber { get; set; }
         public string Location { get; set; }
         public string Province { get; set; }
         public string District { get; set; }

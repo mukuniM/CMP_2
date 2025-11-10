@@ -17,6 +17,7 @@ namespace Domain_Layer.Models
         public float VarianceValue { get; set; }
         public float ValueCount { get; set; }
         public int PendingCount { get; set; }
+        public int CompletedCount { get; set; }
         public int FarmersSelling { get; set; }
         public int MembershipStatus { get; set; }
         public int ActiveMembershipStatus { get; set; }

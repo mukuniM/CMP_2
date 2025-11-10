@@ -303,7 +303,7 @@
     }
 
 
-    function toggleOrganicFields() {
+    async function toggleOrganicFields() {
     const isOrganic = document.getElementById("isOrganic").value === "Yes";
     document.getElementById("organicCropsSection").style.display = isOrganic ? "block" : "none";
     document.getElementById("generalWeightSection").style.display = isOrganic ? "none" : "block";

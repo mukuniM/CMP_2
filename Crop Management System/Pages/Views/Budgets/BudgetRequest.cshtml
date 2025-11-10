@@ -119,6 +119,7 @@
                         <input class="visually-hidden" name="UserName" id="userName" />
                         <input class="visually-hidden" name="ReferenceNumber" id="referenceNumber" />
                         <input class="visually-hidden" name="RequestCode" id="requestCode" />
+                        <input class="visually-hidden" name="BudgetRequestType" id="budgetRequestType" />
                     </div>
                     <div class="card-body">
                         <div>
@@ -131,6 +132,12 @@
                             <div class="form-floating form-floating-outline mb-4">
                                 <textarea style="min-height: 110px;" class="form-control" name="RequestDescription" id="requestDescription"></textarea>
                                 <label for="requestDescription">Request Description</label>
+                            </div>
+                            <div class="form-floating form-floating-outline mb-4">
+                                <span class="d-none spinner-border spinner-grow-sm data-loader-spinner" id="budgetRequestTypeSpinner"></span>
+                                <select class="form-control" name="BudgetRequestType" id="budgetRequestType" required>
+                                </select>
+                                <label for="budgetRequestType">Budget Request Type</label>
                             </div>
                         </div>
                     </div>
@@ -350,7 +357,9 @@
         // Fetch necessary data asynchronously
         await getProvinceData();
         await getCrops();
+        await getCostDescriptions();
         await getCashiers();
+        await getBudgetRequestTypes();
 
         if (budgetRequestIdValue) {
             await getBudgetRequestById(budgetRequestIdValue);
@@ -408,20 +417,10 @@
         dropdown.innerHTML = `<option value="">Select a description...</option>`;
 
         // **Hardcoded descriptions**
-        let descriptions = [
-            "Senior Lead Farmer Allowance",
-            "Loading",
-            "Off Loading",
-            "Driver DSA",
-            "Cashier DSA",
-            "Others",
-            "Food"
-        ];
-
         descriptions.forEach(desc => {
             let option = document.createElement("option");
-            option.value = desc;
-            option.textContent = desc;
+            option.value = desc.name;
+            option.textContent = desc.name;
             dropdown.appendChild(option);
         });
     }
@@ -450,7 +449,8 @@
 
 
     var transporters = [];
-    var crops = []
+    var crops = [];
+    var descriptions = [];
     // Function to fetch crops data
     async function getCrops() {
         await makeGetRequest(baseUrl + "getAllCrops").then(response => {
@@ -464,6 +464,14 @@
                 });
                 cropListenerChange();
 
+            }
+        });
+    }
+
+    async function getCostDescriptions() {
+        await makeGetRequest(baseUrl + "getAllCostDescriptions").then(response => {
+            if (response && response.results) {
+                descriptions = response.results;
             }
         });
     }
@@ -505,6 +513,21 @@
                 });
                 cropListenerChange();
 
+            }
+        });
+    }
+
+    async function getBudgetRequestTypes() {
+            // Clear existing options before adding new ones
+        $('#budgetRequestType').empty();
+        await makeGetRequest(baseUrl + `getAllBudgetRequestType`).then(response => {
+            if (response && response.results) {
+                response.results.forEach(dataList => {
+                    $('#budgetRequestType').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.name.trim(),
+                    }));
+                });
             }
         });
     }

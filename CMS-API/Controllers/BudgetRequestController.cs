@@ -245,6 +245,44 @@ namespace CMS_API.Controllers
         }
 
         [HttpGet]
+        [Route("getAllBudgetRequestType")]
+        public async Task<ActionResult<BudgetRequestTypeModel>> BudgetRequestTypeGetAll()
+        {
+            try
+            {
+                var output = await _db.BudgetRequestTypeGetAll();
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Request Type found");
+                }
+                return _response.getResponse(output, "Budget Request Type not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("getAllCostDescriptions")]
+        public async Task<ActionResult<BudgetRequestCostDescriptionModel>> GetAllCostDescriptions()
+        {
+            try
+            {
+                var output = await _db.GetAllCostDescriptions();
+                if (output != null)
+                {
+                    return _response.getResponse(output, "Budget Request Cost Found");
+                }
+                return _response.getResponse(output, "Budget Request Cost not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpGet]
         [Route("getBudgetRetirementList")]
         public async Task<ActionResult<BudgetRequestRetirementModel>> GetBudgetRequestRetirementList(string code, int user)
         {

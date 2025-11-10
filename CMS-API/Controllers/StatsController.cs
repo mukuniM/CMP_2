@@ -202,6 +202,21 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpPost]
+        [Route("LoadingStatsGetFiltered")]
+        public async Task<ActionResult<LoadingOrderDashboardStats>> LoadingStatsGetFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.LoadingStatsGetFiltered(model);
+                return _response.getResponse(output, "Loading Order Stats not found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
         [HttpGet]
         [Route("getLoadingStatsByChiefdom")]
         public async Task<ActionResult<DevicesModel>> LoadingStatsByChiefdom(string chiefdomCode)
@@ -210,6 +225,21 @@ namespace CMS_API.Controllers
             {
                 var output = await _db.LoadingStatsByChiefdom(chiefdomCode);
                 return _response.getResponse(output, "Loading Stats found");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("GoodsReceivedStatsGetFiltered")]
+        public async Task<ActionResult<TransactionStatsModel>> GoodsReceivedStatsGetFiltered([FromBody] TransactionFilter model)
+        {
+            try
+            {
+                var output = await _db.GoodsReceivedStatsGetFiltered(model);
+                return _response.getResponse(output, "Goods Received Stats not found");
             }
             catch (Exception e)
             {

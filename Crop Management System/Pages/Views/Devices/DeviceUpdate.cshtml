@@ -6,7 +6,7 @@
 
 <div class="main-content">
     <div>
-        <h4 class="mt-2">New Device</h4>
+        <h4 class="mt-2">Update Device</h4>
         <ol class="breadcrumb">
             <li class="breadcrumb-item active"><a href="@Url.Page("/Views/Devices/Index")" class="ml-1 mr-1">Device List</a> / Update Device</li>
         </ol>
@@ -89,7 +89,7 @@
                                         </div>
                                         <div class="form-floating form-floating-outline mb-4">
 
-                                            <select class="form-control" name="DeviceBearerId" id="DeviceBearerId">
+                                            <select class="form-control" name="deviceBearerId" id="deviceBearerId">
                                             </select>
                                             <label for="deviceBearerId" class="font-weight-bold">Cashier</label>
                                         </div>
@@ -127,9 +127,29 @@
         }
         await getProvinceData();
         await getNeededData();
+        await getCashiers();
         await getDataForUpdate();
         //displayMainBody();
     });
+
+    async function getCashiers() {
+            // Clear existing options before adding new ones
+        $('#deviceBearerId').empty();
+        var locationValue = document.getElementById("Location").value;
+        await makeGetRequest(baseUrl + `getAllStaffByLocation?location=` + locationValue).then(async response => {
+            if (response != null) {
+
+
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#deviceBearerId').append($('<option>', {
+                        value: dataList.staffId,
+                        text: `${dataList.staffData.firstName} ${dataList.staffData.lastName}`,
+                    }));
+                }
+            }
+        });
+    }
 
     async function getNeededData() {
         await makeGetRequest(baseUrl + `getAllDeviceStatus`).then(async response => {
@@ -139,18 +159,6 @@
                     $('#deviceStatusId').append($('<option>', {
                         value: dataList.id,
                         text: dataList.title,
-                    }));
-                }
-            }
-        });
-
-        await makeGetRequest(baseUrl + `getAllStaffByLocation?location=` + userDistrict).then(async response => {
-            if (response != null) {
-                for (i in response.results) {
-                    var dataList = response.results[i];
-                    $('#deviceBearerId').append($('<option>', {
-                        value: dataList.staffId,
-                        text: `${dataList.staffData.firstName} ${dataList.staffData.lastName}`,
                     }));
                 }
             }
@@ -263,19 +271,22 @@
         if (response != null) {
             if (!response.error) {
                 var dataList = response.results;
+                console.log(dataList)
                 $('input[name=DeviceId]').val(dataList.deviceId);
                 $('input[name=SerialNumber]').val(dataList.serialNumber);
                 $('input[name=Title]').val(dataList.title);
                 $('input[name=Prefix]').val(dataList.prefix);
                 $('input[name=Location]').val(dataList.location);
-                getSelectValue("DeviceBearerId", dataList.deviceBearerId);
-                getSelectValue("Status", dataList.status);
+                getSelectValue("deviceStatusId", dataList.deviceStatusId.toString());
+                getSelectValue("status", dataList.status);
                 getSelectValue("provinceId", dataList.province);
                 await provinceChangeListener();
                 getSelectValue("districtId", dataList.district);
                 await districtChangeListener();
                 getSelectValue("sateliteId", dataList.location);
-                //await provinceChangeListener(dataList.district);
+                await sateliteChangeListener();
+                await getCashiers();
+                getSelectValue("deviceBearerId", dataList.deviceBearerId.toString());
             }
         }
         $("#pageSpinner").addClass('d-none');

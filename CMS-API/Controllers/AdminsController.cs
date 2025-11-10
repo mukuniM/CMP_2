@@ -40,7 +40,7 @@ namespace CMS_API.Controllers
                 if (userData == null)
                 {
                     var output = await _db.AdminsCreate(model);
-                    if (output == null)
+                    if (output != null && output != 0)
                     {
                         // Assuming the email handler logic is similar to OnGetSendMailAsync
                         var accountData = await _db.UsersGetByEmail(model.UserData.Email);

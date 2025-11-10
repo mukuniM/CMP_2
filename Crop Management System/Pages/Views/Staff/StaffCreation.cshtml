@@ -210,7 +210,8 @@
                     $('input[name=phoneNumber]').val(dataList.staffData.phoneNumber);
                     $('input[name=dob]').val(getDateValue(dataList.staffData.dob));
                     $('input[name=location]').val(dataList.location);
-                    getSelectValue("roleId", dataList.staffData.rolesModel.title);
+                    getSelectValue("accountStatusId", dataList.staffData.accountStatus.id.toString());
+                    getSelectValue("roleId", dataList.staffData.rolesModel.id.toString());
                     getSelectValue("gender", dataList.staffData.gender);
                 }
             }

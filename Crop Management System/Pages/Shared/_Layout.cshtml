@@ -551,6 +551,17 @@
                             </li>
                         </ul>
                     </div>
+
+                    <!-- PRICING TRANSACTIONS -->
+                    <div class="col-lg-3">
+                        <ul id="pricing-section" class="list-unstyled" style="font-size: 0.75rem;; display:none">
+                            <li class="dropdown-header fw-bold small mb-2" style="color:#6aa84f">Pricing</li>
+                            
+                            <li id="view-pricing-division" class="nav-item" style="display:none">
+                                <a href="/Views/Pricing/Pricing" class="nav-link py-1 px-0 small">View Pricing</a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
@@ -866,6 +877,7 @@
         var budgetSection = false;
         var adjustmentSection = false;
         var retirementSection = false;
+        var pricingSection = false;
 
         var warehouseDivision = false;
         var transactionSection = false;
@@ -930,6 +942,12 @@
                 document.getElementById('view-global-budget-request-division').style.display = 'block';
             }
 
+            if (hasPermissions("CAN_VIEW_PRICING")) {
+                pricingDivision = true;
+                pricingSection = true;
+                document.getElementById('view-pricing-division').style.display = 'block';
+            }
+
             if (hasPermissions("CAN_RECONCILE_BUDGET_REQUESTS")) {
                 budgetDivision = true;
                 budgetSection = true;
@@ -978,6 +996,10 @@
 
             if (retirementSection == true) {
                 document.getElementById('budget-retirements-section').style.display = 'block';
+            }
+
+            if (pricingSection == true) {
+                document.getElementById('pricing-section').style.display = 'block';
             }
 
             // END OF BUDGET REQUESTS RETIREMENT SECTION

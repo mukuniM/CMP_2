@@ -1,0 +1,907 @@
+﻿@page
+@model Crop_Management_System.Pages.Views.Pricing.PricingModel
+@{
+    ViewData["Title"] = "Pricing";
+}
+
+<div class="main-content">
+    <div class="top-section d-flex justify-content-between align-items-center">
+        <ol class="list-unstyled text-start mb-0">
+            <li class="active"><a href="/" class="ml-1 mr-1">Dashboard</a> / Pricing</li>
+        </ol>
+    </div>
+    
+    <div class="filter-section mb-4">
+        <h5>Filter</h5>
+        <div class="border border-info rounded p-3">
+            <div class="row">
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">Start Date <i class="icofont-dotted-down"></i></label>
+                    <input id="startDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label class="font-weight-bold">
+                        <span class="d-none spinner-border"></span>
+                        End Date
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <input id="endDate" type="date" class="form-control" value="" />
+                </div>
+                <div class="col-lg-2">
+                    <label>Province/Region <i class="icofont-dotted-down"></i></label>
+                    <select class="form-control" name="provinceId" id="provinceId" onchange="provinceChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label>
+                        <span id="districtSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Farmer Service Centre
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control" name="districtId" id="districtId" onchange="districtChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="chiefdomSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Chiefdom
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="ChiefdomId" id="chiefdomId" onchange="chiefdomChangeListener()" required>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="small-font font-weight-bold">
+                        <span id="cropSpinner" class="d-none spinner-border  spinner-grow-sm"></span>
+                        Crop
+                        <i class="icofont-dotted-down"></i>
+                    </label>
+                    <select class="form-control form-control-sm" name="cropId" id="cropId" required>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 top-section">
+                    <button type="button" class="btn btn-primary" onclick="getAllPricingData()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- database table -->
+    <div class="mt-4 mb-4">
+        <div class="card p-3">
+            <div class="table" style="width: 100%; overflow-x: auto;">
+                <div class="table-section">
+                    <table class="table table-bordered" id="table" width="100%" cellspacing="0">
+                        <thead class="table-section table-light">
+                            <tr>
+                                <th>ReferenceNo.</th>
+                                <th>Province</th>
+                                <th>SupportCenter</th>
+                                <th>Chiefdom</th>
+                                <th>Crop</th>
+                                <th>NewPrice</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable" class="table-border-bottom-0"></tbody>
+                    </table>
+
+                    <span id="dataTableSpinner" class="d-none spinner-border spinner-grow-sm text-center" style="display: flex; margin: 10px;"></span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var firstTimeLoad = true;
+    var filterByLocation = null;
+    var filterByDate = null;
+    var filterByCrop = null;
+    var today = new Date();
+    var startIndex = 0;
+    var batchSize = 100;
+    var dataTable;
+    var responseList = [];
+
+    $(document).ready(async function () {
+        let todayP1 = new Date();
+        todayP1.setDate(today.getDate() + 1);
+        $('#startDate').val(getDateValue(today));
+        $('#endDate').val(getDateValue(todayP1));
+        //var userRole = getCookie("userRole");
+        if (!hasPermissions("CAN_VIEW_PRICING")) {
+            window.location.href = "/Unauthorized";
+        }
+        initializeDatatable();
+        $('.data-loader-spinner').removeClass('d-none');
+        
+        await getCropData();
+        await getProvinceData();
+        $('.data-loader-spinner').addClass('d-none');
+    });
+
+    window.addEventListener("scroll", async function () {
+        var windowHeight = window.innerHeight;
+        var documentHeight = document.documentElement.scrollHeight;
+        var scrollPosition = window.scrollY || window.pageYOffset || document.body.scrollTop || document.documentElement.scrollTop;
+        if (scrollPosition + windowHeight >= documentHeight) {
+            
+        }
+    });
+
+    function initializeDatatable() {
+        dataTable = $('#table').DataTable({
+        dom: 'Bfrtip',
+        paging: true,
+        pagingType: "full_numbers",
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        buttons: [
+            {
+                extend: 'copy',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'csv',
+                text: 'Export CSV',
+                title: 'Pricing',
+                filename: 'Pricing',
+                exportOptions: {
+                    columns: ':not(:last-child)' // Exclude last column (Actions)
+                }
+            },
+            {
+                extend: 'excel',
+                text: 'Export Excel',
+                title: 'Pricing',
+                filename: 'Pricing',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: 'Export PDF',
+                title: 'Pricing',
+                filename: 'Pricing',
+                orientation: 'landscape',
+                pageSize: 'A4',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                },
+                customize: function (doc) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.defaultStyle.fontSize = 9;
+                    doc.content[1].table.widths =
+                        Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                }
+            },
+            {
+                extend: 'print',
+                exportOptions: {
+                    columns: ':not(:last-child)'
+                }
+            }
+        ],
+            columnDefs: [{ width: "15%", targets: 7 }],
+            order: [[7, "desc"]],
+            bDestroy: true
+        });
+    }
+
+    async function getAllPricingData() {
+        var location = document.getElementById("chiefdomId").value;
+        var province = document.getElementById("provinceId").value;
+        var district = document.getElementById("districtId").value;
+        var cropId = document.getElementById("cropId").value;
+        var startDate = $('#startDate').val();
+        var endDate = $('#endDate').val();
+        var locationFilter = false;
+        var cropFilter = false;
+        var dateFilter = true;
+        var shouldFilter = true;
+        startIndex = 0;
+
+        if(province != 'Select Province' && district == "Select District"){
+            alert("Please Select a District!!");
+        } else if(province != "Select Province" && district != "Select District" && location == "Select Chiefdom"){
+            alert("Please Select a Chiefdom");
+        } else {
+            if(location != null && location != '' && location != "Select Chiefdom") {
+                locationFilter = true;
+            }
+            if(cropId != 0 && cropId != null && cropId != '' && cropId != "Select Crop"){
+                cropFilter = true;
+            }
+
+            responseList = [];
+
+            var formData = {
+                "startDate": startDate,
+                "endDate": endDate,
+                "shouldFilter": shouldFilter,
+                "dateFilter": dateFilter,
+                "locationFilter": locationFilter,
+                "cropFilter": cropFilter,
+                "location": location,
+                "cropId": cropId,
+                "startIndex": startIndex,
+                "batchSize": batchSize
+            };
+
+            try {
+                var response = await makePostRequest(formData, baseUrl + `getAllPricing`);
+                if (response != null) {
+                    var results = response.results;
+                    console.log(results)
+                    // Clear the table before inserting new rows
+                    dataTable.clear();
+
+                    // Insert the fetched data into the DataTable
+                    results.slice().reverse().forEach(result => {
+
+                    responseList.push(result);
+                        var row = [
+                            `<label class="small"><b>${result.referenceNo}</b></label>`,
+                            `<label class="small"><b>${result.province}</b></label>`,
+                            `<label class="small"><b>${result.fsc}</b></label>`,
+                            `<label class="small"><b>${result.chiefdom}</b></label>`,
+                            `<label class="small"><b>${result.itemDesc}</b></label>`,
+                            `<label class="small"><b>${converToMoneyFormat(result.itemNewPrice)}</b></label>`,
+                            `<label class="small"><b>${new Date(result.entryDate).toLocaleDateString('en-GB')}</b></label>`,
+                            createActionsDropdown(result)
+                        ];
+
+                        // Add the row to the table
+                        dataTable.row.add(row);
+                    });
+                    console.log(responseList);
+                    // Draw the table with the new data
+                    dataTable.draw();
+                    startIndex += batchSize;
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+    }
+
+    // Function to create the actions dropdown menu
+    function createActionsDropdown(result) {
+        let canApprove = false;
+        // Check if the workFlowStatus is Approved or Declined
+        var userId = getCookie("userId");
+        console.log(userId);
+        var userApprovalGroup = getCookie("userApprovalGroup");
+        console.log(userApprovalGroup);
+        var userProvince = getCookie("province");
+        var userDistrict = getCookie("district");
+        var userRole = getCookie("userRole");
+        var userRegion = (['C', 'M']).indexOf(userProvince) > -1 ? getRegionFromDistrictCode(userDistrict) : userProvince;
+        console.log(userRegion);
+        console.log(result);
+        if (result.currentApproverGroup === 1 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
+            const province = result.provinceCode;
+            const district = result.districtCode;
+            const region = (['C', 'M']).indexOf(province) > -1 ? getRegionFromDistrictCode(district) : province;
+            if (region === userRegion) {
+                canApprove = true;
+            }
+            canApprove = true;
+        } else if (result.currentApproverGroup === 2 && parseInt(userApprovalGroup) === result.currentApproverGroup) {
+            canApprove = true;
+        }
+
+        const resultEncoded = encodeURIComponent(JSON.stringify(result));
+
+        return `
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Actions
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="javascript:void(0);" onclick="viewDetails(decodeURIComponent('${resultEncoded}'))">
+                            View
+                        </a>
+                    </li>
+                    ${result.status === 'Approved' ? `
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/RetireRequest/${result.id}">Retire Budget</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/BudgetRequestAdjustment?budgetRequestId=${result.id}">Adjust Budget</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Views/Budgets/BudgetRequestsReconciliation?budgetRequestId=${result.id}">Reconcile Budget</a>
+                        </li>
+                    ` : ''}
+                    ${canApprove ? `
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'approved')">Approve</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0);" onclick="handleApproval(decodeURIComponent('${resultEncoded}'), 'decline')">Decline</a>
+                        </li>
+                    ` : ''}
+                </ul>
+            </div>`;
+    }   
+
+
+    function viewDetails(result) {
+        if (typeof result === "string") {
+        result = JSON.parse(result);
+    }
+    console.log(result);
+        var userId = getCookie("userId");
+        $('#id').val(result.id);
+        $('#requestCode').html(result.requestCode);
+        $('#requestDescription').html(result.requestDescription);
+        $('#provinceName').html(result.provinceName);
+        $('#status').html(result.workFlowStatus);
+        $('#districtName').html(result.districtName);
+        $('#chiefdomName').html(result.chiefdomName);
+        $('#transporter').html(result.transporter);
+        $('#transportCost').html(converToMoneyFormat(result.transportCost));
+        $('#cropCode').html(result.cropCode);
+        $('#cropName').html(result.cropName);
+        $('#priceType').html(result.priceType);
+        var kilograms = parseFloat(result.kilograms) || 0;
+        var unitPrice = parseFloat(result.unitPrice) || 0;
+        $('#kilograms').html(kilograms);
+        $('#unitPrice').html(converToMoneyFormat(unitPrice));
+        $('#cropCost').html(converToMoneyFormat(kilograms * unitPrice));
+        $('#dsaCost1Description').html(result.dsaCost1Description);
+        $('#dsaCost1').html(result.dsaCost1);
+        for (let i = 1; i <= 5; i++) {
+            const dsaCost = result[`dsaCost${i}`];
+            const dsaCostDescription = result[`dsaCost${i}Description`];
+
+            if (dsaCostDescription != null) {
+                $(`#dsaCost${i}`).html(`
+                                <div class="modal-label">${dsaCostDescription}</div>
+                                    <div class="modal-value">${converToMoneyFormat(dsaCost)}</div>
+                            `);
+            }
+        }
+        $('#createdBy').html(result.createdBy);
+        $('#createdOn').html(getDateTimeValue(result.createdOn));
+
+
+        var approvers = result.approvers;
+        var approversContainer = $('#approvers');
+        approversContainer.empty();
+
+        $.each(approvers, function (index, approver) {
+            var gridContainer = $('<div class="row" style="margin: 0px;"></div>');
+
+            var gridItem1 = $('<div class="col-sm-6 col-md-3"></div>');
+            gridItem1.append('<div class="modal-label">Approver Name:</div>');
+            gridItem1.append('<div class="modal-value mb-1">' + approver.approverName + '</div>');
+
+            var gridItem2 = $('<div class="col-sm-6 col-md-3"></div>');
+            gridItem2.append('<div class="modal-label">Date Approved:</div>');
+            if (approver.status !== 'Awaiting Approval') {
+                gridItem2.append('<div class="modal-value mb-1">' + getDateTimeValue(approver.approverDate) + '</div>');
+            } else {
+                gridItem2.append('<div class="modal-value mb-1"></div>');
+            }
+
+            var gridItem3 = $('<div class="col-sm-6 col-md-3"></div>');
+            gridItem3.append('<div class="modal-label">Comment:</div>');
+            if (approver.status !== 'Awaiting Approval') {
+                gridItem3.append('<div class="modal-value mb-1" style="text-wrap: wrap;">' + approver.comment + '</div>');
+            } else {
+                gridItem3.append('<div class="modal-value mb-1"></div>');
+            }
+
+            var gridItem4 = $('<div class="col-sm-6 col-md-3"></div>');
+            gridItem4.append('<div class="modal-label">Status:</div>');
+            gridItem4.append('<div class="modal-value mb-1">' + approver.status + '</div>');
+
+            gridContainer.append(gridItem1);
+            gridContainer.append(gridItem2);
+            gridContainer.append(gridItem3);
+            gridContainer.append(gridItem4);
+
+            approversContainer.append(gridContainer);
+        });
+
+
+        var modalFooter = $('.modal-footer');
+        modalFooter.empty();
+
+        console.log(result.workFlowStatus);
+
+        // Check if edit button is needed
+
+            if (parseInt(result.userId) === parseInt(userId) && ['Pending', 'Awaiting Approval', 'Declined'].includes(result.workflowStatus)) {
+        var editButton = $('<button id="btnEdit" type="button" class="btn btn-primary" onclick="edit();">Edit</button>');
+        modalFooter.append(editButton);
+    }
+
+        var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="generateReport();">Print</button>');
+        modalFooter.append(printButton);
+
+
+        // Add close button to modal footer
+
+        var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>');
+        modalFooter.append(closeButton);
+
+        $('#budgetModal').modal('show');
+    }
+
+    async function getDashboardStats() {
+        await makePostRequest(null, baseUrl + "getVarianceVsItem")  // Replace with your server endpoint
+            .then(response => {
+                let items = [];
+                let varianceZMW = [];
+                let varianceKG = [];
+
+                // Extract data from JSON response
+                response.results.forEach(item => {
+                    items.push(item.item);
+                    varianceZMW.push(item.varianceZMW);
+                    //dates2.push(formattedDate1);
+                    varianceKG.push(item.varianceKG);
+                });
+
+
+                // Call function to draw chart with extracted data
+                let ctx = document.getElementById('VarianceVsItemChart').getContext('2d');
+
+                let chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: items,
+                        datasets: [{
+                            label: 'VarianceKG',
+                            data: varianceKG,
+                            backgroundColor: 'rgba(0, 123, 255, 0.6)', // Bootstrap primary color with transparency
+                            borderColor: 'rgba(0, 123, 255, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'VarianceZMW',
+                            data: varianceZMW,
+                            backgroundColor: 'rgba(40, 167, 69, 0.6)', // Bootstrap success color with transparency
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Item'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Variance'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+
+        
+    }
+
+    // Function to handle approval action
+    async function handleApproval(result, status) {
+        if (typeof result === "string") {
+            result = JSON.parse(result);
+        }
+        
+        try {
+            // Show modal
+            if (status == 'Approve') {
+                $('#commentModalLabel').innerHTML = "Would you like to enter a comment for this approval?"
+            } else {
+                $('#commentModalLabel').innerHTML = "Would you like to elaborate why this was declined?"
+            }
+            $('#commentModal').modal('show');
+
+            // Listen for submission button click
+            $('#submitCommentBtn').click(async function () {
+                // Get comment entered by the user
+                var comment = $('#commentInput').val();
+
+                var approveBudgetRequestModel = {
+                    budgetRequest: result,
+                    approver: {
+                        approverName: getCookie("userName"),
+                        emailAddress: getCookie("userEmail"),
+                        approverDate: new Date().toISOString(),
+                        status: status,
+                        comment: comment // Assign the comment entered by the user
+                    }
+                };
+
+                // Make POST request to approve or decline budget request
+                var response = await makePostRequest(approveBudgetRequestModel, baseUrl + (status === 'approved' ? "approveBudgetRequest" : "declineBudgetRequest"));
+
+                if (response != null && response.results) {
+                    console.log(response);
+                    location.reload();
+                    await sendBudgetApproveMail(id.id, userId, status);
+                }
+
+                // Hide the modal after submission
+                $('#commentModal').modal('hide');
+            });
+
+            // Listen for cancellation button click
+            $('#cancelCommentBtn').click(function () {
+                // Hide the modal
+                $('#commentModal').modal('hide');
+            });
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+
+    async function setFilterAndFetch(status) {
+        $("#dataTableSpinner").removeClass('d-none');
+        filterByStatus = status;
+        filterByLocation = null;
+        await getAllBudgetRequests();
+        $("#dataTableSpinner").addClass('d-none');
+    }
+
+    async function getProvinceData() {
+        // Clear the select in case it's being reloaded
+        $('#provinceId').empty();
+
+        // Add the default option
+        $('#provinceId').append($('<option>', {
+            value: null,
+            text: 'Select Province',
+            disabled: false,
+            selected: true
+        }));
+
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#provinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListener();
+            }
+        });
+    }
+
+    async function getCropData() {
+        $('#cropId').empty();
+
+        // Add the default option
+        $('#cropId').append($('<option>', {
+            value: 0,
+            text: 'Select Crop',
+            disabled: false,
+            selected: true
+        }));
+        await makeGetRequest(baseUrl + "getCropsAll").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#cropId').append($('<option>', {
+                        value: dataList.id,
+                        text: dataList.title.trim()
+                    }));
+                }
+            }
+        });
+    }
+    
+    async function generateReport() {
+        var id = $('#id').val();
+
+        await makeGetRequest(baseUrl + `getBudgetRequestById?id=${id}`).then(response => {
+            if (response != null) {
+                console.log('Response:');
+                console.log(response);
+                window.localStorage.setItem('report-data', JSON.stringify(response.results));
+                document.getElementById("reportPageFrame").src = "/templates/generate-budget-report.html";
+                
+                var modalFooter = $('.modal-footer');
+                modalFooter.empty();
+
+                // Add close button to modal footer
+                var closeButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeReportPageModal();">Close</button>');
+                modalFooter.append(closeButton);
+
+                var printButton = $('<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="">Download PDF</button>');
+                modalFooter.append(printButton);
+
+                $('#reportPageModal').modal('show');
+                $('#budgetModal').modal('hide');
+            }
+        });
+    }
+
+    async function provinceChangeListener() {
+        $('#districtId').empty();
+        
+        // Add the default option
+        $('#districtId').append($('<option>', {
+            value: null,
+            text: 'Select District',
+            disabled: false,
+            selected: true
+        }));
+
+        $('#dataTable').empty();
+        $("#districtSpinner").removeClass('d-none');
+
+        var provinceValue = document.getElementById("provinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#districtId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListener();
+            }
+        });
+        $("#districtSpinner").addClass('d-none');
+    }
+
+    async function districtChangeListener() {
+        $('#chiefdomId').empty();
+        
+        // Add the default option
+        $('#chiefdomId').append($('<option>', {
+            value: null,
+            text: 'Select Chiefdom',
+            disabled: false,
+            selected: true
+        }));
+        $('#dataTable').empty();
+        $("#chiefdomSpinner").removeClass('d-none');
+
+        var districtValue = document.getElementById("districtId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#chiefdomId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await chiefdomChangeListener();
+            }
+        });
+        $("#chiefdomSpinner").addClass('d-none');
+    }
+
+    async function chiefdomChangeListener() {
+        $("#dataTableSpinner").removeClass('d-none');
+        $('#dataTable').empty();
+        var chiefdomElement = document.getElementById("chiefdomId");
+        var selectedChiefdom = chiefdomElement.options[chiefdomElement.selectedIndex];
+        var selectedValue = selectedChiefdom.value;
+        if (!firstTimeLoad) {
+            filterByLocation = selectedValue;
+            filterByStatus = null;
+        } else {
+            firstTimeLoad = false;
+        }
+        //await getAllBudgetRequests();
+        $("#dataTableSpinner").addClass('d-none');
+    }
+
+    async function getProvinceDataReport() {
+        await makeGetRequest(baseUrl + "getProvinces").then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportProvinceId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await provinceChangeListenerReport();
+            }
+        });
+    }
+
+    async function provinceChangeListenerReport() {
+        $('#reportDistrictId').empty();
+        $("#districtSpinnerReport").removeClass('d-none');
+
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        await makeGetRequest(baseUrl + `getDistricts?provinceCode=${provinceValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportDistrictId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await districtChangeListenerReport();
+            }
+        });
+        $("#districtSpinnerReport").addClass('d-none');
+    }
+
+    async function districtChangeListenerReport() {
+        $('#reportSateliteId').empty();
+        $("#chiefdomSpinnerReport").removeClass('d-none');
+
+        var districtValue = document.getElementById("reportDistrictId").value;
+        await makeGetRequest(baseUrl + `getSatelites?disctrictCode=${districtValue}`).then(async response => {
+            if (response != null) {
+                for (i in response.results) {
+                    var dataList = response.results[i];
+                    $('#reportSateliteId').append($('<option>', {
+                        value: dataList.location.trim(),
+                        text: dataList.name.trim(),
+                    }));
+                }
+                await sateliteChangeListenerReport();
+            }
+        });
+        $("#chiefdomSpinnerReport").addClass('d-none');
+    }
+
+    async function sateliteChangeListenerReport() {
+        var sateliteElement = document.getElementById("reportSateliteId");
+    }
+
+    function edit() {
+        var id = $('#id').val();
+        window.location.href = `/Views/Budgets/BudgetRequest/${id}`;
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Budgets/BudgetRequest';
+    }
+
+    function closeReportPageModal() {
+        $("#reportPageModal").modal("hide");
+    }
+
+    function closeBudgetModal() {
+        $("#budgetModal").modal("hide");
+    }
+
+    function closeReportModal() {
+        $("#reportModal").modal("hide");
+    }
+
+    async function showReportModal() {
+        await getProvinceDataReport();
+        $("#reportModal").modal("show");
+    }
+
+    async function redirectToDownloadExcel() {
+        var provinceValue = document.getElementById("reportProvinceId").value;
+        var districtValue = document.getElementById("reportDistrictId").value;
+        var sateliteValue = document.getElementById("reportSateliteId").value;
+        var FilterBy = document.getElementById("FilterBy").value;
+
+        var requestUrl = `getBudgetsExcel?location=all&filterBy=${FilterBy}`;
+
+        if (FilterBy == "P") {
+            requestUrl = `getBudgetsExcel?location=${provinceValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "D") {
+            requestUrl = `getBudgetsExcel?location=${districtValue}&filterBy=${FilterBy}`
+        }
+
+        if (FilterBy == "S") {
+            requestUrl = `getBudgetsExcel?location=${sateliteValue}&filterBy=${FilterBy}`
+        }
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'BudgetRequests.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    async function redirectToDownloadVarianceExcel() {
+        var requestUrl = `getBudgetsVarianceExcel?location=all&filterBy=${FilterBy}`;
+
+        try {
+            const response = await fetch(baseUrl + requestUrl, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'VarianceBudgetRequests.csv'; // You can set the desired file name here
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error while downloading the file:', error);
+        }
+    }
+
+    function reconcileBudget(refNo) {
+        window.location.href = `/Views/Budgets/BudgetRequestsReconciliation?Id=${refNo}`;
+    }
+
+    function redirectToCreatePage() {
+        window.location.href = '/Views/Budgets/BudgetRequest';
+    }
+
+    function hasPermissions(permission) {
+        // Retrieve the cookie value
+        var permissions = localStorage.getItem("permissions");
+
+        //console.log(permissions); // Log the retrieved cookie string
+
+        if (permissions) {
+            // Parse the string back into an array of objects
+            const permissionsArray = JSON.parse(permissions);
+
+            // Check if any object in the array has the name matching the provided permission
+            const check = permissionsArray.some(perm => perm.name === permission);
+            //console.log(check);
+            return check;
+        }
+
+        return false;
+    }
+
+</script>

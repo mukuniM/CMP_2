@@ -178,19 +178,19 @@ namespace CMS_API.Controllers
 
         [HttpGet]
         [Route("getFarmerByLocation")]
-        public async Task<ActionResult<IEnumerable<FarmerModel>>> getFarmerByLocation(string location, int page = 1)
+        public async Task<ActionResult<IEnumerable<FarmerModel>>> getFarmerByLocation(string location, int page = 1, int rowCount = 10000)
         {
             try
             {
-                var output = await _db.FarmerGetByLocation(location, page);
+                var output = await _db.FarmerGetByLocation(location, page, rowCount);
                 if (output != null)
                 {
                     PaginationData paginationData = new PaginationData
                     {
                         tablename = "Farmers",
-                        Column = "District",
+                        Column = "Chiefdom",
                         Id = location,
-                        rowCount = 750
+                        rowCount = rowCount // Important to use rowCount here
                     };
                     var paginationDataa = await _db.PaginationData(paginationData);
                     DynamicResponse response = new DynamicResponse
@@ -204,12 +204,7 @@ namespace CMS_API.Controllers
                 }
                 else
                 {
-                    ResponseModel response = new ResponseModel
-                    {
-                        error = true,
-                        errorMessage = "Farmer does not exist"
-                    };
-                    return Ok(response);
+                    return Ok(new ResponseModel { error = true, errorMessage = "Farmer does not exist" });
                 }
             }
             catch (Exception e)
@@ -218,6 +213,42 @@ namespace CMS_API.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("v2/getFarmerByLocation")]
+        public async Task<ActionResult<IEnumerable<FarmerModel>>> getFarmerByLocationV2(string location, int page = 1, int rowCount = 10000)
+        {
+            try
+            {
+                var output = await _db.FarmerGetByLocationV2(location, page, rowCount);
+                if (output != null)
+                {
+                    PaginationData paginationData = new PaginationData
+                    {
+                        tablename = "Farmers",
+                        Column = "Chiefdom",
+                        Id = location,
+                        rowCount = rowCount // Important to use rowCount here
+                    };
+                    var paginationDataa = await _db.PaginationData(paginationData);
+                    DynamicResponse response = new DynamicResponse
+                    {
+                        error = false,
+                        TotalRows = paginationDataa.TotalRows,
+                        TotalPage = paginationDataa.TotalPage,
+                        results = output
+                    };
+                    return Ok(response);
+                }
+                else
+                {
+                    return Ok(new ResponseModel { error = true, errorMessage = "Farmer does not exist" });
+                }
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
 
         //getAll
         [HttpPost]

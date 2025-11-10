@@ -40,6 +40,7 @@ namespace Domain_Layer.Models
         public bool cropFilter { get; set; } = false;
         public string location { get; set; } = null;
         public string crop { get; set; } = null;
+        public int cropId { get; set; } = 0;
         public string serial { get; set; } = null;
         public string budget { get; set; } = null;
         public string nrc { get; set; } = null;

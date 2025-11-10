@@ -220,7 +220,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeBudgetModal();">Close</button>
-                <button id="btnRetire" type="button" class="btn btn-primary" onclick="Retire(null)">
+                <button id="btnRetire" type="button" class="btn btn-primary" onclick="Retire(null)" disabled title="No Goods Received Notes found for this request">
                     Retire
                 </button>
             </div>
@@ -433,7 +433,8 @@
             document.getElementById('cropCost').innerText = converToMoneyFormat(dataList.cropCost || 0);
             document.getElementById('transportCost').innerText = converToMoneyFormat(dataList.transportCost || 0);
             document.getElementById('quantity').innerText = dataList.quantity || '';
-            var totalDSACost = dataList.budgetRequestExpenseModel.reduce(function (sum, expense) {
+            var expenseList = (dataList.budgetRequestExpenseModel || []);
+            var totalDSACost = expenseList.reduce(function (sum, expense) {
                 return sum + parseFloat(expense.dsaCost || 0); // Ensure valid number, default to 0 if null/undefined
             }, 0);
             var totalExpenses = parseFloat(dataList.cropCost) + parseFloat(dataList.transportCost) + totalDSACost;
@@ -445,7 +446,7 @@
 
             var gridContainer = $('<div class="row gx-0" style="margin: 0px;"></div>');
 
-            $.each(dataList.budgetRequestExpenseModel, function (index, expense) {
+            $.each(expenseList, function (index, expense) {
                 var gridItem = $('<div class="col-sm-6 col-md-4 col-lg-3">');
                 gridItem.append('<div class="modal-label">' + expense.dsaDescription + '</div>');
                 gridItem.append('<div class="modal-value">' + converToMoneyFormat(expense.dsaCost) + '</div>');
@@ -455,6 +456,47 @@
 
             // Append the full row once after the loop
             expensesContainer.append(gridContainer);
+
+            // Enable/disable Retire button based on goodsReceivedNoteModelJson length
+            try {
+                var btnRetire = document.getElementById('btnRetire');
+                if (btnRetire) {
+                    var grn = (dataList.goodsReceivedNoteModelJson !== undefined) ? dataList.goodsReceivedNoteModelJson
+                        : (dataList.goodsReceivedNoteModelJson !== undefined) ? dataList.goodsReceivedNoteModelJson
+                        : (dataList.goodsReceivedNotes !== undefined) ? dataList.goodsReceivedNotes
+                        : (dataList.grn !== undefined) ? dataList.grn
+                        : null;
+
+                    var grnArray = [];
+                    if (typeof grn === 'string') {
+                        try {
+                            var parsed = JSON.parse(grn);
+                            if (Array.isArray(parsed)) {
+                                grnArray = parsed;
+                            } else if (parsed && Array.isArray(parsed.results)) {
+                                grnArray = parsed.results;
+                            }
+                        } catch (e) {
+                            grnArray = [];
+                        }
+                    } else if (Array.isArray(grn)) {
+                        grnArray = grn;
+                    } else if (grn && Array.isArray(grn.items)) {
+                        grnArray = grn.items;
+                    }
+
+                    var hasGRN = grnArray.length > 0;
+                    btnRetire.disabled = !hasGRN;
+                    btnRetire.title = hasGRN ? '' : 'No Goods Received Notes found for this request';
+                }
+            } catch (err) {
+                console.warn('Unable to evaluate goodsReceivedNoteModelJson:', err);
+                var btnRetireFallback = document.getElementById('btnRetire');
+                if (btnRetireFallback) {
+                    btnRetireFallback.disabled = true;
+                    btnRetireFallback.title = 'No Goods Received Notes found for this request';
+                }
+            }
 
 
             // Show the modal

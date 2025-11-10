@@ -104,6 +104,14 @@
                                 <label class="font-weight-bold mt-3">Password</label>
                                 <input type="password" class="form-control password" name="password" id="password" required autocomplete="off">
                             </div>
+                            <div class="col-md-6 mt-5">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="isStaff" id="isStaff">
+                                    <label class="form-check-label font-weight-bold" for="isStaff">
+                                        Is Staff User
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -177,14 +185,16 @@
                     $('input[name=nrcNumber]').val(dataList.nrcNumber);
                     $('input[name=phoneNumber]').val(dataList.userData.phoneNumber);
                     $('input[name=dob]').val(getDateValue(dataList.userData.dob));
-                    $('input[name=province]').val(dataList.province);
-                    $('input[name=district]').val(dataList.district);
+                    // $('input[name=province]').val(dataList.province);
+                    // $('input[name=district]').val(dataList.district);
                     $('input[name=password]').val(dataList.userData.password);
-                    getSelectValue("roleId", dataList.userData.rolesModel.title);
+                    getSelectValue("accountStatusId", dataList.userData.accountStatus.id.toString());
+                    getSelectValue("roleId", dataList.userData.rolesModel.id.toString());
                     getSelectValue("gender", dataList.userData.gender);
                     getSelectValue("province", dataList.province);
-                    getSelectValue("district", dataList.district);
                     await provinceChangeListener(dataList.district);
+                    getSelectValue("district", dataList.district);
+                    
                 }
             }
         });
@@ -221,65 +231,133 @@
     }
 
     async function createUserAccount(formData) {
-        await makePostRequest(formData, baseUrl + "createUsers").then(async response => {
-            console.log(response);
-            if (response.error) {
-                alert('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-                $("#btnSpinner").addClass('d-none');
-            } else {
-                var id = response.results;
-                console.log(response.results);
-                alert("User Profile Created, Sending Registration Email...");
-                //await sendMail(formData.email);
-                await createStaff(id, formData)
-            }
-        });
-    }
+    try {
+            const location = document.getElementById("district").value;
+            formData.location = location;
+            
+        const response = await makePostRequest(formData, baseUrl + "createUsers");
+        console.log(response);
+        
+        if (response.error) {
+            handleError('User Profile', response.errorMessage);
+            return;
+        }
 
-    async function createStaff(id, formData) {
-        formData.adminId = id;
-        await makePostRequest(formData, baseUrl + "createAdmins").then(async response => {
-            console.log(response);
-            if (response.error) {
-                alert('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-            } else {
-                alert("Admin Created");
-                console.log(response);
-                window.location.href = '/Views/Admins/Index';
-            }
-            $("#userResponse").fadeIn().removeClass('d-none');
-        });
+        const id = response.results;
+        alert("User Profile Created, Sending Registration Email...");
+        // await sendMail(formData.email);
+        await createAdmin(id, formData);
+
+    } catch (error) {
+        console.error("Unexpected Error:", error);
+    } finally {
         $("#btnSpinner").addClass('d-none');
     }
+}
 
-    async function updateStaff(formData) {
-        var userID = "@Model.userId";
+async function createAdmin(id, formData) {
+    try {
+        const isStaff = document.getElementById("isStaff").checked;
+        formData.adminId = id;
+
+        const response = await makePostRequest(formData, baseUrl + "createAdmins");
+        console.log(response);
+
+        if (response.error) {
+            handleError('Admin', response.errorMessage);
+            return;
+        }
+
+        alert("Admin Created");
+        if (isStaff) {
+            await createStaff(id, formData);
+        } else {
+            redirectToAdminIndex();
+        }
+
+    } catch (error) {
+        console.error("Unexpected Error:", error);
+    } finally {
+        $("#userResponse").fadeIn().removeClass('d-none');
+        $("#btnSpinner").addClass('d-none');
+    }
+}
+
+async function createStaff(id, formData) {
+    try {
+        formData.staffId = id;
+        const response = await makePostRequest(formData, baseUrl + "createStaff");
+        console.log(response);
+
+        if (response.error) {
+            handleError('Staff', response.errorMessage);
+            return;
+        }
+
+        alert("Staff Created");
+        redirectToAdminIndex();
+
+    } catch (error) {
+        console.error("Unexpected Error:", error);
+    } finally {
+        $("#userResponse").fadeIn().removeClass('d-none');
+        $("#btnSpinner").addClass('d-none');
+    }
+}
+
+async function updateStaff(formData) {
+    try {
+        const userID = "@Model.userId";
+        const isStaff = document.getElementById("isStaff").checked;
 
         formData.id = accountId;
-        await makePostRequest(formData, baseUrl + "updateUsers").then(async response => {
-            console.log(response);
-            if (response.error) {
-                alert('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-            } else {
-                alert("Account Updated");
-            }
-        });
+        let response = await makePostRequest(formData, baseUrl + "updateUsers");
+        console.log(response);
+
+        if (response.error) {
+            handleError('User Update', response.errorMessage);
+            return;
+        }
+
+        alert("Account Updated");
 
         formData.id = userID;
-        await makePostRequest(formData, baseUrl + "updateAdmins").then(async response => {
+        response = await makePostRequest(formData, baseUrl + "updateAdmins");
+        console.log(response);
+
+        if (response.error) {
+            handleError('Admin Update', response.errorMessage);
+            return;
+        }
+
+        if (isStaff) {
+            response = await makePostRequest(formData, baseUrl + "updateStaff");
             console.log(response);
+
             if (response.error) {
-                //alertify.error('Unsuccessful - ' + response.errorMessage);
-                console.log(response.errorMessage);
-            } else {
-                //alertify.success("Admin Details Updated");
-                window.location.href = '/Views/Admins/Index';
+                handleError('Staff Update', response.errorMessage);
+                return;
             }
-        });
+
+            alert("Staff Details Updated");
+        }
+
+        redirectToAdminIndex();
+
+    } catch (error) {
+        console.error("Unexpected Error:", error);
+    } finally {
         $("#btnSpinner").addClass('d-none');
+    }
+}
+
+    function handleError(context, errorMessage) {
+        alert(`Unsuccessful - ${context}: ${errorMessage}`);
+        console.error(`${context} Error:`, errorMessage);
+    }
+
+    function redirectToAdminIndex() {
+        window.location.href = '/Views/Admins/Index';
     }
 
     async function getProvinceData() {

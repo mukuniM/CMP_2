@@ -93,5 +93,22 @@ namespace Infrustructure_Layer.DataAccess
                 throw new ArgumentException($"EXCEPTION WHILE Saving Data: {e.Message}");
             }
         }
+
+        public async Task<T> LoadMultipleAsync<T>(
+    string sqlStatement,
+    string connectionStringName,
+    Func<SqlMapper.GridReader, Task<T>> map,
+    bool isStoredProcedure = false)
+        {
+            using var connection = new SqlConnection(connectionStringName);
+            await connection.OpenAsync();
+
+            using var multi = await connection.QueryMultipleAsync(
+                sqlStatement,
+                commandType: isStoredProcedure ? CommandType.StoredProcedure : CommandType.Text);
+
+            return await map(multi);
+        }
+
     }
 }

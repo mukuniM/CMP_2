@@ -42,5 +42,13 @@ namespace Domain_Layer.Models
             public double Total { get; set; }
             public string Title { get; set; }
         }
+
+        public class LoadingOrderDashboardStats
+        {
+            public int PendingCount { get; set; }
+            public float LoadedValue { get; set; }
+            public float ReceivedValue { get; set; }
+            public int CompletedCount { get; set; }
+        }
     }
 }

@@ -329,6 +329,7 @@
     var transportCost = 0;
     var retiredTotalSummary = 0;
     var varianceTotalSummary = 0;
+    var descriptions = []
 
     $(document).ready(async function () {
         var fixedValue = 25;
@@ -355,7 +356,7 @@
             await getBudgetRequestById(budgetRequestIdValue);
         }
 
-
+        await getCostDescriptions();
 
         // Set user-related values
         document.getElementById('createdId').value = parseInt(userId) || 0;
@@ -415,25 +416,10 @@
         let dropdown = document.getElementById("descriptionInput");
         dropdown.innerHTML = `<option value="">Select a description...</option>`;
 
-        // **Hardcoded descriptions**
-        let descriptions = [
-            "Crop Cost",
-            "Transport Cost",
-            "Cashier Commission",
-            "Warehouse Supervisor Commission",
-            "Senior Lead Farmer Allowance",
-            "Loading",
-            "Off Loading",
-            "Driver DSA",
-            "Cashier DSA",
-            "Others",
-            "Food"
-        ];
-
         descriptions.forEach(desc => {
             let option = document.createElement("option");
-            option.value = desc;
-            option.textContent = desc;
+            option.value = desc.name;
+            option.textContent = desc.name;
             dropdown.appendChild(option);
         });
     }
@@ -469,7 +455,13 @@
         }
     }
 
-
+    async function getCostDescriptions() {
+        await makeGetRequest(baseUrl + "getAllCostDescriptions").then(response => {
+            if (response && response.results) {
+                descriptions = response.results;
+            }
+        });
+    }
 
     // Function to update the total entered cost
     function updateTotal() {

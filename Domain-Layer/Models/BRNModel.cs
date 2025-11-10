@@ -11,6 +11,7 @@ namespace Domain_Layer.Models
         public string BudgetReq { get; set; }
         public DateTime EntryDate { get; set; } = DateTime.Now;
         public int OrganicStatus { get; set; }
+        public int CommodityType { get; set; }
         public string FarmerId { get; set; }
         public string FarmerUniqueId { get; set; }
         public string FarmerName { get; set; }

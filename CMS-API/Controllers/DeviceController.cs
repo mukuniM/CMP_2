@@ -185,13 +185,28 @@ namespace CMS_API.Controllers
         }
 
         [HttpPost]
-        [Route("updateDevicePcrn")]
+        [Route("updateDeviceBrnNumber")]
         public async Task<ActionResult<DevicesModel>> updateDevicePcrn([FromBody] DevicesModel model)
         {
             try
             {
                 await _db.DevicesUpdatePrcn(model);
-                return _response.getResponse("PRCN Updated", "Devices not updated");
+                return _response.getResponse("BRN Updated", "Devices not updated");
+            }
+            catch (Exception e)
+            {
+                return _response.errorResponse(e.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("updateDeviceLoNumber")]
+        public async Task<ActionResult<DevicesModel>> updateDeviceLo([FromBody] DevicesModel model)
+        {
+            try
+            {
+                await _db.DevicesUpdateLo(model);
+                return _response.getResponse("Loading Order Updated", "Devices not updated");
             }
             catch (Exception e)
             {

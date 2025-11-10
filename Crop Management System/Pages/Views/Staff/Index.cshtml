@@ -217,7 +217,7 @@
                         dataList.staffData.rolesModel.title,
                         `<p class="${getStatusColor(dataList.staffData.accountStatus.title)}">${dataList.staffData.accountStatus.title}</p>`,
                         `<div class="d-flex justify-content-between">
-                            <a href='Staff/StaffCreation?userId=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
+                            <a href='StaffCreation?userId=${dataList.id}' class="btn bg-transparent text-info w-100">Edit</a>
                             <button class="btn bg-transparent text-danger" onclick="deleteFunction('${dataList.id}')">Remove</button>
                         </div>`
                     ]).draw();

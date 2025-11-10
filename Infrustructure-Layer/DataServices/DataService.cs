@@ -2,6 +2,7 @@
 using Crop_Management_System.Services;
 using Dapper;
 using Domain_Layer.Models;
+using Domain_Layer.Models.v2;
 using Hangfire;
 using Infrustructure_Layer.Services;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -30,12 +31,13 @@ namespace Infrustructure_Layer.DataAccess
         public StoredProcedures _sp = new StoredProcedures();
         public Encryption _encryption = new Encryption();
         private readonly string[] keywords = { "declined", "decline", "denied", "deny", "reject", "rejected" };
-
+        private readonly string _connectionString;
 
         public DataService(IDataAccess db, IConfiguration configuration)
         {
             _db = db;
             _configuration = configuration;
+            _connectionString = configuration.GetConnectionString("SqlDb");
         }
 
         public async Task<int> RolesCreate(RolesModel model)
@@ -229,11 +231,23 @@ namespace Infrustructure_Layer.DataAccess
 
         public async Task DevicesUpdatePrcn(DevicesModel model)
         {
-            await _db.SaveDataAsync(_sp.DevicesUpdatePrcn,
+            await _db.SaveDataAsync(_sp.DevicesUpdateBrn,
                                              new
                                              {
-                                                 Id = model.Id,
-                                                 LastPrcnNumber = model.LastPrcnNumber
+                                                 SerialNumber = model.SerialNumber,
+                                                 LastBrnNumber = model.LastBrnNumber
+                                             },
+                                             connectionStringName,
+                                             true);
+        }
+
+        public async Task DevicesUpdateLo(DevicesModel model)
+        {
+            await _db.SaveDataAsync(_sp.DevicesUpdateLo,
+                                             new
+                                             {
+                                                 SerialNumber = model.SerialNumber,
+                                                 LastLoNumber = model.LastLoNumber
                                              },
                                              connectionStringName,
                                              true);
@@ -1242,7 +1256,7 @@ namespace Infrustructure_Layer.DataAccess
                 return output;
             } catch (Exception e)
             {
-                await LogActivity("Mobile", "Insert Farmer: ", model.Id.ToString(), "Create Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
+                await LogActivity("Mobile", "Insert Farmer: " + e.Message, model.Id.ToString(), "Create Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
                 return output;
             }
         }
@@ -1300,7 +1314,7 @@ namespace Infrustructure_Layer.DataAccess
             }
             catch (Exception e)
             {
-                await LogActivity("Mobile", "Update Farmer: ", model.Id.ToString(), "Update Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
+                await LogActivity("Mobile", "Update Farmer: " + e.Message, model.Id.ToString(), "Update Farmer Exception", model.CreatedBy, JsonConvert.SerializeObject(model));
                 return output;
             }
             
@@ -1322,14 +1336,42 @@ namespace Infrustructure_Layer.DataAccess
             return output.FirstOrDefault();
         }
 
-        public async Task<List<FarmerModel>> FarmerGetByLocation(string Location, int Page = 1)
+        public async Task<List<FarmerModel>> FarmerGetByLocation(string Location, int Page = 1, int RowCount = 10000)
         {
             List<FarmerModel> output = new List<FarmerModel>();
             output = await _db.LoadDataAsync<FarmerModel, dynamic>(_sp.FarmerGetByLocation,
                                                  new
                                                  {
                                                      Location = Location,
-                                                     Page = Page
+                                                     Page = Page,
+                                                     rowCount = RowCount
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+
+            foreach (var request in output)
+            {
+                if (!string.IsNullOrEmpty(request.FarmerCropTypeJson))
+                {
+                    request.FarmerCropTypeModel = DeserializeFarmerCropTypeModelList(request.FarmerCropTypeJson);
+                }
+                else
+                {
+                    request.FarmerCropTypeModel = new List<FarmerCropType>(); // Ensure it's not null
+                }
+            }
+            return output;
+        }
+
+        public async Task<List<FarmerModel>> FarmerGetByLocationV2(string Location, int Page = 1, int RowCount = 10000)
+        {
+            List<FarmerModel> output = new List<FarmerModel>();
+            output = await _db.LoadDataAsync<FarmerModel, dynamic>(_sp.FarmerGetByLocationV2,
+                                                 new
+                                                 {
+                                                     Location = Location,
+                                                     Page = Page,
+                                                     rowCount = RowCount
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -1800,6 +1842,192 @@ namespace Infrustructure_Layer.DataAccess
         }
 
         /// <summary>
+        /// PRICING HANDLER
+        /// </summary>
+        public async Task<int> PricingCreate(PricingModel model)
+        {
+            int output = 0;
+            try
+            {
+                output = await _db.SaveDataAsync(_sp.PricingCreate,
+                                             new
+                                             {
+                                                 Id = model.Id,
+                                                 ReferenceNo = model.ReferenceNo,
+                                                 EntryDate = model.EntryDate,
+                                                 Province = model.Province,
+                                                 District = model.District,
+                                                 Fsc = model.Fsc,
+                                                 Chiefdom = model.Chiefdom,
+                                                 ProvinceId = model.ProvinceId,
+                                                 DistrictId = model.DistrictId,
+                                                 FscId = model.FscId,
+                                                 ChiefdomId = model.ChiefdomId,
+                                                 ProvinceCode = model.ProvinceCode,
+                                                 DistrictCode = model.DistrictCode,
+                                                 FscCode = model.FscCode,
+                                                 ChiefdomCode = model.ChiefdomCode,
+                                                 BulkingPointCode = model.BulkingPointCode,
+                                                 Coordinates = model.Coordinates,
+                                                 BulkingPoint = model.BulkingPoint,
+                                                 BulkingPointId = model.BulkingPointId,
+                                                 ItemNo = model.ItemNo,
+                                                 ItemDesc = model.ItemDesc,
+                                                 ItemId = model.ItemId,
+                                                 ItemCurrentPrice = model.ItemCurrentPrice,
+                                                 ItemNewPrice = model.ItemNewPrice,
+                                                 Synced = model.Synced,
+                                                 CreatedBy = model.CreatedBy,
+                                                 CreatedOn = model.CreatedOn,
+                                                 ModifiedBy = model.ModifiedBy,
+                                                 ModifiedOn = model.ModifiedOn,
+                                                 DeletedBy = model.DeletedBy,
+                                                 DeletedOn = model.DeletedOn,
+                                                 Status = model.Status
+                                             },
+                                             connectionStringName,
+                                             true);
+                if(output > 0)
+                {
+                    await LogActivity("Mobile", "Success: " + output, model.ReferenceNo, "Create Pricing Tranmsaction", model.CreatedBy.ToString(), JsonConvert.SerializeObject(model));
+                }
+
+                if (output == -1)
+                {
+                    await LogActivity("Mobile", "Success: " + output, model.ReferenceNo, "Updated Pricing Tranmsaction", model.CreatedBy.ToString(), JsonConvert.SerializeObject(model));
+                }
+            }
+            catch (Exception ex) {
+                output = -2;
+                await LogActivity("Mobile", "Exception: " + ex.Message, model.ReferenceNo, "Create Pricing Tranmsaction", model.CreatedBy.ToString(), JsonConvert.SerializeObject(model));
+                throw new ArgumentException(ex.Message);
+            }
+            
+            return output;
+        }
+
+        public async Task<PricingModel> PricingGet(int id)
+        {
+            List<PricingModel> output = new List<PricingModel>();
+            try
+            {
+                output = await _db.LoadDataAsync<PricingModel, dynamic>(_sp.PricingGet,
+                                                 new
+                                                 { Id = id },
+                                                 connectionStringName,
+                                                 true);
+                if (output.Count > 0) {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is: " + output.Count, "Id: " + id.ToString(), "PricingGet", "Id: " + id.ToString(), "");
+                } else
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is 0!", "Id: " + id.ToString(), "PricingGet", "Id: " + id.ToString(), "");
+                }    
+            }
+            catch (Exception ex) {
+                await LogActivity("Device", "Exception: " + ex.Message, "Id: " + id.ToString(), "PricingGet", "Id: " + id.ToString(), "");
+            }
+
+            return output.FirstOrDefault();
+        }
+
+        public async Task<List<PricingModel>> PricingGetAll(TransactionFilter model)
+        {
+            List<PricingModel> output = new List<PricingModel>();
+            try
+            {
+                output = await _db.LoadDataAsync<PricingModel, dynamic>(_sp.PricingGetAll,
+                                                 new
+                                                 {
+                                                     shouldFilter = model.shouldFilter,
+                                                     dateFilter = model.dateFilter,
+                                                     locationFilter = model.locationFilter,
+                                                     cropFilter = model.cropFilter,
+                                                     cropId = model.cropId,
+                                                     startIndex = model.StartIndex,
+                                                     batchSize = model.BatchSize,
+                                                     startDate = model.StartDate,
+                                                     endDate = model.EndDate,
+                                                     location = model.location,
+                                                     status = model.Status
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+                if (output.Count > 0)
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is: " + output.Count, "", "PricingGetAll", "", JsonConvert.SerializeObject(model));
+                }
+                else
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is 0!", "", "PricingGetAll", "", JsonConvert.SerializeObject(model));
+                }
+            }
+            catch (Exception ex)
+            {
+                await LogActivity("Device", "Exception: " + ex.Message, "", "PricingGetAll", "", JsonConvert.SerializeObject(model));
+            }
+
+            return output;
+        }
+
+        public async Task<PricingModel> PricingGetByReferenceNo(string referenceNo)
+        {
+            List<PricingModel> output = new List<PricingModel>();
+            try
+            {
+                output = await _db.LoadDataAsync<PricingModel, dynamic>(_sp.PricingGetByReferenceNo,
+                                                 new
+                                                 { ReferenceNo = referenceNo },
+                                                 connectionStringName,
+                                                 true);
+                if (output.Count > 0)
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is: " + output.Count, referenceNo, "PricingGetByReferenceNo", referenceNo, JsonConvert.SerializeObject(output));
+                }
+                else
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is 0!", referenceNo, "PricingGetByReferenceNo", referenceNo, JsonConvert.SerializeObject(output));
+                }
+            }
+            catch (Exception ex)
+            {
+                await LogActivity("Device", "Exception: " + ex.Message, referenceNo, "PricingGetByReferenceNo", referenceNo, "");
+            }
+
+            return output.FirstOrDefault();
+        }
+
+        public async Task<List<PricingModel>> PricingGetByLocation(string location, int page = 1, int rowCount = 100)
+        {
+            List<PricingModel> output = new List<PricingModel>();
+            try
+            {
+                output = await _db.LoadDataAsync<PricingModel, dynamic>(_sp.PricingGetByLocation,
+                                                 new
+                                                 {
+                                                     location = location,
+                                                     Page = page,
+                                                     rowCount = rowCount
+                                                 },
+                                                 connectionStringName,
+                                                 true);
+                if (output.Count > 0)
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is: " + output.Count, "", "PricingGetByLocation", "", "location: " + location);
+                }
+                else
+                {
+                    await LogActivity("Device", "Pricing Data Retrieved Successfully. Data Count is 0!", "", "PricingGetByLocation", "", "location: " + location);
+                }
+            }
+            catch (Exception ex)
+            {
+                await LogActivity("Device", "Exception: " + ex.Message, "", "PricingGetByLocation", "", "location: " + location);
+            }
+
+            return output;
+        }
+
+        /// <summary>
         /// PRCN HANDLER
         /// </summary>
         public async Task<BRNModel> BRNGet(string DocNo)
@@ -2011,7 +2239,8 @@ namespace Infrustructure_Layer.DataAccess
                                                      QualityCheckerId = model.QualityCheckerId,
                                                      QualityCommissionRate = model.QualityCommissionRate,
                                                      QualityCommissionAmount = model.QualityCommissionAmount,
-                                                     OrganicStatus = model.OrganicStatus
+                                                     OrganicStatus = model.OrganicStatus,
+                                                     CommodityType = model.CommodityType
                                                  },
                                                  connectionStringName,
                                                  true);
@@ -2446,6 +2675,116 @@ namespace Infrustructure_Layer.DataAccess
 
         }
 
+        public async Task<DashboardDataDto> DashboardStatsVersion2()
+        {
+            return await _db.LoadMultipleAsync(
+                _sp.DashboardStatsVersion2,
+                _connectionString,
+                async multi =>
+                {
+                    // Read BulkingReceiptData once
+                    var bulkingData = (await multi.ReadAsync<BulkingData>()).ToList();
+                    var bulkingReceipts = (await multi.ReadAsync<BulkingReceiptData>()).ToList();
+                    var cropReceivedRows = (await multi.ReadAsync()).ToList(); // dynamic rows from Dapper
+
+                    var monthlyReceivedTonnage = cropReceivedRows.Select(row =>
+                    {
+                        var dict = (IDictionary<string, object>)row;
+
+                        return new MonthlyTonnage
+                        {
+                            Month = dict["month"].ToString(),
+                            CropTonnage = dict
+                                .Where(kv => kv.Key != "month")
+                                .ToDictionary(
+                                    kv => kv.Key,
+                                    kv => kv.Value != null ? Convert.ToSingle(kv.Value) : 0f
+                                )
+                        };
+                    }).ToList();
+
+                    var cropPurchasedRows = (await multi.ReadAsync()).ToList(); // dynamic rows from Dapper
+
+                    var monthlyPurchasedTonnage = cropPurchasedRows.Select(row =>
+                    {
+                        var dict = (IDictionary<string, object>)row;
+
+                        return new MonthlyTonnage
+                        {
+                            Month = dict["month"].ToString(),
+                            CropTonnage = dict
+                                .Where(kv => kv.Key != "month")
+                                .ToDictionary(
+                                    kv => kv.Key,
+                                    kv => kv.Value != null ? Convert.ToSingle(kv.Value) : 0f
+                                )
+                        };
+                    }).ToList();
+
+                    //// Project to DistrictSummary from bulkingReceipts
+                    var districtSummaries = bulkingReceipts
+                        .GroupBy(x => x.District)
+                        .Select(g => new DistrictSummary
+                        {
+                            District = g.Key,
+                            TotalBags = g.Sum(x => x.Bags),
+                            TotalWeight = g.Sum(x => x.Weight),
+                            TotalValue = g.Sum(x => x.Total)
+                        })
+                        .ToList();
+
+                    var varianceAnalysis = bulkingData
+                        .GroupBy(x => x.ItemDescription)
+                        .Select(g => new VarianceAnalysis
+                        {
+                            Category = g.Key,
+                            BudgetWeight = g.Sum(x => x.TotalQtyBudget),
+                            BulkingWeight = g.Sum(x => x.TotalBulkingWeight),
+                            LoadedWeight = g.Sum(x => x.TotalQtyLoaded),
+                            ReceivedWeight = g.Sum(x => x.TotalQtyReceived),
+                            LoadingVariance = g.Sum(x => x.WeightVariance),
+                            ReceivingVariance = g.Sum(x => x.WeightReceivedVariance)
+                        })
+                        .ToList();
+
+                    // Construct the final dashboard DTO
+                    var dashboard = new DashboardDataDto
+                    {
+                        BulkingData = bulkingData,
+                        BulkingReceiptData = bulkingReceipts,
+                        MonthlyReceived = monthlyReceivedTonnage,
+                        MonthlyPurchased = monthlyPurchasedTonnage,
+                        VarianceAnalysis = varianceAnalysis,
+                        DistrictSummary = districtSummaries,
+                        Summary = (await multi.ReadAsync<KpiSummary>()).FirstOrDefault(),
+                        MonthlyBudgetVsActual = (await multi.ReadAsync<MonthlyBudgetVsActual>()).ToList(),
+                        CropDistribution = (await multi.ReadAsync<CropDistribution>()).ToList(),
+                        DistrictBreakdown = (await multi.ReadAsync<LocationBreakdown>()).ToList(),
+                        ProvinceBreakdown = (await multi.ReadAsync<LocationBreakdown>()).ToList(),
+                        ChiefdomBreakdown = (await multi.ReadAsync<LocationBreakdown>()).ToList(),
+                        QualityTrends = (await multi.ReadAsync<QualityTrend>()).ToList(),
+                        AveragePricingTrends = (await multi.ReadAsync<AveragePricingTrend>()).ToList(),
+                        RegionalCostData = (await multi.ReadAsync<RegionalCostData>()).ToList(),
+                        RegionalSavingData = (await multi.ReadAsync<RegionalSavingData>()).ToList(),
+                        
+                        // Cooperative Performance Data
+                        CooperativeCropPurchaseSummary = (await multi.ReadAsync<CooperativeCropPurchaseSummary>()).ToList(),
+                        CashiersPerCooperative = (await multi.ReadAsync<CashiersPerCooperative>()).ToList(),
+                        TotalCooperativesParticipating = (await multi.ReadAsync<TotalCooperativesParticipating>()).FirstOrDefault(),
+                        CooperativePerformanceRanking = (await multi.ReadAsync<CooperativePerformanceRanking>()).ToList(),
+                        CooperativeQualityAssessment = (await multi.ReadAsync<CooperativeQualityAssessment>()).ToList(),
+                        CooperativeDashboard = (await multi.ReadAsync<CooperativeDashboard>()).ToList(),
+                        
+                        // Corrected Budget Summary
+                        BudgetSummaryCorrected = (await multi.ReadAsync<BudgetSummaryCorrected>()).FirstOrDefault()
+                    };
+
+                    return dashboard;
+                },
+                true
+            );
+        }
+
         public async Task<List<DashboardWeeklyStatsModel>> DashboardStatsWeeklyOverview()
         {
             List<DashboardWeeklyStatsModel> output = new List<DashboardWeeklyStatsModel>();
@@ -2678,6 +3017,32 @@ namespace Infrustructure_Layer.DataAccess
                                                  { ChiefdomCode = ChiefdomCode },
                                                  connectionStringName,
                                                  true);
+            return output.FirstOrDefault();
+        }
+
+        public async Task<TransactionStatsModel> GoodsReceivedStatsGetFiltered(TransactionFilter model)
+        {
+            List<TransactionStatsModel> output = new List<TransactionStatsModel>();
+            output = await _db.LoadDataAsync<TransactionStatsModel, dynamic>(_sp.GoodsReceivedStatsGetFiltered,
+                                                new
+                                                {
+                                                    shouldFilter = model.shouldFilter,
+                                                    dateFilter = model.dateFilter,
+                                                    budgetFilter = model.budgetFilter,
+                                                    locationFilter = model.locationFilter,
+                                                    cropFilter = model.cropFilter,
+                                                    crop = model.crop,
+                                                    startIndex = model.StartIndex,
+                                                    batchSize = model.BatchSize,
+                                                    startDate = model.StartDate,
+                                                    endDate = model.EndDate,
+                                                    location = model.location,
+                                                    budget = model.budget,
+                                                    status = model.Status
+                                                },
+                                                connectionStringName,
+                                                true);
+
             return output.FirstOrDefault();
         }
 
@@ -3619,6 +3984,32 @@ namespace Infrustructure_Layer.DataAccess
                                                  { DocNo = docNo },
                                                  connectionStringName,
                                                  true);
+            return output.FirstOrDefault();
+        }
+
+        public async Task<LoadingOrderDashboardStats> LoadingStatsGetFiltered(TransactionFilter model)
+        {
+            List<LoadingOrderDashboardStats> output = new List<LoadingOrderDashboardStats>();
+            output = await _db.LoadDataAsync<LoadingOrderDashboardStats, dynamic>(_sp.LoadingStatsGetFiltered,
+                                                new
+                                                {
+                                                    shouldFilter = model.shouldFilter,
+                                                    dateFilter = model.dateFilter,
+                                                    budgetFilter = model.budgetFilter,
+                                                    locationFilter = model.locationFilter,
+                                                    cropFilter = model.cropFilter,
+                                                    crop = model.crop,
+                                                    startIndex = model.StartIndex,
+                                                    batchSize = model.BatchSize,
+                                                    startDate = model.StartDate,
+                                                    endDate = model.EndDate,
+                                                    location = model.location,
+                                                    budget = model.budget,
+                                                    status = model.Status
+                                                },
+                                                connectionStringName,
+                                                true);
+
             return output.FirstOrDefault();
         }
 
@@ -5068,6 +5459,18 @@ namespace Infrustructure_Layer.DataAccess
                                   Status = status,
                                   Page = page
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response;
         }
@@ -5091,7 +5494,20 @@ namespace Infrustructure_Layer.DataAccess
                                 budget = model.budget,
                                 status = model.Status
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
+
             return response;
         }
 
@@ -5114,6 +5530,18 @@ namespace Infrustructure_Layer.DataAccess
                                 budget = model.budget,
                                 status = model.Status
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response;
         }
@@ -5127,6 +5555,18 @@ namespace Infrustructure_Layer.DataAccess
                                   Status = status,
                                   Page = page
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response;
         }
@@ -5150,6 +5590,18 @@ namespace Infrustructure_Layer.DataAccess
                                 budget = model.budget,
                                 status = model.Status
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response;
         }
@@ -5161,6 +5613,18 @@ namespace Infrustructure_Layer.DataAccess
                               {
 
                               }, connectionStringName, true);
+            // Deserialize each BudgetRequestExpenseModelJson into a list of BudgetRequestExpenseModel
+            foreach (var request in results)
+            {
+                if (!string.IsNullOrEmpty(request.BudgetRequestExpenseModelJson))
+                {
+                    request.BudgetRequestExpenseModel = DeserializeBudgetRequestExpenseModelList(request.BudgetRequestExpenseModelJson);
+                }
+                else
+                {
+                    request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
+                }
+            }
             var response = await AssignBudgetRequestChildElements(results);
             return response;
         }
@@ -5213,6 +5677,18 @@ namespace Infrustructure_Layer.DataAccess
                     request.BudgetRequestExpenseModel = new List<BudgetRequestExpenseModel>(); // Ensure it's not null
                 }
             }
+
+            return results;
+        }
+
+        public async Task<List<BudgetRequestTypeModel>> BudgetRequestTypeGetAll()
+        {
+            List<BudgetRequestTypeModel> results = await _db.LoadDataAsync<BudgetRequestTypeModel, dynamic>(_sp.BudgetRequestTypeGetAll,
+                              new
+                              {
+                                  
+                              },
+                              connectionStringName, true);
 
             return results;
         }
@@ -5897,6 +6373,16 @@ namespace Infrustructure_Layer.DataAccess
                                                      location = model.location,
                                                      budget = model.budget
                                                  },
+                                                 connectionStringName,
+                                                 true);
+            return output;
+        }
+
+        public async Task<List<BudgetRequestCostDescriptionModel>> GetAllCostDescriptions()
+        {
+            List<BudgetRequestCostDescriptionModel> output = new List<BudgetRequestCostDescriptionModel>();
+            output = await _db.LoadDataAsync<BudgetRequestCostDescriptionModel, dynamic>(_sp.GetAllCostDescriptions,
+                                                 new { },
                                                  connectionStringName,
                                                  true);
             return output;

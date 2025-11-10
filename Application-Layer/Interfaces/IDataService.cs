@@ -1,4 +1,5 @@
 ﻿using Domain_Layer.Models;
+using Domain_Layer.Models.v2;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -30,6 +31,7 @@ namespace Application_Layer.Interfaces
         Task<DevicesModel> DevicesGet(int Id);
         Task<List<DevicesModel>> DevicesGetAllFiltered(TransactionFilter model);
         Task DevicesUpdatePrcn(DevicesModel model);
+        Task DevicesUpdateLo(DevicesModel model);
         Task<List<DevicesModel>> DevicesGetByLocation(string Id);
         Task<DevicesModel> DeviceSync(string SerialNumber);
         Task<List<DevicesModel>> DevicesGetBySateliteId(int Id);
@@ -117,10 +119,12 @@ namespace Application_Layer.Interfaces
         Task<List<BudgetRequestReconciliationModel>> GetAllBudgetRequestReconciliation(string location, int page = 1, int rowCount = 80, int cashierId = 0);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestReport(string location, string filterBy);
         Task<List<BudgetRequestModel>> GetAllBudgetRequestVarianceReport();
+        Task<List<BudgetRequestTypeModel>> BudgetRequestTypeGetAll();
         Task<List<ProcurementIndicator>> GetAllProcurementReport();
         Task<List<FarmerIndicator>> GetAllFarmerIndicatorsReport();
         Task<List<TruckLoadModel>> GetAllTruckLoads(string location, int page = 1, int rowCount = 80);
         Task<BudgetRequestModel> SelectBudgetRequestById(int Id);
+        Task<List<BudgetRequestCostDescriptionModel>> GetAllCostDescriptions();
         Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementList(string code, int user);
         Task<List<BudgetRequestRetirementModel>> SelectBudgetRetirementListFiltered(TransactionFilter model);
         Task<List<BudgetRequestAdjustmentModel>> SelectBudgetAdjustmentsList(string code);
@@ -159,7 +163,8 @@ namespace Application_Layer.Interfaces
         Task<int> FarmerUpdate(FarmerModel model);
         Task FarmerDelete(int Id);
         Task<FarmerModel> FarmerGet(int Id);
-        Task<List<FarmerModel>> FarmerGetByLocation(string Id, int page = 1);
+        Task<List<FarmerModel>> FarmerGetByLocation(string Id, int page = 1, int rowCount = 10000);
+        Task<List<FarmerModel>> FarmerGetByLocationV2(string Id, int page = 1, int rowCount = 10000);
         Task<FarmerModel> FarmersGetFromNrc(string nrc);
         Task<List<FarmerModel>> FarmerGetAll(TransactionFilter model);
 
@@ -193,6 +198,13 @@ namespace Application_Layer.Interfaces
         Task<TransactionsModel> TransactionsGet(int Id);
         Task<TransactionsModel> TransactionsGetByPRCN(string Id);
         Task<List<TransactionsModel>> TransactionsGetAll(TransactionFilter model);
+
+        //Pricing
+        Task<int> PricingCreate(PricingModel model);
+        Task<PricingModel> PricingGetByReferenceNo(string referenceNo);
+        Task<PricingModel> PricingGet(int id);
+        Task<List<PricingModel>> PricingGetAll(TransactionFilter model);
+        Task<List<PricingModel>> PricingGetByLocation(string location, int page = 1, int rowCount = 100);
 
         //PRCN
         Task<int> BRNCreate(BRNModel model);
@@ -238,6 +250,7 @@ namespace Application_Layer.Interfaces
         //stats
         Task<List<LogsModel>> LogsGetAll(string source, string action);
         Task<DashboardStatsModel> DashboardStats(StatsFilterModel model);
+        Task<DashboardDataDto> DashboardStatsVersion2();
         Task<List<DashboardWeeklyStatsModel>> DashboardStatsWeeklyOverview();
         Task<List<FarmerDistribution>> GenderDistribution();
         Task<List<FarmerDistribution>> GroupDistribution();
@@ -298,6 +311,7 @@ namespace Application_Layer.Interfaces
         Task<List<LOModel>> LOGetByLocation(string location, int page = 1, int rowCount = 250);
         Task<LOModel> LOGetById(int id);
         Task<List<LOModel>> LOGetByLocationFiltered(TransactionFilter model);
+        Task<LoadingOrderDashboardStats> LoadingStatsGetFiltered(TransactionFilter model);
         Task<List<LOModel>> LOGetByLocationReport(string location, string filterBy);
         Task<int> GRNCreate(GRNModel model);
         Task<string> CreateGoodsReceivedNote(GRNModel model);
@@ -305,6 +319,7 @@ namespace Application_Layer.Interfaces
         Task GRNUpdateStatus(GRNModel model);
         Task<List<GRNModel>> GRNGetByLocation(string location, int page = 1, int rowCount = 250);
         Task<List<GRNModel>> GRNGetByLocationFiltered(TransactionFilter model);
+        Task<TransactionStatsModel> GoodsReceivedStatsGetFiltered(TransactionFilter model);
         Task<List<GRNModel>> GRNGetByLocationReport(string location, string filterBy);
         Task<GRNModel> GRNGetByDocNo(string grnNo);
         Task<GRNModel> GRNGet(int id);
